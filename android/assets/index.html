@@ -77,13 +77,6 @@ header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:19
 @media (prefers-reduced-motion: reduce){
   .fest-el,.fest-p,.fest-lights i{animation:none!important}
 }
-#festLabel{display:none;margin-top:14px;position:relative;z-index:1}
-#festLabel.show{display:inline-flex;align-items:center;gap:7px;
-  background:linear-gradient(150deg,rgba(255,247,232,.24),rgba(232,201,138,.20));
-  border:1.5px solid rgba(232,201,138,.75);color:#FFF3D6;font-size:12.5px;font-weight:800;
-  padding:7px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5);
-  transition:opacity 1.4s ease}
-#festLabel.faded{opacity:0}
 .roleseg{display:flex;background:linear-gradient(160deg,#EFE8F8,#E4D8F8);border:1px solid rgba(58,27,99,.10);
   border-radius:17px;padding:4px;margin-bottom:16px;box-shadow:0 10px 22px rgba(58,27,99,.14),inset 0 1px 0 #fff}
 .roleseg button{flex:1;min-height:54px;border-radius:13px;font-weight:800;font-size:16px;color:#6D5A8C}
@@ -222,6 +215,7 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
 .alert-banner{display:none;background:linear-gradient(135deg,#FBF4E3,#FDECE8);border:1.5px solid #E8C98A;border-radius:20px;
   padding:15px 17px;margin-bottom:16px;font-weight:800;color:#7A5A14}
 .alert-banner.show{display:block;animation:pulse 1.6s ease-in-out infinite}
+.alert-banner b{font-size:17px}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,201,138,0)}50%{box-shadow:0 0 0 6px rgba(232,201,138,.35)}}
 /* hotels */
 .sechead{display:flex;align-items:baseline;margin:4px 2px 12px}
@@ -405,12 +399,11 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.6.0</span>
+      <span class="ver">v4.7.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
   <p class="hellosub" id="helloSub">Book your table token. No standing in line.</p>
-  <p id="festLabel"></p>
 </div></header>
 <main class="wrap" id="app"></main>
 <nav class="bottom" id="bottomNav" aria-label="Main"></nav>
@@ -886,9 +879,10 @@ var TT = (function () {
     entry.status = "done"; entry.finishedAt = now;
     var autoCalled = maybeAutoCall(state, hotel, now);
     return { ok: true, hotel: hotel, entry: entry, bill: bill, tableNo: tableNo,
-      receipt: { hotelName: hotel.name, tokenNo: entry.tokenNo, tableNo: tableNo,
+      receipt: { customerId: entry.customerId, hotelName: hotel.name, tokenNo: entry.tokenNo, tableNo: tableNo,
         amount: bill.amount, method: bill.method, paidAt: now },
       autoCalled: autoCalled ? autoCalled.tokenNo : null,
+      autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
       crowd: effectiveCrowd(hotel).label,
       tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
   }
@@ -1125,6 +1119,20 @@ var TT = (function () {
     syncTablesFree(hotel);
     return t;
   }
+  function calledAlert(hotel, entry) {
+    if (!hotel || !entry) return null;
+    var t = entry.reservedTableId ? tableById(hotel, entry.reservedTableId) : null;
+    var tableNo = t ? t.no : null;
+    return { type: "token-called", hotelId: hotel.id, hotelName: hotel.name,
+      tokenNo: entry.tokenNo, tableNo: tableNo, reservedTableNo: tableNo,
+      holdUntil: entry.holdUntil || null,
+      title: "Your table is ready",
+      message: tableNo
+        ? "Your table is ready — go to Table " + tableNo + " at " + hotel.name +
+          " and scan the table QR/code within 5 minutes. Token " + entry.tokenNo + "."
+        : "Your token " + entry.tokenNo + " at " + hotel.name +
+          " is called — reach near the hotel and scan the table QR/code within 5 minutes." };
+  }
   function occupyTable(hotel, table, entry, now) {
     releaseReserved(hotel, entry);
     table.status = "occupied"; table.entryId = entry.id;
@@ -1235,7 +1243,17 @@ var TT = (function () {
   // to the booked hotel specifically. Owner-update details ride along only
   // when the customer is near that hotel.
   function myTokenDetails(hotel, entry, distM, now) {
-    if (!isWithin(distM)) return { locked: true, bookingStatus: bookingStatusOf(hotel) };
+    if (!isWithin(distM)) {
+      // Live crowd stays locked far away, but the customer's OWN called
+      // token alert (with its assigned table number) must reach them.
+      var own = { locked: true, bookingStatus: bookingStatusOf(hotel),
+        status: entry.status, tokenNo: entry.tokenNo };
+      if (entry.status === "called") {
+        own.alert = calledAlert(hotel, entry);
+        own.reservedTableNo = own.alert.tableNo;
+      }
+      return own;
+    }
     var pos = positionOf(hotel, entry.id);
     var called = calledEntry(hotel);
     return {
@@ -1252,6 +1270,7 @@ var TT = (function () {
       crowd: effectiveCrowd(hotel).label,
       reservedTableNo: entry.reservedTableId && tableById(hotel, entry.reservedTableId)
         ? tableById(hotel, entry.reservedTableId).no : null,
+      alert: entry.status === "called" ? calledAlert(hotel, entry) : null,
       tableNo: entry.tableNo || null,
       bookingStatus: bookingStatusOf(hotel),
       ownerUpdate: ownerUpdateDetails(hotel, distM, now || Date.now())
@@ -1329,7 +1348,8 @@ var TT = (function () {
         e.status = "called"; e.calledAt = now; e.holdUntil = now + HOLD_MS; e.arrivedAt = null;
         var reserved = reserveTableFor(hotel, e);
         return { ok: true, hotel: hotel, entry: e,
-                 reservedTableNo: reserved ? reserved.no : null };
+                 reservedTableNo: reserved ? reserved.no : null,
+                 alert: calledAlert(hotel, e) };
       }
     }
     return { ok: false, error: "No waiting token to call." };
@@ -1365,6 +1385,7 @@ var TT = (function () {
     return { ok: true, hotel: hotel, entry: entry,
              table: { id: table.id, no: table.no, seats: table.seats },
              autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
              crowd: effectiveCrowd(hotel).label,
              tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
   }
@@ -1408,6 +1429,12 @@ var TT = (function () {
       }
       return { ok: false, error: "Table code not recognised. Check the code on the table and try again." };
     }
+    if (entry.reservedTableId && table.id !== entry.reservedTableId) {
+      var assigned = tableById(hotel, entry.reservedTableId);
+      if (assigned) return { ok: false, code: "wrong-table", assignedTableNo: assigned.no,
+        error: "Your table is Table " + assigned.no + ". Please go to Table " +
+          assigned.no + " and scan its QR/code." };
+    }
     if (table.status === "occupied")
       return { ok: false, error: "Table " + table.no + " is already occupied. Please sit at a free table." };
     if (table.status === "reserved" && table.entryId !== entry.id)
@@ -1437,6 +1464,7 @@ var TT = (function () {
     return { ok: true, hotel: hotel, entry: entry,
              tableNo: table ? table.no : entry.tableNo,
              autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
              crowd: effectiveCrowd(hotel).label,
              tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
   }
@@ -1473,6 +1501,7 @@ var TT = (function () {
     var autoCalled = status === "free" ? maybeAutoCall(state, hotel, now) : null;
     return { ok: true, hotel: hotel, table: table,
              autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
              crowd: effectiveCrowd(hotel).label,
              tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
   }
@@ -1488,6 +1517,7 @@ var TT = (function () {
     var autoCalled = maybeAutoCall(state, hotel, now || Date.now());
     return { ok: true, hotel: hotel, table: table,
              autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
              tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
   }
   function ownerRemoveTable(state, hotelId, tableId) {
@@ -1512,7 +1542,8 @@ var TT = (function () {
         e.status = "cancelled"; e.holdUntil = null;
         var autoCalled = maybeAutoCall(state, hotel, now || Date.now());
         return { ok: true, hotel: hotel, entry: e,
-                 autoCalled: autoCalled ? autoCalled.tokenNo : null };
+                 autoCalled: autoCalled ? autoCalled.tokenNo : null,
+               autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null };
       }
     }
     return { ok: false, error: "Token not found." };
@@ -1533,7 +1564,8 @@ var TT = (function () {
       entry.status = "cancelled"; hotel.noShowToday++;
       var ac1 = maybeAutoCall(state, hotel, now);
       return { ok: true, hotel: hotel, entry: entry, outcome: "cancelled", before: before, after: null,
-               autoCalled: ac1 ? ac1.tokenNo : null };
+               autoCalled: ac1 ? ac1.tokenNo : null,
+               autoCalledAlert: ac1 ? calledAlert(hotel, ac1) : null };
     }
     var behind = [];
     for (i = idx + 1; i < hotel.queue.length; i++)
@@ -1550,7 +1582,8 @@ var TT = (function () {
     var ac2 = maybeAutoCall(state, hotel, now);
     return { ok: true, hotel: hotel, entry: entry, outcome: "rescheduled",
              before: before, after: afterPos,
-             autoCalled: ac2 ? ac2.tokenNo : null };
+             autoCalled: ac2 ? ac2.tokenNo : null,
+             autoCalledAlert: ac2 ? calledAlert(hotel, ac2) : null };
   }
   function expireCalled(state, now) {
     var events = [];
@@ -1608,7 +1641,8 @@ var TT = (function () {
     found.entry.status = "cancelled"; found.entry.holdUntil = null;
     var ac = maybeAutoCall(state, found.hotel, now || Date.now());
     return { ok: true, hotel: found.hotel, entry: found.entry,
-             autoCalled: ac ? ac.tokenNo : null };
+             autoCalled: ac ? ac.tokenNo : null,
+             autoCalledAlert: ac ? calledAlert(found.hotel, ac) : null };
   }
   function seedState(now) {
     var hotels = [
@@ -1643,7 +1677,7 @@ var TT = (function () {
       { kitchenDelayMins: 0, note: "Filter coffee counter is free",
         bookingStatus: "open", updatedMinsAgo: 22 }
     ];
-    var state = { version: 45, seq: 0, hotels: [], customers: {} };
+    var state = { version: 47, seq: 0, hotels: [], customers: {} };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
       var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
@@ -1719,7 +1753,7 @@ var TT = (function () {
         }
       });
     });
-    state.version = 45;
+    state.version = 47;
     return state;
   }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
@@ -1748,8 +1782,8 @@ var TT = (function () {
     normalizeTables: normalizeTables, tablesTotal: tablesTotal,
     tablesFreeCount: tablesFreeCount, occupiedCount: occupiedCount,
     tableById: tableById, tableByCode: tableByCode, normalizeTableCode: normalizeTableCode,
-    makeTableCode: makeTableCode, autoCallEnabled: autoCallEnabled,
-    maybeAutoCall: maybeAutoCall, seatedTokenFor: seatedTokenFor,
+    makeTableCode: makeTableCode, autoCallEnabled: autoCallEnabled, calledAlert: calledAlert,
+    maybeAutoCall: maybeAutoCall, reserveTableFor: reserveTableFor, seatedTokenFor: seatedTokenFor,
     currentTokenFor: currentTokenFor, scanTableCode: scanTableCode,
     finishTable: finishTable, ownerSetTable: ownerSetTable,
     ownerAddTable: ownerAddTable, ownerRemoveTable: ownerRemoveTable,
@@ -1851,6 +1885,48 @@ var TT = (function () {
   function toast(msg) {
     var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3600);
+  }
+  function requestAlertPermission() {
+    try {
+      if (window.Notification && Notification.permission === "default")
+        Notification.requestPermission();
+    } catch (e) {}
+  }
+  function alertSound() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = alertSound.ctx || (alertSound.ctx = new AC());
+      if (ctx.state === "suspended") ctx.resume();
+      [880, 1174].forEach(function (freq, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = freq; o.type = "sine";
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.22);
+        g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.22 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.22 + 0.2);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.22); o.stop(ctx.currentTime + i * 0.22 + 0.22);
+      });
+    } catch (e) {}
+  }
+  function firePhoneAlert(title, message) {
+    try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([220, 90, 220]); } catch (e) {}
+    alertSound();
+    try {
+      if (window.TokenTableAndroid && TokenTableAndroid.notify)
+        TokenTableAndroid.notify(title, message);
+    } catch (e) {}
+    try {
+      if (window.Notification && Notification.permission === "granted")
+        new Notification(title, { body: message, tag: "tokentable-called" });
+    } catch (e) {}
+    toast(message);
+  }
+  function fireCalledAlert(found) {
+    var a = TT.calledAlert(found.hotel, found.entry);
+    var b = document.getElementById("calledBanner-" + found.hotel.id);
+    if (b) { b.textContent = a.message; b.classList.add("show"); }
+    firePhoneAlert(a.title, a.message);
   }
   var ICON = {
     shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#6D3FC4"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1990,7 +2066,6 @@ var TT = (function () {
   }
   function showFestival() {
     var layer = document.getElementById("festLayer");
-    var label = document.getElementById("festLabel");
     if (!layer) return;
     var override = festOverride();
     var fest = override ? TT.festivalById(override) : null;
@@ -2001,7 +2076,6 @@ var TT = (function () {
       layer.className = ""; layer.innerHTML = "";
       var hdr0 = document.querySelector("header.top");
       if (hdr0) hdr0.className = "top";
-      if (label) { label.className = ""; label.textContent = ""; }
       festShownAt = 0; return;
     }
     var kinds = FEST_THEMES[festCurrent.theme] || FEST_THEMES.newyear;
@@ -2017,25 +2091,14 @@ var TT = (function () {
     layer.className = "show";
     var hdr = document.querySelector("header.top");
     if (hdr) hdr.className = "top fest-" + festCurrent.theme;
-    if (label) {
-      label.textContent = festCurrent.daysAway === 0
-        ? "Happy " + festCurrent.name
-        : festCurrent.daysAway === 1
-          ? festCurrent.name + " tomorrow"
-          : festCurrent.daysAway != null
-            ? festCurrent.name + " in " + festCurrent.daysAway + " days"
-            : "Happy " + festCurrent.name;
-      label.className = "show";
-    }
+    // Theme/animation only — no festival name or days text in the header.
     festShownAt = Date.now();
     clearTimeout(festTimer);
     festTimer = setTimeout(fadeFestival, TT.FESTIVAL_FADE_MS);
   }
   function fadeFestival() {
     var layer = document.getElementById("festLayer");
-    var label = document.getElementById("festLabel");
     if (layer) layer.className = "show faded";
-    if (label) label.className = "show faded";
     var hdr = document.querySelector("header.top");
     if (hdr) hdr.className = "top";
   }
@@ -2115,7 +2178,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.6.0<br>" +
+    return "<footer>TokenTable by WaitLess · v4.7.0<br>" +
       "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
   function stepsCard() {
@@ -2286,7 +2349,7 @@ var TT = (function () {
   }
   var lastReceipt = null;
   function myTokensCards() {
-    var receipt = lastReceipt
+    var receipt = lastReceipt && lastReceipt.customerId === session.customerId
       ? '<section class="card"><h2>Paid · Thank you!</h2><p class="sub">Receipt: <b>₹' +
         esc(lastReceipt.amount) + "</b> paid by " +
         (lastReceipt.method === "upi" ? "GPay (UPI)" : "Cash") + " at " +
@@ -2305,8 +2368,9 @@ var TT = (function () {
       : e.status === "seated" ? '<span class="live"><i></i>SEATED · TABLE ' + (e.tableNo || "—") + "</span>"
       : e.status === "rescheduled" ? '<span class="live violet"><i></i>RESCHEDULED</span>'
       : '<span class="live"><i></i>LIVE</span>';
-    var h = '<div class="alert-banner" id="calledBanner-' + hotel.id + '">Your token ' + esc(e.tokenNo) + " at " + esc(hotel.name) +
-      " is called. Reach near the hotel and tap I'm here within 5 minutes.</div>" +
+    var calledAlert = e.status === "called" ? TT.calledAlert(hotel, e) : null;
+    var h = '<div class="alert-banner' + (calledAlert ? " show" : "") + '" id="calledBanner-' + hotel.id + '">' +
+      (calledAlert ? "<b>" + esc(calledAlert.title) + "</b><br>" + esc(calledAlert.message) : "") + "</div>" +
       '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token · " + esc(hotel.name) + "</h2>" + chip + "</div>" +
       '<div class="tokennums"><div class="bignum"><small>Your token · ' + esc(hotel.name) + "</small>" + esc(e.tokenNo) + "</div>";
     if (e.status === "seated") {
@@ -2317,9 +2381,11 @@ var TT = (function () {
         "table so the next token can be called.</div></div>";
     } else if (e.status === "called") {
       var remain = Math.max(0, e.holdUntil - Date.now());
-      h += '<div class="tokenstats">' + (within
-        ? "Sit at a free table<br>Scan the table code<br>Time left <b id=\"holdTime-" + hotel.id + "\">" + mmss(remain) + "</b>"
-        : 'Reach near the hotel<br>Time left <b id="holdTime-' + hotel.id + '">' + mmss(remain) + "</b>") + "</div></div>";
+      h += '<div class="tokenstats">' +
+        (calledAlert && calledAlert.tableNo
+          ? "Go to <b>Table " + calledAlert.tableNo + "</b><br>Scan the table QR/code<br>"
+          : "Reach near the hotel<br>") +
+        'Time left <b id="holdTime-' + hotel.id + '">' + mmss(remain) + "</b></div></div>";
     } else if (d.locked) {
       h += '<div class="tokenstats">Party of <b>' + e.partySize + "</b><br>" + fmtDist(dist) + " away" +
         (loc.mode === "demo" ? " (demo)" : "") + "</div></div>" +
@@ -2379,18 +2445,21 @@ var TT = (function () {
         '<button class="btn btn-teal" onclick="TTUI.finishTable(\'' + hotel.id + '\')">Finished — free my table</button></div></div>';
     } else if (e.status === "called") {
       if (within) {
-        var freeTables = TT.normalizeTables(hotel).filter(function (t) {
-          return t.status === "free" || (t.status === "reserved" && t.entryId === e.id);
-        });
-        h += '<div class="scanbox"><b>Sit at your table and scan the table code</b>' +
-          "<p>Enter the code printed on your table. Seating, crowd, tables and wait time " +
-          "update automatically through the table code.</p>" +
+        var assignedTable = e.reservedTableId ? TT.tableById(hotel, e.reservedTableId) : null;
+        var freeTables = assignedTable ? [assignedTable]
+          : TT.normalizeTables(hotel).filter(function (t) { return t.status === "free"; });
+        h += '<div class="scanbox"><b>' +
+          (assignedTable ? "Go to Table " + assignedTable.no + " and scan the table QR/code"
+                         : "Sit at your table and scan the table code") + '</b>' +
+          "<p>Enter the code printed on " +
+          (assignedTable ? "Table " + assignedTable.no : "your table") +
+          ". Scanning blocks the seat for you; crowd, tables and wait time update automatically.</p>" +
           '<div class="scanrow"><input class="scan-input" id="tableCode-' + hotel.id + '" placeholder="Example: ' +
           esc(hotel.prefix) + '-T03-4821" autocomplete="off" autocapitalize="characters" ' +
           'aria-label="Table code">' +
           '<button class="btn btn-teal" onclick="TTUI.scanTable(\'' + hotel.id + '\')">Scan &amp; sit</button></div>' +
           (loc.mode === "demo"
-            ? '<p style="margin-top:11px"><b style="font-size:12px">Demo free table codes</b> ' +
+            ? '<p style="margin-top:11px"><b style="font-size:12px">Demo table code for your table</b> ' +
               "(in real use the code is printed on the table — tap one to test)</p>" +
               '<div class="demo-codes">' + freeTables.map(function (t) {
                 return '<button onclick="TTUI.scanDemo(\'' + esc(t.code) + '\',\'' + hotel.id + '\')">Table ' + t.no +
@@ -2569,7 +2638,7 @@ var TT = (function () {
         ? esc(t.tokenNo || "Guest") + " · party of " + (t.partySize || "—") +
           (t.seatedAt ? " · " + Math.max(0, Math.floor((Date.now() - t.seatedAt) / 60000)) + " min" : "")
         : t.status === "reserved"
-          ? "Kept for " + esc(t.tokenNo || "next token")
+          ? "Reserved for Token " + esc(t.tokenNo || "next")
           : "Ready for the next party";
       var actions = "";
       if (t.status !== "free")
@@ -2734,6 +2803,7 @@ var TT = (function () {
     save();
     events.forEach(function (ev) {
       if (!ev.ok) return;
+      delete lastCalledIds[ev.entry.id];
       var mine = session && session.role === "customer" && ev.entry.customerId === session.customerId;
       if (ev.outcome === "cancelled")
         toast(mine ? "Second missed call — token " + ev.entry.tokenNo + " is cancelled."
@@ -2749,8 +2819,9 @@ var TT = (function () {
     if (!session || session.role !== "customer" || session.locked) return;
     var r = TT.reactivateIfWithin(state, session.customerId, distMap());
     if (r.ok) { save(); if (!quiet) (r.reactivated || [r]).forEach(function (x) {
-      toast("Welcome back near " + x.hotel.name + " — token " + x.entry.tokenNo +
-        " reactivated at position #" + x.position.waitingPos + "."); }); }
+      firePhoneAlert("Token reactivated", "Welcome back near " + x.hotel.name +
+        " — token " + x.entry.tokenNo + " reactivated at position #" +
+        x.position.waitingPos + "."); }); }
   }
   function customerPinAttempt(customerId, pin, verifyFn) {
     var locks = pinLocks(), key = "cust:" + customerId;
@@ -2998,7 +3069,7 @@ var TT = (function () {
       if (input) input.value = partyChoice[hotelId];
     },
     book: function (hotelId) {
-      touch();
+      touch(); requestAlertPermission();
       var input = document.getElementById("party-" + hotelId);
       if (input) {
         var typed = parseInt(input.value, 10);
@@ -3305,12 +3376,12 @@ var TT = (function () {
           if (t) t.textContent = mmss(Math.max(0, found.entry.holdUntil - Date.now()));
           if (!lastCalledIds[found.entry.id]) {
             lastCalledIds[found.entry.id] = true;
-            var b = document.getElementById("calledBanner-" + found.hotel.id);
-            if (b) b.classList.add("show");
-            toast("Your token " + found.entry.tokenNo + " at " + found.hotel.name +
-              " is called — reach near the hotel within 5 minutes.");
+            fireCalledAlert(found);
           }
-        } else if (found.entry.status === "rescheduled") anyRescheduled = true;
+        } else {
+          delete lastCalledIds[found.entry.id];
+          if (found.entry.status === "rescheduled") anyRescheduled = true;
+        }
       });
       if (anyRescheduled) {
         var beforeCount = mine.filter(function (f) {
