@@ -1,4 +1,4 @@
-# TokenTable by WaitLess — v4.5.0
+# TokenTable by WaitLess — v4.6.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -119,10 +119,17 @@ protection in the Android app, and strong login/token security.
     automatically** and the next token auto-calls. An unpaid bill blocks
     "Finished — free my table". Owner override **Mark free (override,
     no bill)** still exists, clearly labelled.
-14. **Indian festival header (v4.5.0).** When an Indian festival is
-    within one week (7 days before through the festival day), the top
-    header background shows that festival's animated elements (inline
-    SVG, header edges only, never over text/buttons, no banner photos):
+14. **Indian festival header (v4.5.0, lively animation v4.6.0).** When an
+    Indian festival is within one week (7 days before through the festival
+    day) — and only then; otherwise the normal premium header shows with
+    no festival elements — the top header gets a festival-tinted premium
+    gradient and real-time moving animation: falling snow/sparks/petals or
+    rising embers across the header background, hanging festival lights
+    along the top edge, flickering diya flames, bursting cracker sparks,
+    twinkling stars, swaying lanterns/sugarcane, spinning sun/flowers,
+    Holi colour puffs (inline SVG + CSS keyframes, transform/opacity
+    only, `prefers-reduced-motion` respected; larger elements at header
+    edges only, never over text/buttons, no banner photos):
     Christmas Santa/stars/snowflakes, Diwali diya/crackers/lights,
     Pongal pot/sugarcane/sun, Holi colours, Eid crescent/lantern,
     Ganesh Chaturthi modak/lamp, Onam flowers/boat, Navratri/Dussehra
@@ -133,6 +140,15 @@ protection in the Android app, and strong login/token security.
     Nearest upcoming festival within 7 days wins.
 
 ## Version notes
+
+- **v4.6.0:** **prominent premium UI** (bigger/bolder brand, greeting,
+  headings, hotel names and token number; richer layered gradients, glow,
+  glass cards and shadows; larger icon tiles and buttons) and **lively
+  real-time festival header animation** (falling/rising particles, hanging
+  lights, flickering diyas, bursting sparks, twinkling stars, swaying
+  lanterns/cane, festival-tinted header gradient) — shown **only within
+  one week** of an Indian festival, otherwise no festival elements at
+  all; still fades after 2 minutes. Visual upgrade only, no logic change.
 
 - **v4.5.0:** **PIN optional** (Skip PIN path, Profile set/change/remove,
   auto-lock only if set); **scroll-jump fix** (party +/− and typing no
@@ -165,7 +181,7 @@ protection in the Android app, and strong login/token security.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.5.0)
+## Security (v4.6.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -236,7 +252,7 @@ protection in the Android app, and strong login/token security.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.5.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.6.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
