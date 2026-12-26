@@ -1,4 +1,4 @@
-# Rapid Dine — v5.1.1
+# Rapid Dine — v5.1.2
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -159,7 +159,7 @@ security.
     diya/garba sticks, Raksha Bandhan rakhi, Janmashtami flute/peacock
     feather, Tamil New Year mango leaves/kolam, Maha Shivaratri
     lamp/trishul, New Year fireworks. On login/app open it shows, then
-    **fades off after 2 minutes**; Profile has a discreet replay.
+    **fades off after 1 minute (60 seconds)**; Profile has a discreet replay (also 1 minute).
     Nearest upcoming festival within 7 days wins. **Theme/animation only — no festival name or days text is shown in the header (v4.7.0).**
 
 16. **Fully automatic token/table flow + table-number alert (v4.7.0).**
@@ -235,6 +235,15 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Version notes
 
+- **v5.1.2:** **Festival header visible on cream theme.** The festival
+  wash/elements were too pale on the cream background (reported
+  missing): stronger festival-tinted cream gradient wash, saturated
+  gold/coral/green elements and particles, bigger edge elements,
+  hanging string lights for every festival. Rules unchanged: shows
+  only within 7 days before a festival through the day, header edges
+  only, no festival name/days label, never over text; now fades off
+  **1 minute** after login/open (was 2), Profile replay restarts 1
+  minute. Cream theme + v5.1.1 keyboard fix kept; installs over v5.1.1.
 - **v5.1.1:** **Keyboard fix (reported on iPhone).** Typing a phone
   number at login flipped the keyboard back to alphabetic after a few
   digits: the 4-second live-sync poll re-rendered the screen,
@@ -357,7 +366,7 @@ owner phones now share **one queue, tables and alerts**.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v5.1.1)
+## Security (v5.1.2)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -429,7 +438,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.1.1 APK (`rapid-dine-v511.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.1.2 APK (`rapid-dine-v512.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -538,7 +547,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 17, versionName 5.1.1).
+  versionCode 18, versionName 5.1.2).
 
 ## Honest limits
 
