@@ -1,4 +1,4 @@
-# TokenTable by WaitLess — v4.8.0
+# TokenTable by WaitLess — v4.9.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -185,7 +185,62 @@ protection in the Android app, and strong login/token security.
     running; push notifications to a fully closed app need the live
     multi-phone server.
 
+## Live multi-phone sync (v4.9.0)
+
+**Live server:** https://tokentable-waitless.onrender.com/ — customer and
+owner phones now share **one queue, tables and alerts**.
+
+- The client polls `POST /api/sync` every ~4 seconds (and on returning
+  to the app) with a bearer session token: customer login returns a
+  token (`Authorization: Bearer …`), owner login/register returns an
+  owner token (`X-Owner-Token: …`). Every action — book, cancel,
+  check-in, table-code scan, pay-intent, finish, owner
+  call/seat/no-show/update/tables/bill/UPI/confirm/simulate, register,
+  change/forgot PIN, customer PIN set/remove — goes through `/api/*`.
+- **Mode badge** in the header: **LIVE SYNC** (green) when connected,
+  **Connecting…** while the free Render server wakes (first open can
+  take up to ~a minute), **Demo · single phone** when the server is
+  unreachable. Demo mode is the old on-device queue, clearly labelled,
+  and the app keeps retrying live automatically. Live snapshots never
+  overwrite the on-device demo queue, so demo tokens are not lost
+  silently. Profile → Live sync can retry or switch to demo.
+- Served from Render, the API is same-origin. From **GitHub Pages** and
+  the **APK bundled asset** (`file://`, Origin `null`) the client calls
+  the Render API cross-origin; server CORS allows only
+  `https://srinath1204.github.io`, the Render origin, `null` (APK asset)
+  and localhost (dev), with `Authorization`/`X-Owner-Token` headers —
+  no cookies, no wildcard. The page CSP `connect-src` matches.
+- The **server computes the near-hotel gate**: far customers receive
+  only locked details (no crowd/now-serving/owner note/bill), near
+  customers receive live details, and a called customer's own alert
+  with its assigned table number reaches them at any distance.
+  Rescheduled tokens reactivate automatically on poll when the
+  customer is back inside the radius; 5-minute expiry runs server-side.
+- **APK:** loads the live URL first; if that fails (offline/asleep) it
+  falls back to the bundled `index.html`, which retries the live API
+  in-page. `FLAG_SECURE` screenshot/recording block and the Android
+  local-notification bridge (token-called alert with table number,
+  fired when polling sees the call) are preserved.
+- **Honest limits:** server state is **in-memory** — it resets when the
+  free Render service sleeps/restarts (sessions expire; the app asks
+  you to log in again, tokens from before the restart are gone). The
+  free tier **sleeps when idle**, so first connect can take ~50 s.
+  Sync is **polling (~4 s), not push**: alerts arrive while the app is
+  open; closed-app push still needs FCM. Add a database before a real
+  restaurant.
+
 ## Version notes
+
+- **v4.9.0:** **LIVE multi-phone sync client wiring** — `/api/sync`
+  role-scoped polling snapshot (gated hotel details, own
+  tokens/bill/receipt, owner console snapshot), bearer session tokens
+  for customer + owner (`/api/auth/owner` added; owner
+  cancel/reactivate/simulate-gpay endpoints added), CORS for GitHub
+  Pages + APK asset origins, Live/Connecting/Demo mode badge with
+  graceful demo fallback + auto-retry, APK loads live URL first with
+  bundled fallback, PIN-account auth bypass fixed (PIN-set accounts
+  must present PIN or token), booking/walk-in auto-calls when a table
+  is free and nobody is called. See Live multi-phone sync above.
 
 - **v4.8.0:** **GPay/UPI payment integrated with the token number** —
   in-app payment QR (inline encoder) + Pay with GPay button carrying
@@ -248,7 +303,7 @@ protection in the Android app, and strong login/token security.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.8.0)
+## Security (v4.9.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -317,9 +372,10 @@ protection in the Android app, and strong login/token security.
 
 | Way | How |
 |---|---|
-| Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
-| Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.8.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
+| Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
+| Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
+| Android | Install the v4.9.0 APK (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -327,6 +383,13 @@ protection in the Android app, and strong login/token security.
 exact code, so the near-hotel gate, 5-minute hold, reschedule rule, PIN
 hash check and check-in codes cannot drift between app and server.
 
+- `GET /api/health` — `{ok, version}`.
+- `POST /api/sync` `{lat, lon}` or `{distM, demo?}` with customer
+  `Authorization: Bearer` and/or `X-Owner-Token` headers — the polling
+  snapshot: gated hotel details, own tokens/details/bill/receipt,
+  owner console snapshot; auto-reactivates rescheduled tokens inside
+  the radius. Other customers' entries/codes are never included.
+- `POST /api/auth/owner` `{hotelId, pin}` — returns owner bearer token.
 - `GET /api/hotels?lat=&lon=` (or `?dist=` metres for demo) — hotel list;
   live details included only near the hotel.
 - `POST /api/auth/customer` `{name, contact, pin?, confirmPin?}` — Email
@@ -412,22 +475,24 @@ hash check and check-in codes cannot drift between app and server.
 
 ## Deploy notes
 
-- **GitHub Pages:** publish this folder; `index.html` is the whole app.
-- **Render/Railway/etc.:** `npm start` runs `server.js`; set `PORT` if the
-  platform provides one. Free tiers may sleep — first open can be slow.
+- **GitHub Pages:** publish this folder; `index.html` is the whole app
+  and syncs live against the Render API (CORS allowlisted).
+- **Render:** `npm start` runs `server.js` at
+  https://tokentable-waitless.onrender.com/ (auto-deploys on commit).
+  Free tier sleeps when idle — first open can take ~50 s, and in-memory
+  state resets on sleep/restart.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 12, versionName 4.8.0).
+  versionCode 13, versionName 4.9.0).
 
 ## Honest limits
 
-- The **static/APK build is a single-device demo**: the queue lives in
-  `localStorage` on that phone. Customer and owner views on the *same*
-  device share it; different phones do **not** see each other's tokens.
-  `server.js` is the path to real multi-phone sync (state is in-memory and
-  resets on restart — add a database and real owner authentication before
-  using it for an actual restaurant).
+- **Live sync is in-memory on a free tier**: state resets when Render
+  sleeps/restarts, first connect after sleep can take ~50 s, and sync is
+  ~4 s polling (no closed-app push without FCM). When the server is
+  unreachable the app falls back to the labelled single-phone Demo
+  queue. Add a database before using it for an actual restaurant.
 - Demo owner PINs must be changed before real use (see above).
 - GPS accuracy varies by device; the near-hotel gate uses the reported
   position. In the Android WebView, geolocation needs the location

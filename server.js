@@ -1,4 +1,4 @@
-// TokenTable by WaitLess v4.8.0 — zero-dependency Node server.
+// TokenTable by WaitLess v4.9.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -6,9 +6,14 @@
 // static app and this server.
 //
 // Run:  node server.js          (PORT env, default 3000)
-// This is the path to real multi-phone sync: point every phone at this
-// server and the queue is shared. State is in-memory (resets on restart);
-// add a database and real owner authentication before a real restaurant.
+// LIVE multi-phone sync (v4.9.0): the client polls POST /api/sync every
+// ~4s with a bearer session token (customer) and/or X-Owner-Token, and
+// every action goes through /api/*, so customer and owner phones share
+// one queue. CORS allows the GitHub Pages origin and the APK asset
+// (file:// => Origin "null"). State is in-memory: it resets when the
+// free Render service sleeps/restarts; add a database before a real
+// restaurant. Closed-app push still needs FCM; polling drives alerts
+// while the app is open.
 "use strict";
 const http = require("http");
 const crypto = require("crypto");
@@ -22,13 +27,31 @@ const end = html.indexOf("// === QUEUE LOGIC END ===");
 if (start < 0 || end < 0) throw new Error("Queue logic block not found in index.html");
 const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
+const VERSION = "4.9.0";
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
 const customerLocks = {}; // customerId -> { fails, lockedUntil }
+const sessions = {}; // opaque bearer token -> { role, id, exp }
+const SESSION_MS = 12 * 60 * 60 * 1000;
+function issueToken(role, id, now) {
+  const token = crypto.randomBytes(24).toString("hex");
+  sessions[token] = { role, id, exp: (now || Date.now()) + SESSION_MS };
+  return token;
+}
+function tokenAuth(req, header) {
+  const raw = String(req.headers[header] || "");
+  const token = raw.replace(/^Bearer\s+/i, "").trim();
+  const sess = token && sessions[token];
+  if (!sess) return null;
+  if (sess.exp < Date.now()) { delete sessions[token]; return null; }
+  return sess;
+}
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; " +
-    "style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; " +
+    "style-src 'unsafe-inline'; img-src 'self' data:; " +
+    "connect-src 'self' https://tokentable-waitless.onrender.com " +
+    "http://localhost:* http://127.0.0.1:*; " +
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
@@ -37,18 +60,39 @@ const SECURITY_HEADERS = {
   "Cache-Control": "no-store"
 };
 
-function send(res, code, body, type) {
-  res.writeHead(code, Object.assign({}, SECURITY_HEADERS, {
+// CORS: only the known app origins may call the API cross-origin —
+// GitHub Pages, the APK bundled asset (file:// sends Origin "null"),
+// and localhost for development. Same-origin requests need no header.
+// Auth is a bearer token header (never cookies), so no credentialed
+// CORS is involved.
+const CORS_ORIGINS = ["https://srinath1204.github.io",
+  "https://tokentable-waitless.onrender.com", "null"];
+function corsOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return null;
+  if (CORS_ORIGINS.includes(origin)) return origin;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
+  return null;
+}
+function send(req, res, code, body, type) {
+  const headers = Object.assign({}, SECURITY_HEADERS, {
     "Content-Type": type || "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type, X-Payment-Secret",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS"
-  }));
+    "Vary": "Origin"
+  });
+  const origin = corsOrigin(req);
+  if (origin) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Headers"] =
+      "Content-Type, Authorization, X-Owner-Token, X-Payment-Secret";
+    headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS";
+    headers["Access-Control-Max-Age"] = "86400";
+  }
+  res.writeHead(code, headers);
   res.end(body);
 }
-function json(res, code, obj) {
+function json(req, res, code, obj) {
   // Owner PIN hashes/salts never leave the server.
-  send(res, code, JSON.stringify(obj, (k, v) =>
+  send(req, res, code, JSON.stringify(obj, (k, v) =>
     (["ownerPinHash", "ownerPinSalt", "ownerPin", "pinHash", "pinSalt"].includes(k)
       ? undefined : v)));
 }
@@ -65,12 +109,15 @@ function publicHotel(hotel, distM) {
   // booking status is public at any distance.
   return { id: hotel.id, name: hotel.name, area: hotel.area, cuisine: hotel.cuisine,
     rating: hotel.rating, priceForTwo: hotel.priceForTwo, hours: hotel.hours,
-    lat: hotel.lat, lon: hotel.lon, bookingStatus: TT.bookingStatusOf(hotel),
+    lat: hotel.lat, lon: hotel.lon, prefix: hotel.prefix,
+    avgServeMins: TT.effectiveServeMins(hotel),
+    bookingStatus: TT.bookingStatusOf(hotel),
     details: TT.visibleDetails(hotel, distM, Date.now()) };
 }
 function ownerTable(t) {
   // Owner-only: includes the printed table code for the grid/print list.
   return { id: t.id, no: t.no, seats: t.seats, code: t.code, status: t.status,
+    entryId: t.entryId || null,
     tokenNo: t.tokenNo, partySize: t.partySize, seatedAt: t.seatedAt };
 }
 function customerEntry(e) {
@@ -81,19 +128,56 @@ function customerEntry(e) {
 }
 function ownerQueueEntry(e, hotel) {
   // The owner never sees check-in codes or full customer ids/mobiles.
+  // customerId is reduced to a walk-in marker only (UI isWalkIn check).
   return { id: e.id, tokenNo: e.tokenNo, name: e.name, partySize: e.partySize,
+    customerId: TT.isWalkIn(e) ? "guest-owner" : "customer",
     mobileMasked: e.mobileMasked || "•••••",
     paymentContactMasked: TT.paymentMaskedContact(e),
-    status: e.status, misses: e.misses,
+    status: e.status, misses: e.misses, createdAt: e.createdAt || null,
+    calledAt: e.calledAt || null,
     holdUntil: e.holdUntil, arrivedAt: e.arrivedAt, walkIn: TT.isWalkIn(e),
-    tableNo: e.tableNo || null,
+    tableId: e.tableId || null, tableNo: e.tableNo || null,
+    reservedTableId: e.reservedTableId || null,
+    seatedAt: e.seatedAt || null, finishedAt: e.finishedAt || null,
     bill: e.bill ? { amount: e.bill.amount, status: e.bill.status,
       method: e.bill.method, utr: e.bill.utr || null,
       tokenRef: hotel ? TT.tokenRefFor(hotel, e) : (e.bill.tokenRef || null) } : null };
 }
-function ownerAuth(hotelId, pin, now) {
+// Full owner-console snapshot for ONE hotel (owner token/PIN required):
+// queue + seated + recent, tables with codes, raw owner-update, stats.
+function ownerHotelSnapshot(hotel, now) {
+  const recent = hotel.queue.filter((e) =>
+    e.status === "seated" || e.status === "cancelled")
+    .slice(-12);
+  const seen = {};
+  const queue = TT.activeQueue(hotel).concat(recent).filter((e) =>
+    seen[e.id] ? false : (seen[e.id] = true));
+  return { id: hotel.id, name: hotel.name, area: hotel.area,
+    cuisine: hotel.cuisine, rating: hotel.rating,
+    priceForTwo: hotel.priceForTwo, hours: hotel.hours,
+    lat: hotel.lat, lon: hotel.lon, prefix: hotel.prefix,
+    avgServeMins: TT.effectiveServeMins(hotel), upiId: hotel.upiId || null,
+    ownerUpdate: TT.normalizeOwnerUpdate(hotel),
+    bookingStatus: TT.bookingStatusOf(hotel),
+    queue: queue.map((e) => ownerQueueEntry(e, hotel)),
+    tables: TT.normalizeTables(hotel).map(ownerTable),
+    crowd: TT.effectiveCrowd(hotel).label,
+    seatedToday: hotel.seatedToday, noShowToday: hotel.noShowToday,
+    rescheduledToday: hotel.rescheduledToday,
+    tablesFree: TT.tablesFreeCount(hotel), tablesTotal: TT.tablesTotal(hotel) };
+}
+function ownerAuth(hotelId, pin, now, req) {
   const hotel = TT.hotelById(state, hotelId);
   if (!hotel) return { status: 404, error: "Hotel not found." };
+  if (req) {
+    const sess = tokenAuth(req, "x-owner-token") ||
+      tokenAuth(req, "authorization");
+    if (sess && sess.role === "owner" && sess.id === hotelId)
+      return { ok: true, hotel, viaToken: true };
+    if (pin === undefined)
+      return { status: 401, code: "auth-expired",
+        error: "Owner session expired. Please log in again." };
+  }
   const rec = pinLocks[hotelId] || TT.pinRecord();
   const remain = TT.pinLockRemainingMs(rec, now);
   if (remain > 0)
@@ -129,7 +213,9 @@ function resolveCustomer(body) {
 }
 function customerPinGate(customerId, pin, now) {
   const acct = TT.customerAccount(state, customerId);
-  if (!acct || !acct.pinHash || pin === undefined) return { ok: true };
+  if (!acct || !acct.pinHash) return { ok: true };
+  if (pin === undefined || pin === "")
+    return { status: 401, error: "Please enter your PIN." };
   const rec = customerLocks[customerId] || TT.pinRecord();
   const remain = TT.pinLockRemainingMs(rec, now);
   if (remain > 0) return { status: 429,
@@ -146,15 +232,15 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const now = Date.now();
   TT.expireCalled(state, now);
-  if (req.method === "OPTIONS") return send(res, 204, "");
+  if (req.method === "OPTIONS") return send(req, res, 204, "");
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
-    return send(res, 200, html, "text/html; charset=utf-8");
+    return send(req, res, 200, html, "text/html; charset=utf-8");
   if (req.method === "GET" && url.pathname === "/api/health")
-    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.8.0" });
+    return json(req, res, 200, { ok: true, app: "TokenTable by WaitLess", version: VERSION });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
     const lat = parseFloat(url.searchParams.get("lat")), lon = parseFloat(url.searchParams.get("lon"));
     const dist = parseFloat(url.searchParams.get("dist"));
-    return json(res, 200, { hotels: state.hotels.map((h) => publicHotel(h,
+    return json(req, res, 200, { hotels: state.hotels.map((h) => publicHotel(h,
       Number.isFinite(lat) && Number.isFinite(lon) ? TT.haversineM(lat, lon, h.lat, h.lon)
       : Number.isFinite(dist) ? dist : null)) });
   }
@@ -165,7 +251,7 @@ const server = http.createServer(async (req, res) => {
       // automatically releases the token, frees the table and auto-calls
       // the next token. Duplicate webhooks are idempotent.
       if (!webhookSecretOk(req))
-        return json(res, 401, { ok: false, code: "bad-secret",
+        return json(req, res, 401, { ok: false, code: "bad-secret",
           error: "Invalid payment webhook secret." });
       const r = TT.paymentWebhook(state, {
         tokenRef: str(body.tokenRef, 40), amount: body.amount,
@@ -173,9 +259,9 @@ const server = http.createServer(async (req, res) => {
       if (!r.ok) {
         const code = r.code === "unknown-token" ? 404
           : r.code === "amount-mismatch" || r.code === "no-bill-due" ? 409 : 400;
-        return json(res, code, { ok: false, code: r.code, error: r.error });
+        return json(req, res, code, { ok: false, code: r.code, error: r.error });
       }
-      return json(res, 200, { ok: true, duplicate: !!r.duplicate,
+      return json(req, res, 200, { ok: true, duplicate: !!r.duplicate,
         released: !!r.released, tableFree: true,
         tokenNo: r.entry.tokenNo, tableNo: r.tableNo,
         amount: r.bill.amount, method: r.bill.method,
@@ -183,7 +269,14 @@ const server = http.createServer(async (req, res) => {
         receipt: r.receipt, autoCalled: r.autoCalled || null,
         autoCalledAlert: r.autoCalledAlert || null });
     }
-    const customer = resolveCustomer(body);
+    let customer = resolveCustomer(body);
+    const custSess = tokenAuth(req, "authorization");
+    if (custSess && custSess.role === "customer") {
+      const acct0 = TT.customerAccount(state, custSess.id);
+      if (acct0) customer = { id: acct0.id, name: acct0.name, mobile: "",
+        contactMasked: acct0.contactMasked, contactType: acct0.contactType,
+        viaToken: true };
+    }
     const customerId = customer.id;
     const distMap = {};
     state.hotels.forEach((h) => {
@@ -192,65 +285,133 @@ const server = http.createServer(async (req, res) => {
         : Number.isFinite(body.distM) ? body.distM : null;
     });
     let r;
+    if (url.pathname === "/api/sync") {
+      // One poll returns everything the client renders, role-scoped:
+      // gated hotel details (server computes the radius gate), the
+      // customer's own tokens/bill/receipt, and the owner's console
+      // snapshot. Other customers' entries/codes never leave here.
+      const out = { ok: true, version: VERSION, mode: "live",
+        serverTime: now,
+        hotels: state.hotels.map((h) => publicHotel(h, distMap[h.id])),
+        customer: null, owner: null };
+      if (customerId && TT.customerAccount(state, customerId)) {
+        // Rescheduled tokens reactivate automatically on poll when the
+        // customer is back inside the radius (server-side, v4.9.0).
+        const re = TT.reactivateIfWithin(state, customerId, distMap);
+        if (re.ok) out.reactivated = (re.reactivated || []).map((x) =>
+          ({ hotelId: x.hotel.id, tokenNo: x.entry.tokenNo,
+             position: x.position }));
+        const gate = customer.viaToken ? { ok: true }
+          : customerPinGate(customerId, body.pin, now);
+        if (!gate.ok) return json(req, res, gate.status,
+          { ok: false, error: gate.error });
+        const acct = TT.customerAccount(state, customerId);
+        out.customer = { account: TT.publicCustomer(acct),
+          tokens: TT.tokensFor(state, customerId).map((f) => {
+            const details = TT.myTokenDetails(f.hotel, f.entry,
+              distMap[f.hotel.id], now);
+            // Demo-location testing only: the called customer near the
+            // hotel may tap their assigned table code (labelled demo in
+            // the UI; in real use the code is printed on the table).
+            if (body.demo === true && f.entry.status === "called" &&
+                !details.locked && f.entry.reservedTableId) {
+              const t = TT.tableById(f.hotel, f.entry.reservedTableId);
+              if (t) details.demoTableCode = t.code;
+            }
+            const entry = customerEntry(f.entry);
+            entry.reservedTableNo = details.reservedTableNo || null;
+            return { hotelId: f.hotel.id, hotelName: f.hotel.name,
+              entry, details, bill: TT.billDetailsFor(f.hotel, f.entry) };
+          }),
+          receipt: TT.latestReceiptFor(state, customerId) };
+      }
+      const ownerSess = tokenAuth(req, "x-owner-token");
+      const ownerHotelId = ownerSess && ownerSess.role === "owner"
+        ? ownerSess.id : (body.ownerHotelId ? str(body.ownerHotelId, 10) : null);
+      if (ownerHotelId) {
+        const auth = ownerAuth(ownerHotelId, body.ownerPin, now, req);
+        if (!auth.ok) {
+          if (auth.code === "auth-expired") out.ownerAuthExpired = true;
+          else return json(req, res, auth.status,
+            { ok: false, error: auth.error });
+        } else out.owner = { hotel: ownerHotelSnapshot(auth.hotel, now) };
+      }
+      return json(req, res, 200, out);
+    }
+    if (url.pathname === "/api/auth/owner") {
+      const auth = ownerAuth(str(body.hotelId, 10), body.pin, now);
+      if (!auth.ok) return json(req, res, auth.status,
+        { ok: false, error: auth.error });
+      return json(req, res, 200, { ok: true,
+        token: issueToken("owner", auth.hotel.id, now),
+        hotel: { id: auth.hotel.id, name: auth.hotel.name,
+          area: auth.hotel.area } });
+    }
     if (url.pathname === "/api/auth/customer") {
       const parsed = TT.parseContact(str(body.contact, 60));
-      if (!parsed) return json(res, 400, { ok: false,
+      if (!parsed) return json(req, res, 400, { ok: false,
         error: "Please enter a valid Email ID or 10-digit phone number." });
       const acct = TT.customerAccount(state, parsed.id);
       if (acct && acct.pinHash) {
         const gate = customerPinGate(parsed.id, body.pin, now);
-        if (!gate.ok) return json(res, gate.status, { ok: false, error: gate.error });
-        return json(res, 200, { ok: true, isNew: false,
+        if (!gate.ok) return json(req, res, gate.status, { ok: false, error: gate.error });
+        return json(req, res, 200, { ok: true, isNew: false,
+          token: issueToken("customer", parsed.id, now),
           customer: TT.publicCustomer(acct) });
       }
       // PIN is optional (v4.5.0): no PIN in body = continue without PIN.
       r = TT.customerAuth(state, { name: str(body.name, 40), contact: body.contact,
         pin: body.pin, confirmPin: body.confirmPin }, now);
-      return json(res, r.ok ? 200 : 400, r);
+      if (r.ok) r = Object.assign({}, r,
+        { token: issueToken("customer", parsed.id, now) });
+      return json(req, res, r.ok ? 200 : 400, r);
     }
     if (url.pathname === "/api/auth/customer/pin") {
       // Set/change/remove the optional customer PIN (Profile).
       const parsed2 = TT.parseContact(str(body.contact, 60));
       const cid = parsed2 ? parsed2.id : str(body.customerId, 60);
       const acct2 = TT.customerAccount(state, cid);
-      if (!acct2) return json(res, 404, { ok: false, error: "Account not found." });
-      if (acct2.pinHash) {
+      if (!acct2) return json(req, res, 404, { ok: false, error: "Account not found." });
+      const viaTok = custSess && custSess.role === "customer" && custSess.id === cid;
+      if (acct2.pinHash && !viaTok) {
         const gate2 = customerPinGate(cid, body.currentPin, now);
-        if (!gate2.ok) return json(res, gate2.status, { ok: false, error: gate2.error });
+        if (!gate2.ok) return json(req, res, gate2.status, { ok: false, error: gate2.error });
       }
       const rr = body.remove === true
         ? TT.removeCustomerPin(state, cid)
         : TT.setCustomerPin(state, cid, body.pin, body.confirmPin, null, now);
-      return json(res, rr.ok ? 200 : 400, rr);
+      return json(req, res, rr.ok ? 200 : 400, rr);
     }
     if (url.pathname === "/api/owner/register") {
       const r0 = TT.registerHotel(state, { name: str(body.name, 60), area: str(body.area, 60),
         contact: str(body.contact, 60), cuisine: str(body.cuisine, 40),
         pin: body.pin, confirmPin: body.confirmPin, generatePin: body.generatePin === true }, now);
-      if (!r0.ok) return json(res, 400, r0);
+      if (!r0.ok) return json(req, res, 400, r0);
       // generatedPin is returned ONCE to the registering owner only.
-      return json(res, 200, { ok: true, hotelId: r0.hotel.id, hotelName: r0.hotel.name,
+      return json(req, res, 200, { ok: true, hotelId: r0.hotel.id, hotelName: r0.hotel.name,
+        token: issueToken("owner", r0.hotel.id, now),
         generatedPin: r0.generatedPin || undefined });
     }
     if (url.pathname === "/api/owner/forgot-pin") {
       const r0 = TT.resetOwnerPinDemo(state, str(body.hotelId, 10), str(body.contact, 60));
-      if (!r0.ok) return json(res, 400, r0);
-      return json(res, 200, { ok: true, hotelId: r0.hotel.id, generatedPin: r0.generatedPin, demo: true });
+      if (!r0.ok) return json(req, res, 400, r0);
+      return json(req, res, 200, { ok: true, hotelId: r0.hotel.id, generatedPin: r0.generatedPin, demo: true });
     }
     if (url.pathname === "/api/owner/change-pin") {
-      const auth0 = ownerAuth(str(body.hotelId, 10), body.currentPin, now);
-      if (!auth0.ok) return json(res, auth0.status, { ok: false, error: auth0.error });
+      const auth0 = ownerAuth(str(body.hotelId, 10), body.currentPin, now, req);
+      if (!auth0.ok) return json(req, res, auth0.status, { ok: false, error: auth0.error });
       const r0 = TT.changeOwnerPin(state, str(body.hotelId, 10),
         body.currentPin, body.newPin, body.confirmPin);
-      return json(res, r0.ok ? 200 : 400,
+      return json(req, res, r0.ok ? 200 : 400,
         r0.ok ? { ok: true, hotelId: r0.hotel.id } : r0);
     }
     switch (url.pathname) {
       case "/api/book": {
         if (!TT.validName(customer.name))
-          return json(res, 400, { ok: false, error: "Please enter a valid name." });
-        const gate = customerPinGate(customerId, body.pin, now);
-        if (!gate.ok) return json(res, gate.status, { ok: false, error: gate.error });
+          return json(req, res, 400, { ok: false, error: "Please enter a valid name." });
+        const gate = customer.viaToken ? { ok: true }
+          : customerPinGate(customerId, body.pin, now);
+        if (!gate.ok) return json(req, res, gate.status, { ok: false, error: gate.error });
         r = TT.bookToken(state, str(body.hotelId, 10), customer, body.partySize, now);
         break;
       }
@@ -305,9 +466,12 @@ const server = http.createServer(async (req, res) => {
       case "/api/owner/bill":
       case "/api/owner/upi":
       case "/api/owner/confirm-payment":
+      case "/api/owner/cancel":
+      case "/api/owner/reactivate":
+      case "/api/owner/simulate-gpay":
       case "/api/owner/queue": {
-        const auth = ownerAuth(str(body.hotelId, 10), body.pin, now);
-        if (!auth.ok) return json(res, auth.status, { ok: false, error: auth.error });
+        const auth = ownerAuth(str(body.hotelId, 10), body.pin, now, req);
+        if (!auth.ok) return json(req, res, auth.status, { ok: false, error: auth.error });
         const hotel = auth.hotel;
         if (url.pathname.endsWith("call-next")) r = TT.callNext(state, hotel.id, now);
         else if (url.pathname.endsWith("seat"))
@@ -326,9 +490,18 @@ const server = http.createServer(async (req, res) => {
           });
           if (body.note !== undefined) patch.note = str(body.note, 200);
           r = TT.updateOwnerDetails(state, hotel.id, patch, now);
+          if (r.ok && patch.autoCall === true) {
+            const ac = TT.maybeAutoCall(state, hotel, now);
+            if (ac) r = Object.assign({}, r, { autoCalled: ac.tokenNo,
+              autoCalledAlert: TT.calledAlert(hotel, ac) });
+          }
         }
-        else if (url.pathname.endsWith("walk-in"))
+        else if (url.pathname.endsWith("walk-in")) {
           r = TT.addWalkIn(state, hotel.id, body.partySize, now);
+          if (r.ok) { const ac = TT.maybeAutoCall(state, hotel, now);
+            if (ac) r = Object.assign({}, r, { autoCalled: ac.tokenNo,
+              autoCalledAlert: TT.calledAlert(hotel, ac) }); }
+        }
         else if (url.pathname.endsWith("table")) {
           const action = str(body.action, 20);
           if (action === "set")
@@ -347,6 +520,18 @@ const server = http.createServer(async (req, res) => {
         else if (url.pathname.endsWith("confirm-payment"))
           r = TT.confirmPayment(state, hotel.id, str(body.entryId, 20),
             str(body.method, 10), now);
+        else if (url.pathname.endsWith("cancel"))
+          r = TT.cancelEntryByOwner(state, hotel.id, str(body.entryId, 20), now);
+        else if (url.pathname.endsWith("simulate-gpay"))
+          r = TT.simulateGpaySuccess(state, hotel.id, str(body.entryId, 20), now);
+        else if (url.pathname.endsWith("reactivate")) {
+          const e0 = hotel.queue.find((x) => x.id === str(body.entryId, 20));
+          if (e0 && e0.status === "rescheduled") {
+            e0.status = "waiting";
+            r = { ok: true, entry: e0,
+              position: TT.positionOf(hotel, e0.id) };
+          } else r = { ok: false, error: "Token not found." };
+        }
         else r = { ok: true, queue: TT.activeQueue(hotel).map((e) => ownerQueueEntry(e, hotel)),
                    seated: hotel.queue.filter((e) => e.status === "seated")
                      .map((e) => ownerQueueEntry(e, hotel)),
@@ -356,6 +541,8 @@ const server = http.createServer(async (req, res) => {
                    rescheduledToday: hotel.rescheduledToday,
                    tablesFree: TT.tablesFreeCount(hotel), tablesTotal: TT.tablesTotal(hotel),
                    bookingStatus: TT.bookingStatusOf(hotel),
+                   upiId: hotel.upiId || null,
+                   ownerUpdateRaw: TT.normalizeOwnerUpdate(hotel),
                    ownerUpdate: TT.ownerUpdateDetails(hotel, 0, now) };
         if (r && r.entry) r = Object.assign({}, r, { entry: ownerQueueEntry(r.entry, hotel) });
         if (r && r.hotel) { r = Object.assign({}, r); delete r.hotel; }
@@ -363,9 +550,11 @@ const server = http.createServer(async (req, res) => {
       }
       case "/api/reset":
         if (process.env.ALLOW_DEMO_RESET !== "1")
-          return json(res, 403, { ok: false, error: "Reset is disabled on this server." });
-        const customers = state.customers || {}; state = TT.seedState(now); state.customers = customers; r = { ok: true, reset: true }; break;
-      default: return json(res, 404, { ok: false, error: "Not found." });
+          return json(req, res, 403, { ok: false, error: "Reset is disabled on this server." });
+        const customers = state.customers || {}; state = TT.seedState(now); state.customers = customers;
+        Object.keys(sessions).forEach((k) => delete sessions[k]);
+        r = { ok: true, reset: true }; break;
+      default: return json(req, res, 404, { ok: false, error: "Not found." });
     }
     if (r && r.existing) r = Object.assign({}, r, { existing: {
       hotelId: r.existing.hotel.id, tokenNo: r.existing.entry.tokenNo } });
@@ -377,10 +566,10 @@ const server = http.createServer(async (req, res) => {
     } else if (r && r.hotel) {
       r = Object.assign({}, r, { hotel: publicHotel(r.hotel, distMap[r.hotel.id]) });
     }
-    return json(res, r && r.ok ? 200 : 400, r);
+    return json(req, res, r && r.ok ? 200 : 400, r);
   }
-  return json(res, 404, { ok: false, error: "Not found." });
+  return json(req, res, 404, { ok: false, error: "Not found." });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("TokenTable v4.8.0 listening on http://localhost:" + PORT));
+server.listen(PORT, () => console.log("TokenTable v" + VERSION + " listening on http://localhost:" + PORT));

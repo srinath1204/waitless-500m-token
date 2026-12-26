@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://tokentable-waitless.onrender.com http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>TokenTable by WaitLess</title>
 <meta name="description" content="Book your table token from anywhere. Live crowd opens when you reach near the hotel.">
@@ -382,6 +382,19 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
   padding:13px 20px;border-radius:15px;font-weight:700;font-size:14.5px;box-shadow:0 14px 34px rgba(0,0,0,.28);
   opacity:0;transition:all .3s;max-width:92vw;text-align:center;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
+/* live/demo mode badge (v4.9.0) */
+.modechip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;
+  padding:5px 10px;border-radius:999px;color:#2A1745;background:rgba(255,247,232,.92);
+  box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+.modechip i{width:8px;height:8px;border-radius:50%;background:#9AA0A6;display:inline-block}
+.modechip.live i{background:#159A7C;box-shadow:0 0 0 3px rgba(21,154,124,.25)}
+.modechip.connecting i{background:#F5A623;animation:modePulse 1s ease-in-out infinite alternate}
+.modechip.demo i{background:#C9973F}
+@keyframes modePulse{from{opacity:.35}to{opacity:1}}
+.modebar{margin:0 0 14px;padding:12px 16px;border-radius:16px;font-size:13.5px;font-weight:600;
+  background:linear-gradient(135deg,#FFF3D6,#FFE9A8);color:#5B4300;border:1.5px solid rgba(201,151,63,.55);
+  display:flex;gap:10px;align-items:center;justify-content:space-between}
+.modebar button{font-weight:800;color:#341763;text-decoration:underline;white-space:nowrap}
 /* privacy shield */
 #shield{position:fixed;inset:0;z-index:100;display:none;place-items:center;text-align:center;color:#fff;padding:24px;
   background:radial-gradient(340px 220px at 110% -20%,rgba(232,201,138,.35),transparent 62%),
@@ -411,7 +424,8 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.8.0</span>
+      <span class="modechip connecting" id="modeChip"><i></i><span id="modeChipText">Connecting…</span></span>
+      <span class="ver">v4.9.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -1706,7 +1720,11 @@ var TT = (function () {
       tableId: null, tableNo: null, reservedTableId: null, seatedAt: null, finishedAt: null
     };
     hotel.queue.push(entry);
-    return { ok: true, hotel: hotel, entry: entry };
+    // A free table with nobody called calls the new token at once (v4.9.0).
+    var ac = maybeAutoCall(state, hotel, now);
+    return { ok: true, hotel: hotel, entry: entry,
+             autoCalled: ac ? ac.tokenNo : null,
+             autoCalledAlert: ac ? calledAlert(hotel, ac) : null };
   }
   // Owner adds a walk-in party at the counter. Paused online booking does
   // not block the counter; a closed hotel takes no new tokens at all.
@@ -1727,7 +1745,10 @@ var TT = (function () {
       tableId: null, tableNo: null, reservedTableId: null, seatedAt: null, finishedAt: null
     };
     hotel.queue.push(entry);
-    return { ok: true, hotel: hotel, entry: entry };
+    var acw = maybeAutoCall(state, hotel, now);
+    return { ok: true, hotel: hotel, entry: entry,
+             autoCalled: acw ? acw.tokenNo : null,
+             autoCalledAlert: acw ? calledAlert(hotel, acw) : null };
   }
   function callNext(state, hotelId, now) {
     var hotel = hotelById(state, hotelId);
@@ -2222,7 +2243,12 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function save() { lsSet(LS_KEY, JSON.stringify(state)); }
+  function save() {
+    // In live mode `state` is a server snapshot — never overwrite the
+    // on-device demo queue with it (demo tokens stay safe on this phone).
+    if (typeof live !== "undefined" && live.mode === "live") return;
+    lsSet(LS_KEY, JSON.stringify(state));
+  }
   function saveSession() {
     if (session && session.role) sessions[session.role] = session;
     lsSet(LS_SESSIONS, JSON.stringify(sessions));
@@ -2509,7 +2535,8 @@ var TT = (function () {
     // Auto-lock asks PIN only when one is set (owner always has a PIN).
     if (session.role === "customer") {
       var acct = TT.customerAccount(state, session.customerId);
-      if (!acct || !acct.pinHash) { session.locked = false; return false; }
+      var hasPin = acct ? !!acct.pinHash : !!session.hasPin;
+      if (!hasPin) { session.locked = false; return false; }
     }
     return !!(session.locked ||
       (session.lastActive && Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS));
@@ -2520,6 +2547,13 @@ var TT = (function () {
     // owner steppers): the screen must stay exactly where the user is.
     var keepY = opts.scrollY != null ? opts.scrollY
       : (opts.scrollTop ? 0 : (window.scrollY || window.pageYOffset || 0));
+    var savedInputs = null;
+    if (opts.preserveInputs) {
+      savedInputs = {};
+      app.querySelectorAll("input[id],textarea[id],select[id]").forEach(function (el) {
+        savedInputs[el.id] = el.value;
+      });
+    }
     var ae = document.activeElement, focusId = null, focusVal = null, selStart = null;
     if (ae && ae.id && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
       focusId = ae.id; focusVal = ae.value;
@@ -2531,7 +2565,7 @@ var TT = (function () {
       hello.innerHTML = "Welcome";
       sub.textContent = "Book your table token. No standing in line.";
       nav.className = "bottom"; nav.innerHTML = "";
-      app.innerHTML = loginView();
+      app.innerHTML = modeBar() + loginView();
     } else if (sessionLocked()) {
       session.locked = true; saveSession();
       hello.innerHTML = "Welcome back";
@@ -2543,7 +2577,7 @@ var TT = (function () {
       hello.innerHTML = hotel ? esc(hotel.name) : "Owner console";
       sub.textContent = hotel ? "Owner console · " + hotel.area : "";
       nav.className = "bottom"; nav.innerHTML = "";
-      app.innerHTML = roleSeg("owner") + backBtn() + ownerView();
+      app.innerHTML = modeBar() + roleSeg("owner") + backBtn() + ownerView();
     } else {
       hello.innerHTML = 'Hello, <span class="slot">' + esc(session.name) + "</span>";
       sub.textContent = "Book your table token. No standing in line.";
@@ -2551,9 +2585,16 @@ var TT = (function () {
       nav.innerHTML = '<div class="nav-inner">' +
         navBtn("home", ICON.home, "Home") + navBtn("token", ICON.ticketNav, "My Tokens") +
         navBtn("profile", ICON.profile, "Profile") + "</div>";
-      app.innerHTML = roleSeg("customer") + (customerTab === "token" ? myTokenView()
+      app.innerHTML = modeBar() + roleSeg("customer") + (customerTab === "token" ? myTokenView()
         : customerTab === "profile" ? profileView() : customerView());
     }
+    if (savedInputs) Object.keys(savedInputs).forEach(function (id) {
+      var el = document.getElementById(id);
+      // Restore what the user typed (bill amount, codes, note) across a
+      // background poll re-render; server values win only when untouched.
+      if (el && savedInputs[id] !== "" && el.value !== savedInputs[id] &&
+          document.activeElement !== el) el.value = savedInputs[id];
+    });
     window.scrollTo(0, keepY);
     if (focusId && !opts.scrollTop) {
       var el = document.getElementById(focusId);
@@ -2574,8 +2615,24 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.8.0<br>" +
-      "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
+    return "<footer>TokenTable by WaitLess · v4.9.0<br>" +
+      (live.mode === "live"
+        ? "Live sync is ON — customer and owner phones share the same queue."
+        : live.mode === "connecting"
+          ? "Connecting to the live server… the free server can take up to a minute to wake."
+          : "Demo mode: queue is stored on this phone only. Live sync will reconnect automatically.") +
+      "</footer>";
+  }
+  function modeBar() {
+    if (live.mode === "live") return "";
+    if (live.mode === "connecting")
+      return '<div class="modebar"><span>Connecting to live server… ' +
+        'The free server may take up to a minute to wake. Please wait — ' +
+        'live tokens load automatically.</span></div>';
+    return '<div class="modebar"><span><b>Demo (single phone).</b> ' +
+      'Live server is not reachable, so this queue is only on this phone. ' +
+      'Demo tokens do not appear on other phones.</span>' +
+      '<button onclick="TTUI.retryLive()">Retry live</button></div>';
   }
   function stepsCard() {
     return '<section class="card steps" aria-label="How it works">' +
@@ -2762,7 +2819,8 @@ var TT = (function () {
       '" height="' + dim + '" fill="#fff"/><path d="' + d + '" fill="#1B0F33"/></svg>';
   }
   function billCardHtml(hotel, e) {
-    var bill = TT.billDetailsFor(hotel, e);
+    var bill = (live.mode === "live" && live.bill[hotel.id]) ||
+      TT.billDetailsFor(hotel, e);
     var h = '<div class="scanbox"><b>Your bill</b>';
     if (!bill.amount) {
       return h + "<p>Bill will appear here when the hotel sets it. Please ask at the counter if you are ready to pay.</p></div>";
@@ -2808,7 +2866,12 @@ var TT = (function () {
   }
   var lastReceipt = null, dismissedReceiptRef = null;
   function myTokensCards() {
-    if (!lastReceipt || lastReceipt.customerId !== session.customerId)
+    if (live.mode === "live") {
+      if (live.receipt && live.receipt.customerId === session.customerId)
+        lastReceipt = live.receipt;
+      else if (lastReceipt && lastReceipt.customerId !== session.customerId)
+        lastReceipt = null;
+    } else if (!lastReceipt || lastReceipt.customerId !== session.customerId)
       lastReceipt = TT.latestReceiptFor(state, session.customerId);
     if (lastReceipt && dismissedReceiptRef &&
         (lastReceipt.tokenRef || lastReceipt.tokenNo) === dismissedReceiptRef)
@@ -2828,12 +2891,14 @@ var TT = (function () {
   function myTokenCard(found) {
     if (!found) return "";
     var hotel = found.hotel, e = found.entry, dist = distTo(hotel), within = TT.isWithin(dist);
-    var d = TT.myTokenDetails(hotel, e, dist, Date.now());
+    var d = (live.mode === "live" && live.myDetails[hotel.id]) ||
+      TT.myTokenDetails(hotel, e, dist, Date.now());
     var chip = e.status === "called" ? '<span class="live amber"><i></i>CALLED</span>'
       : e.status === "seated" ? '<span class="live"><i></i>SEATED · TABLE ' + (e.tableNo || "—") + "</span>"
       : e.status === "rescheduled" ? '<span class="live violet"><i></i>RESCHEDULED</span>'
       : '<span class="live"><i></i>LIVE</span>';
-    var calledAlert = e.status === "called" ? TT.calledAlert(hotel, e) : null;
+    var calledAlert = e.status === "called"
+      ? (d.alert || TT.calledAlert(hotel, e)) : null;
     var h = '<div class="alert-banner' + (calledAlert ? " show" : "") + '" id="calledBanner-' + hotel.id + '">' +
       (calledAlert ? "<b>" + esc(calledAlert.title) + "</b><br>" + esc(calledAlert.message) : "") + "</div>" +
       '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token · " + esc(hotel.name) + "</h2>" + chip + "</div>" +
@@ -2888,8 +2953,12 @@ var TT = (function () {
     } else if (e.status === "called") {
       if (within) {
         var assignedTable = e.reservedTableId ? TT.tableById(hotel, e.reservedTableId) : null;
+        if (!assignedTable && d.reservedTableNo)
+          assignedTable = { no: d.reservedTableNo, code: d.demoTableCode || null };
         var freeTables = assignedTable ? [assignedTable]
           : TT.normalizeTables(hotel).filter(function (t) { return t.status === "free"; });
+        if (live.mode === "live")
+          freeTables = freeTables.filter(function (t) { return t.code; });
         h += '<div class="scanbox"><b>' +
           (assignedTable ? "Go to Table " + assignedTable.no + " and scan the table QR/code"
                          : "Sit at your table and scan the table code") + '</b>' +
@@ -2923,7 +2992,9 @@ var TT = (function () {
   }
 
   function hotelCard(hotel, idx, myTokens) {
-    var dist = distTo(hotel), d = TT.visibleDetails(hotel, dist, Date.now());
+    var dist = distTo(hotel);
+    var d = (live.mode === "live" && live.hotelDetails[hotel.id]) ||
+      TT.visibleDetails(hotel, dist, Date.now());
     var myFound = null;
     (myTokens || []).forEach(function (f) { if (f.hotel.id === hotel.id) myFound = f; });
     var mine = !!myFound;
@@ -2989,7 +3060,7 @@ var TT = (function () {
   function profileView() {
     var initial = esc((session.name || "T").trim().charAt(0).toUpperCase());
     var acct = TT.customerAccount(state, session.customerId);
-    var hasPin = !!(acct && acct.pinHash);
+    var hasPin = acct ? !!acct.pinHash : !!session.hasPin;
     return backBtn() + '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
       "<h2 style='margin:0'>" + esc(session.name) + '</h2><p class="sub">' +
       esc(session.contactType === "email" ? "Email " : "Phone ") +
@@ -3017,8 +3088,19 @@ var TT = (function () {
           ' is near, so the top header celebrates it for 2 minutes after login, then fades.</p>' +
           '<div class="owner-tools"><button class="btn btn-gold btn-sm" onclick="TTUI.replayFestival()">Replay festival header</button></div></div>'
         : "") +
-      '<div class="card"><h2>Demo controls</h2><p class="sub">Reset restores the seeded demo queues on this device.</p>' +
-      '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button></div></div>' +
+      '<div class="card"><h2>Live sync</h2><p class="sub">' +
+      (live.mode === "live"
+        ? "<b>Live sync is ON.</b> Customer and owner phones see the same queue, tables and alerts."
+        : live.mode === "connecting"
+          ? "Connecting to the live server… the free server can take up to a minute to wake."
+          : "<b>Demo (single phone).</b> The live server is not reachable right now, so this queue is only on this phone.") +
+      '</p><div class="owner-tools">' +
+      (live.mode !== "live"
+        ? '<button class="btn btn-gold btn-sm" onclick="TTUI.retryLive()">Retry live connection</button>' : "") +
+      (live.mode === "live"
+        ? '<button class="btn btn-ghost btn-sm" onclick="TTUI.useDemo()">Use demo (single phone)</button>'
+        : '<button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button>') +
+      '</div></div>' +
       '<button class="btn btn-danger" onclick="TTUI.logout()">Log out</button>' + footer();
   }
 
@@ -3296,7 +3378,10 @@ var TT = (function () {
     if (!navigator.geolocation) { loc.gpsError = "GPS is not available on this device/browser."; render(); return; }
     navigator.geolocation.watchPosition(function (p) {
       loc.gps = { lat: p.coords.latitude, lon: p.coords.longitude }; loc.gpsError = "";
-      if (loc.mode === "gps" && session && !sessionLocked()) { maybeReactivate(false); render(); }
+      if (loc.mode === "gps" && session && !sessionLocked()) {
+        if (live.mode === "live") syncNow(); else maybeReactivate(false);
+        render();
+      }
     }, function (err) {
       loc.gpsError = "Location permission was not granted. Demo mode still works.";
       if (loc.mode === "gps") render();
@@ -3315,7 +3400,306 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
+  /* ---------------- live multi-phone sync (v4.9.0) ----------------
+     When the live server is reachable, every action goes through
+     /api/* and the client polls /api/sync every ~4 seconds, so the
+     customer phone and the owner phone share one queue, tables and
+     alerts. The server computes the near-hotel gate: far customers
+     only ever receive locked details. If the server is unreachable
+     (offline, or the free Render service is asleep), the app falls
+     back to the on-device Demo queue with a clear badge and keeps
+     retrying; demo tokens are never overwritten by live snapshots. */
+  var LIVE_API_DEFAULT = "https://tokentable-waitless.onrender.com";
+  function liveApiBase() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var override = q.get("api");
+      if (override && /^https?:\/\//.test(override))
+        return override.replace(/\/+$/, "");
+    } catch (e) {}
+    if (/^https?:$/.test(location.protocol) &&
+        /(^|\.)onrender\.com$/.test(location.hostname) ||
+        /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+      return ""; // same origin (Render deploy or local dev server)
+    return LIVE_API_DEFAULT; // GitHub Pages + APK bundled asset
+  }
+  function liveForcedDemo() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get("mode") === "demo") return true;
+      if (q.get("mode") === "live") return false;
+    } catch (e) {}
+    return lsGet("tt-force-demo") === "1";
+  }
+  var live = {
+    mode: liveForcedDemo() ? "demo" : "connecting",
+    apiBase: liveApiBase(),
+    hotelDetails: {}, myDetails: {}, bill: {}, receipt: null,
+    failures: 0, syncing: false, connectingSince: Date.now(),
+    lastStatuses: {}, everLive: false
+  };
+  function updateModeChip() {
+    var chip = document.getElementById("modeChip");
+    var text = document.getElementById("modeChipText");
+    if (!chip || !text) return;
+    chip.className = "modechip " + live.mode;
+    text.textContent = live.mode === "live" ? "LIVE SYNC"
+      : live.mode === "connecting" ? "Connecting…" : "Demo · single phone";
+  }
+  function locPayload() {
+    if (loc.mode === "demo") return { distM: loc.demoDistM, demo: true };
+    if (loc.gps) return { lat: loc.gps.lat, lon: loc.gps.lon };
+    return {};
+  }
+  function api(path, body, timeoutMs) {
+    var headers = { "Content-Type": "application/json" };
+    if (sessions.customer && sessions.customer.liveToken)
+      headers.Authorization = "Bearer " + sessions.customer.liveToken;
+    if (sessions.owner && sessions.owner.liveToken)
+      headers["X-Owner-Token"] = sessions.owner.liveToken;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); },
+      timeoutMs || 20000) : null;
+    return fetch(live.apiBase + path, {
+      method: "POST", headers: headers,
+      body: JSON.stringify(body || {}), keepalive: true,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.json().catch(function () { return {}; })
+        .then(function (data) {
+          if (!res.ok || data.ok === false) {
+            var err = new Error(data.error || ("Server error " + res.status));
+            err.data = data; err.status = res.status;
+            throw err;
+          }
+          return data;
+        });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function restoreLocalState() {
+    try { state = TT.migrateState(JSON.parse(lsGet(LS_KEY)), Date.now()); }
+    catch (e) { state = TT.seedState(Date.now()); }
+    live.hotelDetails = {}; live.myDetails = {}; live.bill = {};
+    live.receipt = null; live.lastStatuses = {};
+  }
+  function applySync(data) {
+    var wasLive = live.mode === "live";
+    live.mode = "live"; live.failures = 0; live.everLive = true;
+    live.hotelDetails = {}; live.myDetails = {}; live.bill = {};
+    var hotels = (data.hotels || []).map(function (h) {
+      live.hotelDetails[h.id] = h.details || { locked: true,
+        bookingStatus: h.bookingStatus };
+      var ou = h.details && h.details.ownerUpdate && !h.details.ownerUpdate.locked
+        ? h.details.ownerUpdate : null;
+      return { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine,
+        rating: h.rating, priceForTwo: h.priceForTwo, hours: h.hours,
+        lat: h.lat, lon: h.lon, prefix: h.prefix, avgServeMins: h.avgServeMins,
+        upiId: null, queue: [], tables: [],
+        ownerUpdate: ou ? { kitchenMinsPerToken: ou.kitchenMinsPerToken,
+          kitchenDelayMins: ou.kitchenDelayMins, note: ou.note,
+          bookingStatus: ou.bookingStatus, autoCall: ou.autoCall,
+          updatedAt: ou.updatedAt } : { bookingStatus: h.bookingStatus },
+        seatedToday: 0, noShowToday: 0, rescheduledToday: 0, nextToken: 1 };
+    });
+    state = { version: 49, seq: 0, hotels: hotels, customers: {} };
+    var alerts = [], toasts = [];
+    if (data.customer && sessions.customer) {
+      sessions.customer.hasPin = !!data.customer.account.hasPin;
+      sessions.customer.name = data.customer.account.name;
+      sessions.customer.contactMasked = data.customer.account.contactMasked;
+      (data.customer.tokens || []).forEach(function (t) {
+        var hotel = TT.hotelById(state, t.hotelId);
+        if (!hotel) return;
+        t.entry.customerId = sessions.customer.customerId;
+        hotel.queue.push(t.entry);
+        live.myDetails[t.hotelId] = t.details;
+        live.bill[t.hotelId] = t.bill;
+        var prev = live.lastStatuses[t.entry.id];
+        if (t.entry.status === "called" && prev && prev !== "called" &&
+            t.details && t.details.alert)
+          alerts.push({ hotel: hotel, entry: t.entry, alert: t.details.alert });
+        if (t.entry.status === "rescheduled" && prev === "called")
+          toasts.push("5 minutes over. Token " + t.entry.tokenNo +
+            " rescheduled behind two parties — come back near the hotel to reactivate.");
+        live.lastStatuses[t.entry.id] = t.entry.status;
+      });
+      var newReceipt = data.customer.receipt || null;
+      if (newReceipt && (!live.receipt ||
+          newReceipt.tokenRef !== live.receipt.tokenRef))
+        toasts.push("Paid · Token " + newReceipt.tokenNo +
+          " released · Table " + newReceipt.tableNo + " is free.");
+      live.receipt = newReceipt;
+    }
+    if (data.reactivated && data.reactivated.length && sessions.customer)
+      data.reactivated.forEach(function (x) {
+        toasts.push("Welcome back — token " + x.tokenNo +
+          " reactivated at position #" +
+          (x.position && x.position.waitingPos) + ".");
+      });
+    if (data.owner && data.owner.hotel) {
+      var oh = data.owner.hotel;
+      var idx = state.hotels.findIndex(function (h) { return h.id === oh.id; });
+      // Keep the customer's own entries visible to customer views too.
+      var mine = idx >= 0 ? state.hotels[idx].queue.filter(function (e) {
+        return sessions.customer && e.customerId === sessions.customer.customerId;
+      }) : [];
+      oh.queue = oh.queue.map(function (e) {
+        var own = mine.find(function (m) { return m.id === e.id; });
+        return own ? Object.assign({}, e, own) : e;
+      });
+      mine.forEach(function (m) {
+        if (!oh.queue.find(function (e) { return e.id === m.id; }))
+          oh.queue.push(m);
+      });
+      if (idx >= 0) state.hotels[idx] = oh; else state.hotels.push(oh);
+    }
+    if (data.ownerAuthExpired && sessions.owner) {
+      sessions.owner = null;
+      if (session && session.role === "owner") {
+        session = sessions.customer; loginTab = "customer";
+      }
+      saveSession();
+      toasts.push("Owner session expired (live server restarted). Please log in again.");
+    }
+    // Customer session the server no longer knows (restart / old demo
+    // session): try one silent re-login when we have the contact and
+    // no PIN, otherwise ask the user to log in again — never guess.
+    if (sessions.customer && !data.customer) {
+      if (!sessions.customer.liveToken && !sessions.customer.hasPin &&
+          (sessions.customer.contact || sessions.customer.mobile)) {
+        silentCustomerRelogin();
+      } else if (sessions.customer.liveToken || wasLive) {
+        sessions.customer = null;
+        if (session && session.role === "customer") session = sessions.owner;
+        saveSession();
+        toasts.push("Live session expired (server restarted). Please log in again.");
+      }
+    }
+    if (sessions.owner && !sessions.owner.liveToken && !data.owner &&
+        !data.ownerAuthExpired) {
+      sessions.owner = null;
+      if (session && session.role === "owner") {
+        session = sessions.customer; loginTab = "customer";
+      }
+      saveSession();
+      toasts.push("Please log in as Hotel Owner again for live sync.");
+    }
+    updateModeChip();
+    render({ preserveInputs: true });
+    alerts.forEach(function (a) {
+      lastCalledIds[a.entry.id] = true;
+      var b = document.getElementById("calledBanner-" + a.hotel.id);
+      if (b) { b.innerHTML = "<b>" + esc(a.alert.title) + "</b><br>" +
+        esc(a.alert.message); b.classList.add("show"); }
+      firePhoneAlert(a.alert.title, a.alert.message);
+    });
+    toasts.forEach(function (m) { toast(m); });
+    if (!wasLive) toast("Live sync is ON — phones now share the same queue.");
+  }
+  function silentCustomerRelogin() {
+    var sess = sessions.customer;
+    if (!sess || sess._reloginTried) return;
+    sess._reloginTried = true;
+    api("/api/auth/customer", { name: sess.name,
+      contact: sess.contact || sess.mobile }).then(function (r) {
+      sess.liveToken = r.token; sess.customerId = r.customer.id;
+      sess.hasPin = !!r.customer.hasPin; saveSession(); syncNow();
+    }).catch(function () {
+      sessions.customer = null;
+      if (session && session.role === "customer") session = sessions.owner;
+      saveSession(); render();
+      toast("Please log in again for live sync.");
+    });
+  }
+  function syncNow() {
+    if (liveForcedDemo() || live.syncing) return Promise.resolve(false);
+    live.syncing = true;
+    return api("/api/sync", locPayload(),
+      live.mode === "live" ? 12000 : 25000)
+      .then(function (data) {
+        live.syncing = false;
+        applySync(data);
+        return true;
+      })
+      .catch(function () {
+        live.syncing = false;
+        live.failures++;
+        if (live.mode === "live" && live.failures < 3) return false;
+        var wasLive = live.mode === "live";
+        if (live.mode === "connecting" &&
+            Date.now() - live.connectingSince < 65000) {
+          updateModeChip();
+          return false; // still waking up; poll retries every 4s
+        }
+        if (live.mode !== "demo") {
+          live.mode = "demo";
+          restoreLocalState();
+          updateModeChip();
+          render({ preserveInputs: true });
+          toast(wasLive
+            ? "Live connection lost — Demo (single phone) for now. Retrying…"
+            : "Live server not reachable — Demo (single phone). Retrying…");
+        }
+        return false;
+      });
+  }
+  function startLive() {
+    updateModeChip();
+    if (liveForcedDemo()) { live.mode = "demo"; updateModeChip(); return; }
+    syncNow();
+    setInterval(function () {
+      if (!document.hidden && !liveForcedDemo()) syncNow();
+    }, 4000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !liveForcedDemo()) syncNow();
+    });
+  }
+  // Run one live action, then refresh from the server. onOk(data) may
+  // set tabs/session and returns the toast message (or null).
+  function liveAction(path, body, onOk, onErr) {
+    var payload = Object.assign({}, locPayload(), body || {});
+    return api(path, payload).then(function (data) {
+      var msg = onOk ? onOk(data) : null;
+      return syncNow().then(function () { if (msg) toast(msg); });
+    }).catch(function (err) {
+      if (err.status === 401 && err.data && err.data.code === "auth-expired") {
+        sessions.owner = null;
+        if (session && session.role === "owner") {
+          session = sessions.customer; loginTab = "customer";
+        }
+        saveSession(); render();
+        toast("Owner session expired. Please log in again.");
+        return;
+      }
+      if (onErr) onErr(err);
+      else toast(err.message || "Something went wrong. Please try again.");
+      syncNow();
+    });
+  }
+  function liveOwnerAction(path, body, msgFn) {
+    return liveAction(path,
+      Object.assign({ hotelId: session.hotelId }, body || {}),
+      function (data) { return msgFn ? msgFn(data) : null; });
+  }
+
   window.TTUI = {
+    retryLive: function () {
+      try { localStorage.removeItem("tt-force-demo"); } catch (e) {}
+      live.mode = "connecting"; live.connectingSince = Date.now();
+      live.failures = 0; updateModeChip(); render();
+      toast("Connecting to live server…");
+      syncNow();
+    },
+    useDemo: function () {
+      try { localStorage.setItem("tt-force-demo", "1"); } catch (e) {}
+      live.mode = "demo"; restoreLocalState(); updateModeChip();
+      render({ scrollTop: true });
+      toast("Demo mode — queue is on this phone only.");
+    },
     tab: function (t) { if (sessions[t]) return TTUI.switchRole(t); loginTab = t; render(); },
     goTab: function (t) {
       if (t === customerTab) { window.scrollTo(0, 0); return; }
@@ -3363,6 +3747,10 @@ var TT = (function () {
       touch();
       var pin = document.getElementById("pPin").value.trim();
       var pin2 = document.getElementById("pPin2").value.trim();
+      if (live.mode === "live") return liveAction("/api/auth/customer/pin",
+        { contact: session.contact || session.mobile, pin: pin, confirmPin: pin2 },
+        function () { session.hasPin = true; saveSession();
+          return "PIN set. Use it next time you log in."; });
       var set = TT.setCustomerPin(state, session.customerId, pin, pin2,
         { name: session.name, contactType: session.contactType,
           contactMasked: session.contactMasked }, Date.now());
@@ -3372,6 +3760,11 @@ var TT = (function () {
     },
     profileRemovePin: function () {
       touch();
+      if (live.mode === "live") return liveAction("/api/auth/customer/pin",
+        { contact: session.contact || session.mobile, remove: true },
+        function () { session.hasPin = false; session.locked = false;
+          saveSession();
+          return "PIN removed. Log in with Email ID / phone only."; });
       var r = TT.removeCustomerPin(state, session.customerId);
       if (!r.ok) return toast(r.error);
       save(); session.hasPin = false; session.locked = false; saveSession(); render();
@@ -3391,6 +3784,20 @@ var TT = (function () {
       var pin2 = document.getElementById("cPin2").value.trim();
       var parsed = TT.parseContact(contact);
       if (!parsed) return loginError("Please enter a valid Email ID or 10-digit phone number.");
+      if (live.mode === "live") return liveAction("/api/auth/customer",
+        { name: name, contact: contact, pin: pin, confirmPin: pin2 },
+        function (r) {
+          sessions.customer = session = { role: "customer",
+            name: r.customer.name, customerId: r.customer.id,
+            contact: contact, contactType: r.customer.contactType,
+            contactMasked: r.customer.contactMasked,
+            hasPin: !!r.customer.hasPin, liveToken: r.token,
+            mobile: parsed.type === "phone" ? parsed.value : "",
+            lastActive: Date.now(), locked: false, needsPinSetup: false };
+          customerTab = "home"; navStack = []; saveSession();
+          showFestival();
+          return "Welcome, " + session.name + ". Book a token from anywhere.";
+        }, function (err) { loginError(err.message); });
       var acct = TT.customerAccount(state, parsed.id);
       var r;
       if (acct && acct.pinHash) {
@@ -3407,7 +3814,8 @@ var TT = (function () {
         save();
       }
       sessions.customer = session = { role: "customer", name: r.customer.name,
-        customerId: r.customer.id, contactType: r.customer.contactType,
+        customerId: r.customer.id, contact: contact,
+        contactType: r.customer.contactType,
         contactMasked: r.customer.contactMasked, hasPin: !!r.customer.hasPin,
         mobile: parsed.type === "phone" ? parsed.value : "",
         lastActive: Date.now(), locked: false, needsPinSetup: false };
@@ -3418,6 +3826,22 @@ var TT = (function () {
     ownerMode: function (m) { ownerMode = m; if (m !== "forgot") pinShownOnce = null; render(); },
     dismissPinOnce: function () { pinShownOnce = null; render(); },
     registerHotel: function (generate) {
+      if (live.mode === "live") return liveAction("/api/owner/register", {
+          name: document.getElementById("rName").value,
+          area: document.getElementById("rArea").value,
+          contact: document.getElementById("rContact").value,
+          pin: document.getElementById("rPin").value,
+          confirmPin: document.getElementById("rPin2").value,
+          generatePin: !!generate
+        }, function (r) {
+          pinShownOnce = r.generatedPin
+            ? { pin: r.generatedPin, hotelName: r.hotelName, kind: "register" }
+            : null;
+          sessions.owner = session = { role: "owner", hotelId: r.hotelId,
+            liveToken: r.token, lastActive: Date.now(), locked: false };
+          ownerMode = "login"; saveSession(); showFestival();
+          return r.hotelName + " registered. Welcome to your owner console.";
+        }, function (err) { loginError(err.message); });
       var r = TT.registerHotel(state, {
         name: document.getElementById("rName").value,
         area: document.getElementById("rArea").value,
@@ -3438,6 +3862,13 @@ var TT = (function () {
     forgotOwnerPin: function () {
       var hotelId = document.getElementById("oHotel").value;
       var contact = document.getElementById("fContact").value;
+      if (live.mode === "live") return liveAction("/api/owner/forgot-pin",
+        { hotelId: hotelId, contact: contact }, function (r) {
+          var hotel = TT.hotelById(state, hotelId);
+          pinShownOnce = { pin: r.generatedPin,
+            hotelName: hotel ? hotel.name : "your hotel", kind: "reset" };
+          return "New PIN generated. Save it now — it will not be shown again.";
+        }, function (err) { loginError(err.message); });
       var r = TT.resetOwnerPinDemo(state, hotelId, contact);
       if (!r.ok) return loginError(r.error);
       save();
@@ -3447,6 +3878,11 @@ var TT = (function () {
     },
     changeOwnerPin: function () {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/change-pin", {
+          currentPin: document.getElementById("ocPin").value,
+          newPin: document.getElementById("onPin").value,
+          confirmPin: document.getElementById("onPin2").value
+        }, function () { return "Owner PIN changed. Use the new PIN next time."; });
       var r = TT.changeOwnerPin(state, session.hotelId,
         document.getElementById("ocPin").value,
         document.getElementById("onPin").value,
@@ -3459,6 +3895,13 @@ var TT = (function () {
       var hotelId = document.getElementById("oHotel").value;
       var pin = document.getElementById("oPin").value.trim();
       if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
+      if (live.mode === "live") return liveAction("/api/auth/owner",
+        { hotelId: hotelId, pin: pin }, function (r) {
+          sessions.owner = session = { role: "owner", hotelId: hotelId,
+            liveToken: r.token, lastActive: Date.now(), locked: false };
+          saveSession(); showFestival();
+          return "Owner console — " + r.hotel.name;
+        }, function (err) { loginError(err.message); });
       var r = ownerPinAttempt(hotelId, pin);
       if (!r.ok) return loginError(r.error);
       sessions.owner = session = { role: "owner", hotelId: hotelId, lastActive: Date.now(), locked: false };
@@ -3466,6 +3909,29 @@ var TT = (function () {
       toast("Owner console — " + r.hotel.name);
     },
     unlock: function () {
+      if (live.mode === "live" && session.role === "owner") {
+        var opin = document.getElementById("oPin").value.trim();
+        if (!TT.validPin(opin)) return loginError("Please enter your owner PIN.");
+        return liveAction("/api/auth/owner",
+          { hotelId: session.hotelId, pin: opin }, function (r) {
+            session.liveToken = r.token; session.locked = false;
+            session.lastActive = Date.now(); saveSession(); showFestival();
+            return "Unlocked. Welcome back.";
+          }, function (err) { loginError(err.message); });
+      }
+      if (live.mode === "live" && session.role === "customer") {
+        var cpin = document.getElementById("cPin").value.trim();
+        if (!TT.validPin(cpin)) return loginError("Please enter your PIN.");
+        if (!session.contact && !session.mobile)
+          return loginError("Please log out and log in again for live sync.");
+        return liveAction("/api/auth/customer",
+          { name: session.name, contact: session.contact || session.mobile,
+            pin: cpin }, function (r) {
+            session.liveToken = r.token; session.locked = false;
+            session.lastActive = Date.now(); saveSession(); showFestival();
+            return "Unlocked. Welcome back.";
+          }, function (err) { loginError(err.message); });
+      }
       if (session.role === "owner") {
         var pin = document.getElementById("oPin").value.trim();
         if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
@@ -3495,7 +3961,8 @@ var TT = (function () {
     },
     setMode: function (m) {
       loc.mode = m; saveLoc(); touch();
-      if (m === "gps") startGps(); else maybeReactivate(false);
+      if (m === "gps") startGps();
+      else if (live.mode === "live") syncNow(); else maybeReactivate(false);
       render();
     },
     slideDist: function (v) {
@@ -3503,6 +3970,7 @@ var TT = (function () {
     },
     setDist: function (v) {
       loc.demoDistM = Math.max(0, Math.min(3000, +v)); loc.mode = "demo"; saveLoc(); touch();
+      if (live.mode === "live") { render(); syncNow(); return; }
       maybeReactivate(false); render();
     },
     party: function (hotelId, delta) {
@@ -3530,6 +3998,19 @@ var TT = (function () {
         var typed = parseInt(input.value, 10);
         if (isFinite(typed)) partyChoice[hotelId] = Math.max(1, Math.min(12, typed));
       }
+      if (live.mode === "live") return liveAction("/api/book",
+        { hotelId: hotelId, partySize: partyChoice[hotelId] || 2 },
+        function (r) {
+          customerTab = "token";
+          var hotel = TT.hotelById(state, hotelId);
+          return "Token " + r.entry.tokenNo + " booked at " +
+            (hotel ? hotel.name : "the hotel") +
+            ". Your check-in code is on My Token." +
+            (r.entry.status === "called"
+              ? " Your table is ready — see My Token."
+              : TT.isWithin(distTo(hotel || { lat: 0, lon: 0 }))
+                ? " Live queue is open." : " Live queue opens near the hotel.");
+        });
       var r = TT.bookToken(state, hotelId,
         { id: session.customerId, name: session.name, mobile: session.mobile,
           contactMasked: session.contactMasked },
@@ -3542,12 +4023,24 @@ var TT = (function () {
     },
     checkIn: function (hotelId) {
       touch();
+      if (live.mode === "live") return liveAction("/api/check-in",
+        { hotelId: hotelId }, function () {
+          var hotel = TT.hotelById(state, hotelId);
+          return "You reached in time. Scan the table code at " +
+            (hotel ? hotel.name : "the hotel") + " to get seated.";
+        });
       var r = TT.checkIn(state, session.customerId, distMap(), Date.now(), hotelId);
       if (!r.ok) { save(); render(); return toast(r.error); }
       afterChange("You reached in time. Scan the table code at " + r.hotel.name + " to get seated.");
     },
     cancel: function (hotelId) {
       touch();
+      if (live.mode === "live") return liveAction("/api/cancel",
+        { hotelId: hotelId }, function (r) {
+          return "Token " + r.entry.tokenNo + " cancelled." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.cancelToken(state, session.customerId, Date.now(), hotelId);
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." +
         (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
@@ -3555,6 +4048,15 @@ var TT = (function () {
     scanTable: function (hotelId) {
       touch();
       var input = document.getElementById("tableCode-" + hotelId);
+      if (live.mode === "live") return liveAction("/api/scan-table",
+        { hotelId: hotelId, tableCode: input ? input.value : "" },
+        function (r) {
+          return "Table code accepted. You are seated at Table " +
+            r.table.no + ". Crowd is now " + r.crowd + ", " +
+            r.tablesFree + " of " + r.tablesTotal + " tables free." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.scanTableCode(state, session.customerId, input ? input.value : "",
         distMap(), Date.now(), hotelId);
       if (!r.ok) { save(); render(); return toast(r.error); }
@@ -3565,6 +4067,14 @@ var TT = (function () {
     },
     scanDemo: function (code, hotelId) {
       touch();
+      if (live.mode === "live") return liveAction("/api/scan-table",
+        { hotelId: hotelId, tableCode: code }, function (r) {
+          return "Demo table code accepted. Seated at Table " + r.table.no +
+            ". Crowd is now " + r.crowd + ", " + r.tablesFree + " of " +
+            r.tablesTotal + " tables free." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.scanTableCode(state, session.customerId, code, distMap(), Date.now(), hotelId);
       if (!r.ok) { save(); render(); return toast(r.error); }
       afterChange("Demo table code accepted. Seated at Table " + r.table.no + ". Crowd is now " +
@@ -3574,6 +4084,16 @@ var TT = (function () {
     payIntent: function (hotelId, method) {
       touch();
       var utrInput = document.getElementById("utr-" + hotelId);
+      if (live.mode === "live") {
+        liveAction("/api/pay-intent", { hotelId: hotelId, method: method,
+          utr: method === "upi" && utrInput ? utrInput.value : "" },
+          function () {
+            return method === "upi"
+              ? "Payment pending verification. Hotel will match your token number and confirm."
+              : "Cash payment pending. Please pay at the counter — hotel will confirm.";
+          });
+        return true;
+      }
       var r = TT.customerPayIntent(state, session.customerId, hotelId, method, Date.now(),
         method === "upi" && utrInput ? utrInput.value : "");
       if (!r.ok) { save(); render(); return toast(r.error); }
@@ -3585,6 +4105,14 @@ var TT = (function () {
     },
     simulateGpay: function (entryId) {
       touch();
+      if (live.mode === "live") return liveOwnerAction(
+        "/api/owner/simulate-gpay", { entryId: entryId }, function (r) {
+          lastReceipt = r.receipt;
+          return "Demo GPay success for Token " + r.entry.tokenNo +
+            ". Token released, Table " + r.tableNo + " is FREE automatically." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.simulateGpaySuccess(state, session.hotelId, entryId, Date.now());
       if (!r.ok) return toast(r.error);
       lastReceipt = r.receipt;
@@ -3595,6 +4123,11 @@ var TT = (function () {
     dismissReceipt: function () { dismissedReceiptRef = lastReceipt ? (lastReceipt.tokenRef || lastReceipt.tokenNo) : null; lastReceipt = null; render(); },
     saveUpiId: function () {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/upi",
+        { upiId: document.getElementById("upiId").value }, function (r) {
+          return r.upiId ? "UPI ID saved. Customers can now pay by GPay."
+            : "UPI ID removed.";
+        });
       var r = TT.setHotelUpiId(state, session.hotelId,
         document.getElementById("upiId").value);
       if (!r.ok) return toast(r.error);
@@ -3604,6 +4137,12 @@ var TT = (function () {
     setBill: function (entryId) {
       touch();
       var input = document.getElementById("bill-" + entryId);
+      if (live.mode === "live") return liveOwnerAction("/api/owner/bill",
+        { entryId: entryId, amount: input ? input.value : "" },
+        function (r) {
+          return "Bill ₹" + r.bill.amount + " set for token " +
+            r.entry.tokenNo + ".";
+        });
       var r = TT.setBill(state, session.hotelId, entryId,
         input ? input.value : "", Date.now());
       if (!r.ok) return toast(r.error);
@@ -3612,6 +4151,16 @@ var TT = (function () {
     },
     confirmPayment: function (entryId, method) {
       touch();
+      if (live.mode === "live") return liveOwnerAction(
+        "/api/owner/confirm-payment", { entryId: entryId, method: method },
+        function (r) {
+          lastReceipt = r.receipt;
+          return "Payment confirmed ₹" + r.bill.amount + " (" +
+            (method === "upi" ? "UPI" : "Cash") + "). Token " +
+            r.entry.tokenNo + " released, Table " + r.tableNo + " is FREE." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.confirmPayment(state, session.hotelId, entryId, method, Date.now());
       if (!r.ok) return toast(r.error);
       lastReceipt = r.receipt;
@@ -3623,6 +4172,16 @@ var TT = (function () {
     finishTable: function (hotelId) {
       touch();
       var input = document.getElementById("finishCode-" + hotelId);
+      if (live.mode === "live") return liveAction("/api/finish-table",
+        { hotelId: hotelId,
+          tableCode: input && input.value.trim() ? input.value : null },
+        function (r) {
+          customerTab = "home";
+          return "Thank you. Table " + r.tableNo +
+            " is free now. Crowd is " + r.crowd + "." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.finishTable(state, session.customerId,
         input && input.value.trim() ? input.value : null, Date.now(), hotelId);
       if (!r.ok) return toast(r.error);
@@ -3632,6 +4191,11 @@ var TT = (function () {
     },
     callNext: function () {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/call-next",
+        {}, function (r) {
+          return "Token " + r.entry.tokenNo +
+            " called — 5-minute hold started.";
+        });
       var r = TT.callNext(state, session.hotelId, Date.now());
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " called — 5-minute hold started." : r.error);
     },
@@ -3639,6 +4203,14 @@ var TT = (function () {
       touch();
       var input = document.getElementById("code-" + entryId);
       var sel = document.getElementById("table-" + entryId);
+      if (live.mode === "live") return liveOwnerAction("/api/owner/seat",
+        { entryId: entryId, code: input ? input.value.trim() : "",
+          tableId: sel && sel.value ? sel.value : null }, function (r) {
+          return "Token " + r.entry.tokenNo + " seated at Table " +
+            r.table.no + ". Crowd is now " + r.crowd + "." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.seatToken(state, session.hotelId, entryId,
         input ? input.value.trim() : "", sel && sel.value ? sel.value : null, Date.now());
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " seated at Table " + r.table.no +
@@ -3647,6 +4219,14 @@ var TT = (function () {
     },
     noShow: function (entryId) {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/no-show",
+        { entryId: entryId }, function (r) {
+          return r.outcome === "cancelled"
+            ? "Second missed call — token " + r.entry.tokenNo + " cancelled."
+            : "Token " + r.entry.tokenNo +
+              " rescheduled behind two parties (now #" +
+              r.after.waitingPos + " waiting). It reactivates near the hotel.";
+        });
       var r = TT.missToken(state, session.hotelId, entryId, Date.now());
       if (!r.ok) return toast(r.error);
       afterChange(r.outcome === "cancelled"
@@ -3656,6 +4236,11 @@ var TT = (function () {
     },
     reactivate: function (entryId) {
       touch();
+      if (live.mode === "live") return liveOwnerAction(
+        "/api/owner/reactivate", { entryId: entryId }, function (r) {
+          return "Token " + r.entry.tokenNo +
+            " reactivated — guest is at the hotel.";
+        });
       var hotel = TT.hotelById(state, session.hotelId);
       for (var i = 0; i < hotel.queue.length; i++)
         if (hotel.queue[i].id === entryId && hotel.queue[i].status === "rescheduled") {
@@ -3666,12 +4251,26 @@ var TT = (function () {
     },
     ownerCancel: function (entryId) {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/cancel",
+        { entryId: entryId }, function (r) {
+          return "Token " + r.entry.tokenNo + " cancelled." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.cancelEntryByOwner(state, session.hotelId, entryId, Date.now());
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." +
         (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
     },
     ownerTable: function (tableId, status) {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/table",
+        { action: "set", tableId: tableId, status: status }, function (r) {
+          return "Table " + r.table.no + " marked " + status + ". " +
+            r.tablesFree + " of " + r.tablesTotal +
+            " tables free, crowd " + r.crowd + "." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.ownerSetTable(state, session.hotelId, tableId, status, Date.now());
       if (!r.ok) return toast(r.error);
       afterChange("Table " + r.table.no + " marked " + status + ". " + r.tablesFree +
@@ -3685,6 +4284,13 @@ var TT = (function () {
     },
     ownerAddTable: function () {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/table",
+        { action: "add", seats: newTableSeatChoice }, function (r) {
+          return "Table " + r.table.no + " added with code " + r.table.code +
+            ". Put the code on the table." +
+            (r.autoCalled ? " Next token " + r.autoCalled +
+              " called automatically." : "");
+        });
       var r = TT.ownerAddTable(state, session.hotelId, newTableSeatChoice, Date.now());
       afterChange(r.ok ? "Table " + r.table.no + " added with code " + r.table.code +
         ". Put the code on the table." +
@@ -3692,12 +4298,23 @@ var TT = (function () {
     },
     ownerRemoveTable: function (tableId) {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/table",
+        { action: "remove", tableId: tableId }, function (r) {
+          return "Table " + r.removedTableNo + " removed. " + r.tablesFree +
+            " of " + r.tablesTotal + " tables free.";
+        });
       var r = TT.ownerRemoveTable(state, session.hotelId, tableId);
       afterChange(r.ok ? "Table " + r.removedTableNo + " removed. " + r.tablesFree +
         " of " + r.tablesTotal + " tables free." : r.error);
     },
     ownerAutoCall: function (on) {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/update",
+        { autoCall: on }, function (r) {
+          return on ? "Auto-call is ON. A free table calls the next token automatically." +
+              (r.autoCalled ? " Token " + r.autoCalled + " called now." : "")
+            : "Auto-call is OFF. Call tokens manually.";
+        });
       var r = TT.updateOwnerDetails(state, session.hotelId, { autoCall: on }, Date.now());
       if (!r.ok) return toast(r.error);
       var ac = on ? TT.maybeAutoCall(state, TT.hotelById(state, session.hotelId), Date.now()) : null;
@@ -3708,6 +4325,13 @@ var TT = (function () {
     ownerSet: function (field, value) {
       touch();
       var patch = {}; patch[field] = value;
+      if (live.mode === "live") return liveOwnerAction("/api/owner/update",
+        patch, function () {
+          var labels = { open: "Token booking is open.",
+            paused: "Token booking paused. Booked tokens stay safe.",
+            closed: "Token booking closed. Booked tokens stay safe." };
+          return labels[value] || "Live details updated.";
+        });
       var r = TT.updateOwnerDetails(state, session.hotelId, patch, Date.now());
       if (!r.ok) return toast(r.error);
       var labels = { open: "Token booking is open.", paused: "Token booking paused. Booked tokens stay safe.",
@@ -3717,6 +4341,11 @@ var TT = (function () {
     ownerKitchen: function (delta) {
       touch();
       var hotel = TT.hotelById(state, session.hotelId);
+      if (live.mode === "live") {
+        var curL = TT.normalizeOwnerUpdate(hotel).kitchenMinsPerToken;
+        return liveOwnerAction("/api/owner/update",
+          { kitchenMinsPerToken: curL + delta }, function () { return null; });
+      }
       var cur = TT.normalizeOwnerUpdate(hotel).kitchenMinsPerToken;
       var r = TT.updateOwnerDetails(state, session.hotelId,
         { kitchenMinsPerToken: cur + delta }, Date.now());
@@ -3725,6 +4354,11 @@ var TT = (function () {
     },
     ownerDelay: function (mins) {
       touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/update",
+        { kitchenDelayMins: mins }, function () {
+          return mins > 0 ? "Kitchen delay +" + mins +
+            " min added to waiting time." : "Kitchen delay removed.";
+        });
       var r = TT.updateOwnerDetails(state, session.hotelId,
         { kitchenDelayMins: mins }, Date.now());
       if (!r.ok) return toast(r.error);
@@ -3734,6 +4368,12 @@ var TT = (function () {
     ownerNote: function () {
       touch();
       var input = document.getElementById("ownerNote");
+      if (live.mode === "live") return liveOwnerAction("/api/owner/update",
+        { note: input ? input.value : "" }, function (r) {
+          return r.ownerUpdate && r.ownerUpdate.note
+            ? "Note saved. Customers near your hotel will see it."
+            : "Note removed.";
+        });
       var r = TT.updateOwnerDetails(state, session.hotelId,
         { note: input ? input.value : "" }, Date.now());
       if (!r.ok) return toast(r.error);
@@ -3766,6 +4406,13 @@ var TT = (function () {
         var typed = parseInt(input.value, 10);
         if (isFinite(typed)) walkInPartyChoice = Math.max(1, Math.min(12, typed));
       }
+      if (live.mode === "live") return liveOwnerAction("/api/owner/walk-in",
+        { partySize: walkInPartyChoice }, function (r) {
+          return "Walk-in token " + r.entry.tokenNo + " added for " +
+            r.entry.partySize +
+            (r.entry.partySize === 1 ? " person." : " people.") +
+            (r.autoCalled ? " Token " + r.autoCalled + " called." : "");
+        });
       var r = TT.addWalkIn(state, session.hotelId, walkInPartyChoice, Date.now());
       afterChange(r.ok
         ? "Walk-in token " + r.entry.tokenNo + " added for " + r.entry.partySize +
@@ -3774,6 +4421,8 @@ var TT = (function () {
     },
     simulateExpiry: function () {
       touch();
+      if (live.mode === "live")
+        return toast("In live sync the 5-minute hold expires automatically on the server.");
       var hotel = TT.hotelById(state, session.hotelId);
       var called = TT.calledEntry(hotel);
       if (!called) return toast("No called token. Call the next token first, then simulate.");
@@ -3783,6 +4432,8 @@ var TT = (function () {
     },
     resetDemo: function () {
       touch();
+      if (live.mode === "live")
+        return toast("Live queue cannot be reset from the app. Use Demo mode for a resettable queue.");
       var customers = state.customers || {};
       state = TT.seedState(Date.now()); state.customers = customers;
       lastCalledIds = {};
@@ -3831,7 +4482,8 @@ var TT = (function () {
       toast("Auto-locked for your safety.");
       return;
     }
-    if (handleExpiryEvents(TT.expireCalled(state, Date.now()))) return;
+    if (live.mode !== "live" &&
+        handleExpiryEvents(TT.expireCalled(state, Date.now()))) return;
     if (!session || session.locked) return;
     if (session.role === "customer") {
       var mine = TT.tokensFor(state, session.customerId);
@@ -3849,7 +4501,7 @@ var TT = (function () {
           if (found.entry.status === "rescheduled") anyRescheduled = true;
         }
       });
-      if (anyRescheduled) {
+      if (anyRescheduled && live.mode !== "live") {
         var beforeCount = mine.filter(function (f) {
           return f.entry.status === "rescheduled"; }).length;
         maybeReactivate(false);
@@ -3906,10 +4558,13 @@ var TT = (function () {
   try { history.replaceState({ ttTab: customerTab }, "", location.href); } catch (e) {}
 
   load();
-  handleExpiryEvents(TT.expireCalled(state, Date.now()));
-  maybeReactivate(true);
+  if (live.mode !== "live") {
+    handleExpiryEvents(TT.expireCalled(state, Date.now()));
+    maybeReactivate(true);
+  }
   render({ scrollTop: true });
   showFestival();
+  startLive();
   setInterval(tick, 1000);
 })();
 </script>
