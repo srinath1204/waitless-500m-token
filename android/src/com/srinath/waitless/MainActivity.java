@@ -33,10 +33,14 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * TokenTable by WaitLess v4.7.0.
+ * TokenTable by WaitLess v4.9.0.
  *
- * WebView wrapper bundling index.html as an asset: opens instantly and works
- * fully offline (queue state persists in DOM storage on this device).
+ * WebView wrapper with LIVE multi-phone sync: loads the live server
+ * (https://tokentable-waitless.onrender.com) first so customer and owner
+ * phones share one queue; if that load fails (offline / server asleep),
+ * it falls back to the bundled index.html asset, which itself retries
+ * the live API and shows a clear Demo (single phone) badge until live
+ * sync connects.
  * Customer + Hotel Owner logins, the near-hotel live-crowd gate, 5-minute
  * hold, reschedule and check-in-code rules all live in the bundled web app.
  * This shell provides branding/splash, back-stack handling, the Android
@@ -48,6 +52,8 @@ import android.widget.TextView;
  */
 public class MainActivity extends Activity {
 
+    private static final String LIVE_URL =
+            "https://tokentable-waitless.onrender.com/";
     private static final String APP_URL = "file:///android_asset/index.html";
     private static final int REQ_LOCATION = 2001;
     private static final int REQ_NOTIFICATIONS = 2002;
@@ -61,6 +67,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private LinearLayout splashView;
     private boolean firstLoadDone = false;
+    private boolean liveLoadFailed = false;
     // Pending WebView geolocation prompt waiting on the runtime permission.
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
@@ -97,7 +104,7 @@ public class MainActivity extends Activity {
         requestNotificationPermissionIfNeeded();
 
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        if (webView.getUrl() == null) webView.loadUrl(APP_URL);
+        if (webView.getUrl() == null) webView.loadUrl(LIVE_URL);
     }
 
     // ------------------------------------------------------------------ UI
@@ -128,7 +135,7 @@ public class MainActivity extends Activity {
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("by WaitLess · v4.7.0", 13, COLOR_MUTED, false);
+        TextView credit = text("by WaitLess · v4.9.0", 13, COLOR_MUTED, false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -186,7 +193,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " TokenTableAndroid/4.7.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " TokenTableAndroid/4.9.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -197,9 +204,10 @@ public class MainActivity extends Activity {
             @Override
             public void onGeolocationPermissionsShowPrompt(
                     String origin, GeolocationPermissions.Callback callback) {
-                // Only our bundled asset app may use location, and only when
-                // the user has granted the Android location permission.
-                if (origin == null || !origin.startsWith("file:")) {
+                // Only our own app (live server or bundled asset) may use
+                // location, and only with the Android location permission.
+                if (origin == null || !(origin.startsWith("file:")
+                        || origin.startsWith("https://tokentable-waitless.onrender.com"))) {
                     callback.invoke(origin, false, false);
                     return;
                 }
@@ -214,6 +222,21 @@ public class MainActivity extends Activity {
         });
 
         view.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView v,
+                    android.webkit.WebResourceRequest request,
+                    android.webkit.WebResourceError error) {
+                // Live server unreachable (offline / asleep): fall back to
+                // the bundled app, which retries live sync in-page.
+                if (request != null && request.isForMainFrame()
+                        && !liveLoadFailed
+                        && request.getUrl() != null
+                        && request.getUrl().toString().startsWith(LIVE_URL)) {
+                    liveLoadFailed = true;
+                    v.loadUrl(APP_URL);
+                }
+            }
+
             @Override
             public void onPageFinished(WebView v, String url) {
                 CookieManager.getInstance().flush();
