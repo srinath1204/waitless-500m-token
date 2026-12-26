@@ -3,199 +3,271 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TokenTable by WaitLess — 500m Smart Queue v4.0.0</title>
-<meta name="description" content="Book a restaurant token from anywhere. Live crowd, now-serving token and waiting time unlock within 500 metres.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>TokenTable by WaitLess</title>
+<meta name="description" content="Book your table token from anywhere. Live crowd opens when you reach near the hotel.">
 <style>
-:root{
-  --emerald:#065f46;--emerald-deep:#053f31;--teal:#0d9488;--gold:#c9972f;--gold-soft:#f2c96b;
-  --cream:#faf7f0;--card:#ffffff;--ink:#17352c;--muted:#64766e;--line:#e7e0d2;
-  --mint:#e6f4ef;--coral:#e0654a;--coral-soft:#fdeee9;--violet:#7c6bb0;--violet-soft:#efecf8;
-  --amber:#b97f22;--amber-soft:#fdf3df;--radius:18px;
-  --shadow:0 10px 30px rgba(5,63,49,.10),0 2px 8px rgba(5,63,49,.06);
-}
-*{box-sizing:border-box;margin:0;padding:0}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  background:var(--cream);color:var(--ink);line-height:1.45;min-height:100vh}
+  background:linear-gradient(180deg,#F8F4FC 0%,#F3EDF9 55%,#EFE7F7 100%);color:#241536;line-height:1.45;min-height:100vh;
+  -webkit-user-select:none;user-select:none}
+input,select,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,select{font:inherit;color:inherit}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
-@media(min-width:820px){.wrap{max-width:880px}.hotels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hotels .hotel{margin-bottom:0}}
-
-/* Header */
-header.top{background:linear-gradient(135deg,var(--emerald-deep),var(--emerald) 62%,#0b766e);
-  color:#f7f1df;padding:18px 0 20px;margin-bottom:18px}
-.top-inner{max-width:560px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 118px}
+@media(min-width:820px){.wrap{max-width:880px}.hotels{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+/* ---------- header (approved preview) ---------- */
+header.top{position:relative;padding:26px 20px 30px;color:#fff;overflow:hidden;
+  background:radial-gradient(340px 200px at 112% -30%,rgba(232,201,138,.38),transparent 62%),
+    radial-gradient(300px 220px at -18% 118%,rgba(150,92,214,.45),transparent 60%),
+    linear-gradient(135deg,#150C2B 0%,#271347 52%,#3A1B63 100%)}
+header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:190px;height:190px;border-radius:50%;
+  border:1.5px solid rgba(232,201,138,.28);box-shadow:0 0 0 22px rgba(232,201,138,.06),0 0 0 48px rgba(232,201,138,.04)}
+.top-inner{max-width:560px;margin:0 auto;position:relative;z-index:1}
 @media(min-width:820px){.top-inner{max-width:880px}}
-.logo{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:rgba(247,241,223,.12);
-  border:1px solid rgba(242,201,107,.45);display:flex;align-items:center;justify-content:center}
-.brand{flex:1;min-width:0}
-.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:24px;letter-spacing:.2px;line-height:1.1}
-.brand p{font-size:12.5px;color:#cfe3d8;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
-.ver{flex:0 0 auto;background:rgba(242,201,107,.18);border:1px solid rgba(242,201,107,.55);
-  color:var(--gold-soft);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
-.logout{flex:0 0 auto;color:#f7f1df;border:1px solid rgba(247,241,223,.4);border-radius:999px;
-  padding:6px 13px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06)}
-
-/* Cards & common */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
-.card h2{font-family:Georgia,"Times New Roman",serif;font-size:19px;margin-bottom:6px}
-.sub{color:var(--muted);font-size:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;
-  padding:12px 18px;font-weight:700;font-size:15px;transition:transform .08s,opacity .15s}
+.brandrow{display:flex;align-items:center;gap:13px}
+.mark{width:54px;height:54px;border-radius:17px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(145deg,#F2DCAC,#E3B96E 55%,#C9973F);
+  box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65)}
+.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:700;letter-spacing:.2px;line-height:1.05}
+.brand p{font-size:11px;letter-spacing:3.2px;text-transform:uppercase;color:#E8C98A;margin-top:4px;font-weight:600}
+.headright{margin-left:auto;text-align:right}
+.shieldchip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(232,201,138,.45);
+  color:#F6E7C6;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px}
+.ver{display:block;margin-top:7px;font-size:10.5px;color:rgba(255,255,255,.62);letter-spacing:1px}
+.hello{margin-top:24px;font-size:21px;font-weight:700}
+.hello .slot{color:#E8C98A}
+.hellosub{margin-top:5px;font-size:13.5px;color:rgba(255,255,255,.78)}
+/* ---------- cards & common ---------- */
+.card{background:rgba(255,255,255,.94);border:1px solid rgba(58,27,99,.08);border-radius:22px;
+  box-shadow:0 12px 28px rgba(39,19,71,.09);padding:16px;margin-bottom:16px}
+.card h2{font-size:17px;margin-bottom:6px}
+.sub{color:#7A6E8C;font-size:13.5px}
+.tile{width:44px;height:44px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 16px rgba(39,19,71,.20),inset 0 1px 0 rgba(255,255,255,.45)}
+.tile.plum{background:linear-gradient(145deg,#6D3FC4,#3A1B63)}
+.tile.rose{background:linear-gradient(145deg,#FF9A7A,#F2604C)}
+.tile.sage{background:linear-gradient(145deg,#4CC79A,#1F8A66)}
+.tile.gold{background:linear-gradient(145deg,#EBCB8E,#C9973F)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;min-height:52px;
+  padding:13px 18px;font-weight:800;font-size:15.5px;transition:transform .08s,opacity .15s;width:100%}
 .btn:active{transform:scale(.98)}
-.btn-primary{background:linear-gradient(135deg,var(--emerald),#0b766e);color:#fff;width:100%}
-.btn-gold{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#3d2c05;width:100%}
-.btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
-.btn-danger{background:var(--coral-soft);color:var(--coral)}
-.btn-sm{padding:8px 13px;font-size:13.5px;border-radius:10px;width:auto}
+.btn-primary{color:#FFF7E8;background:linear-gradient(135deg,#47207E,#6D3FC4 55%,#8B4FE0);box-shadow:0 12px 22px rgba(71,32,126,.32)}
+.btn-warm{color:#fff;background:linear-gradient(135deg,#F2604C,#FF8A5C);box-shadow:0 12px 22px rgba(242,96,76,.32)}
+.btn-gold{color:#3A2703;background:linear-gradient(145deg,#F2DCAC,#E3B96E 55%,#C9973F);box-shadow:0 10px 20px rgba(201,151,63,.35)}
+.btn-ghost{border:1.5px solid #E0D2F2;background:#fff;color:#3A1B63;box-shadow:none}
+.btn-danger{background:#FDECE8;color:#C93B28;box-shadow:none}
+.btn-sm{min-height:44px;padding:9px 14px;font-size:13.5px;border-radius:12px;width:auto}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
-  padding:3px 10px;border-radius:999px;white-space:nowrap}
-.chip-mint{background:var(--mint);color:var(--emerald)}
-.chip-amber{background:var(--amber-soft);color:var(--amber)}
-.chip-coral{background:var(--coral-soft);color:var(--coral)}
-.chip-violet{background:var(--violet-soft);color:var(--violet)}
-.chip-grey{background:#eef0ee;color:var(--muted)}
+.chip-sm{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chip-mint{background:#E2F4EC;color:#14684C}.chip-amber{background:#FBF4E3;color:#7A5A14}
+.chip-coral{background:#FDECE8;color:#C93B28}.chip-violet{background:#EFE8F8;color:#47207E}
+.chip-grey{background:#EFEAF6;color:#7A6E8C}
 .field{margin-bottom:13px}
-.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
-.field input,.field select{width:100%;padding:13px 14px;border:1.5px solid var(--line);
-  border-radius:13px;background:#fffdf8;font-size:16px;outline:none}
-.field input:focus,.field select:focus{border-color:var(--teal)}
-.err{display:none;background:var(--coral-soft);color:var(--coral);border-radius:11px;
-  padding:10px 13px;font-size:14px;font-weight:600;margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:800;color:#7A6E8C;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.field input,.field select{width:100%;padding:14px;border:1.5px solid #E0D2F2;border-radius:15px;background:#FCFAFF;font-size:16px;outline:none;min-height:52px}
+.field input:focus,.field select:focus{border-color:#6D3FC4;box-shadow:0 0 0 3px rgba(109,63,196,.16)}
+.err{display:none;background:#FDECE8;color:#C93B28;border-radius:13px;padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:13px}
 .err.show{display:block}
-
-/* Login tabs */
-.tabs{display:flex;background:var(--mint);border-radius:14px;padding:4px;margin-bottom:18px}
-.tabs button{flex:1;padding:11px;border-radius:11px;font-weight:700;font-size:15px;color:var(--muted)}
-.tabs button.on{background:#fff;color:var(--emerald);box-shadow:0 2px 8px rgba(5,63,49,.12)}
-.hero-line{font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.3;margin-bottom:6px}
-.demo-note{background:var(--amber-soft);border:1px dashed #e3c98a;border-radius:12px;
-  padding:11px 13px;font-size:13.5px;color:#6d5312;margin-top:14px}
-.demo-note b{color:var(--amber)}
-
-/* Location / demo simulator */
-.loc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.loc-head h2{margin:0}
-.mode-toggle{display:flex;background:var(--mint);border-radius:999px;padding:3px;flex:0 0 auto}
-.mode-toggle button{padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted)}
-.mode-toggle button.on{background:#fff;color:var(--emerald);box-shadow:0 1px 5px rgba(5,63,49,.15)}
-.presets{display:flex;gap:8px;margin:13px 0 4px;flex-wrap:wrap}
-.preset{flex:1;min-width:96px;border:1.5px solid var(--line);border-radius:12px;padding:9px 6px;
-  font-size:13px;font-weight:700;background:#fffdf8;text-align:center}
-.preset small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;margin-top:1px}
-.preset.on{border-color:var(--gold);background:var(--amber-soft);color:#6d5312}
-input[type=range]{width:100%;accent-color:var(--emerald);height:34px}
-.dist-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-top:2px}
-.dist-line b{font-size:17px;color:var(--emerald)}
-
-/* My token */
-.mytoken{border:1.5px solid #bfe0d2;background:linear-gradient(180deg,#f2faf6,#fff)}
-.mytoken.called{border-color:var(--gold);background:linear-gradient(180deg,#fff8e6,#fff)}
-.token-no{font-family:Georgia,"Times New Roman",serif;font-size:38px;font-weight:700;color:var(--emerald);line-height:1}
-.called .token-no{color:var(--amber)}
-.mt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.progress{height:9px;background:#e9efec;border-radius:99px;overflow:hidden;margin:13px 0 5px}
-.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold-soft));transition:width .5s}
-.count-row{display:flex;align-items:center;gap:16px;margin:14px 0 4px}
-.ring{position:relative;width:84px;height:84px;flex:0 0 auto}
-.ring svg{transform:rotate(-90deg)}
-.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:17px;color:var(--amber)}
-.btn-row{display:flex;gap:10px;margin-top:15px}
+.tabs{display:flex;background:#EFE8F8;border-radius:16px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:15px;color:#7A6E8C;min-height:48px}
+.tabs button.on{background:linear-gradient(145deg,#3A1B63,#271347);color:#F6E7C6;box-shadow:0 4px 10px rgba(39,19,71,.3)}
+.hero-line{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.3;margin-bottom:6px}
+.secure-note{display:flex;gap:10px;align-items:flex-start;background:#F6F1FB;border:1px solid #E0D2F2;border-radius:15px;
+  padding:12px 13px;font-size:13px;color:#47207E;margin-top:14px}
+.secure-note b{color:#3A1B63}
+/* steps */
+.steps{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 14px 13px}
+.step{flex:1;text-align:center;position:relative}
+.step .num{width:34px;height:34px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;
+  background:linear-gradient(145deg,#6D3FC4,#3A1B63);box-shadow:0 7px 14px rgba(58,27,99,.32);position:relative;z-index:1}
+.step.s2 .num{background:linear-gradient(145deg,#FF9A7A,#F2604C)}
+.step.s3 .num{background:linear-gradient(145deg,#4CC79A,#1F8A66)}
+.step b{display:block;margin-top:8px;font-size:12.5px}
+.step span{display:block;margin-top:2px;font-size:11px;color:#7A6E8C;line-height:1.35;padding:0 2px}
+.stepline{flex:0 0 26px;border-top:2px dashed #CDBCE6;margin-top:17px}
+/* location */
+.lochead{display:flex;align-items:center;gap:12px}
+.lochead h2{font-size:16.5px;margin:0;white-space:nowrap}
+.lochead p{font-size:12.5px;color:#7A6E8C;margin-top:2px}
+.toggle{margin-left:auto;display:flex;background:#EFE8F8;border-radius:999px;padding:3px;flex:0 0 auto}
+.toggle button{font-size:11.5px;font-weight:800;padding:8px 10px;white-space:nowrap;border-radius:999px;color:#7A6E8C;min-height:36px}
+.toggle button.on{background:linear-gradient(145deg,#3A1B63,#271347);color:#F6E7C6;box-shadow:0 4px 10px rgba(39,19,71,.3)}
+.presets{display:flex;gap:8px;margin:14px 0 2px;flex-wrap:wrap}
+.preset{flex:1;min-width:96px;border:1.5px solid #E0D2F2;border-radius:14px;padding:10px 6px;font-size:13px;font-weight:800;background:#FCFAFF;text-align:center;min-height:52px}
+.preset small{display:block;font-weight:600;color:#7A6E8C;font-size:11.5px;margin-top:1px}
+.preset.on{border-color:#C9973F;background:#FBF4E3;color:#7A5A14}
+input[type=range]{width:100%;accent-color:#47207E;height:38px}
+.dist-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.dist-line b{font-size:17px;color:#3A1B63}
+.locnote{margin-top:12px;display:flex;gap:8px;align-items:center;background:#FBF4E3;border:1px solid #F0DFB4;color:#7A5A14;
+  font-size:12.5px;font-weight:700;border-radius:13px;padding:10px 12px}
+.locnote.ok{background:#E2F4EC;border-color:#B9E4D2;color:#14684C}
+/* my token */
+.token{position:relative;color:#fff;border:none;overflow:hidden;padding:18px;
+  background:radial-gradient(280px 170px at 108% -20%,rgba(242,96,76,.42),transparent 60%),
+    radial-gradient(240px 180px at -12% 115%,rgba(109,63,196,.55),transparent 62%),
+    linear-gradient(140deg,#1D0F3D,#341763 58%,#47207E)}
+.token .top{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.token .top h2{font-size:13px;letter-spacing:2.4px;text-transform:uppercase;color:#E8C98A;margin:0}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#B9F2DC;
+  background:rgba(31,138,102,.28);border:1px solid rgba(76,199,154,.55);padding:5px 10px;border-radius:999px}
+.live i{width:7px;height:7px;border-radius:50%;background:#4CC79A;box-shadow:0 0 0 4px rgba(76,199,154,.25)}
+.live.amber{color:#F6E7C6;background:rgba(201,151,63,.25);border-color:rgba(232,201,138,.6)}
+.live.amber i{background:#E8C98A;box-shadow:0 0 0 4px rgba(232,201,138,.25)}
+.live.violet{color:#E4D8F8;background:rgba(109,63,196,.35);border-color:rgba(201,168,242,.6)}
+.live.violet i{background:#C9A8F2;box-shadow:0 0 0 4px rgba(201,168,242,.25)}
+.tokennums{display:flex;align-items:flex-end;gap:18px;margin-top:14px;position:relative;z-index:1}
+.bignum{font-family:Georgia,"Times New Roman",serif;font-size:52px;line-height:.95;font-weight:700;word-break:break-word}
+.bignum small{display:block;font-family:inherit;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:5px}
+.tokenstats{margin-left:auto;text-align:right;font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.75;flex:0 0 auto}
+.tokenstats b{color:#fff;font-size:15px}
+.token .progress{height:8px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:16px;position:relative;z-index:1;overflow:hidden}
+.token .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E8C98A,#FF9A7A);transition:width .5s}
+.token .lockmsg svg{flex:0 0 auto}
+.token .lockmsg{margin-top:14px;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.09);
+  border:1px dashed rgba(232,201,138,.55);border-radius:15px;padding:12px;position:relative;z-index:1;font-size:13px;line-height:1.5}
+.perf{border-top:2px dashed rgba(232,201,138,.45);margin:17px -18px 0;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#F3EDF9}
+.perf::before{left:-11px}.perf::after{right:-11px}
+.checkrow{display:flex;align-items:center;gap:12px;padding-top:15px;position:relative;z-index:1}
+.checkrow p{font-size:11.5px;color:rgba(255,255,255,.75);line-height:1.55}
+.checkrow p b{color:#fff;font-size:12.5px}
+.code{margin-left:auto;display:flex;gap:6px}
+.code span{width:34px;height:42px;display:grid;place-items:center;border-radius:10px;font-size:19px;font-weight:800;color:#F6E7C6;
+  background:rgba(255,255,255,.10);border:1px solid rgba(232,201,138,.5)}
+.btn-row{display:flex;gap:10px;margin-top:15px;position:relative;z-index:1}
 .btn-row .btn{flex:1}
-.alert-banner{display:none;background:linear-gradient(135deg,#fdf3df,#fdeee9);border:1.5px solid var(--gold-soft);
-  border-radius:var(--radius);padding:15px 17px;margin-bottom:16px;font-weight:700;color:#6d5312}
+.token .btn-ghost{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.35);color:#fff}
+.token .btn-danger{background:rgba(242,96,76,.22);color:#FFC9BC}
+.alert-banner{display:none;background:linear-gradient(135deg,#FBF4E3,#FDECE8);border:1.5px solid #E8C98A;border-radius:20px;
+  padding:15px 17px;margin-bottom:16px;font-weight:800;color:#7A5A14}
 .alert-banner.show{display:block;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,201,107,.0)}50%{box-shadow:0 0 0 6px rgba(242,201,107,.35)}}
-
-/* Hotels */
-.section-title{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:22px 0 4px}
-.section-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
-.hotel{margin-bottom:16px}
-.hotel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.hotel h3{font-family:Georgia,"Times New Roman",serif;font-size:18.5px;line-height:1.25}
-.hotel .meta{color:var(--muted);font-size:13.5px;margin-top:3px}
-.dist-badge{flex:0 0 auto;text-align:center;background:var(--mint);border-radius:12px;padding:7px 11px}
-.dist-badge b{display:block;font-size:15px;color:var(--emerald)}
-.dist-badge span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.locked{margin-top:14px;background:#f4f1ea;border:1px dashed #d8cfb8;border-radius:13px;
-  padding:14px;display:flex;gap:12px;align-items:center}
-.locked .ic{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#fff;
-  display:flex;align-items:center;justify-content:center;color:var(--amber);border:1px solid var(--line)}
-.locked b{font-size:14.5px}
-.locked p{font-size:13px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.stat{background:#fbf9f3;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
-.stat b{display:block;font-size:17px;color:var(--emerald);line-height:1.2}
-.stat span{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.book-row{display:flex;gap:10px;margin-top:15px;align-items:stretch}
-.party{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:13px;padding:0 4px;background:#fffdf8}
-.party button{width:34px;height:100%;font-size:19px;font-weight:700;color:var(--emerald)}
-.party b{min-width:52px;text-align:center;font-size:14px}
-.book-row .btn{flex:1}
-
-/* How it works */
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
-.step{background:#fbf9f3;border:1px solid var(--line);border-radius:14px;padding:13px}
-.step .n{width:26px;height:26px;border-radius:50%;background:var(--emerald);color:#fff;
-  font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
-.step b{font-size:14px;display:block;margin-bottom:3px}
-.step p{font-size:13px;color:var(--muted)}
-
-/* Owner */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,201,138,0)}50%{box-shadow:0 0 0 6px rgba(232,201,138,.35)}}
+/* hotels */
+.sechead{display:flex;align-items:baseline;margin:4px 2px 12px}
+.sechead h2{font-size:19px}
+.sechead span{margin-left:auto;font-size:12px;color:#7A6E8C;font-weight:600}
+.hotelhead{display:flex;gap:12px;align-items:flex-start}
+.hotelhead h3{font-size:17px;line-height:1.25}
+.meta{font-size:12.5px;color:#7A6E8C;margin-top:3px;line-height:1.55}
+.meta .star{color:#C9973F;font-weight:800}
+.dist{margin-left:auto;text-align:center;flex:0 0 auto;background:#EFE8F8;border-radius:14px;padding:8px 10px}
+.dist b{display:block;font-size:15px;color:#3A1B63}
+.dist span{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:#7A6E8C;font-weight:700}
+.dist.near{background:#E2F4EC}.dist.near b{color:#14684C}
+.locked{margin-top:14px;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#F6F0FC,#FBF4E3);
+  border:1.5px dashed #CDBCE6;border-radius:16px;padding:13px}
+.locked b{font-size:13.5px;display:block}
+.locked p{font-size:12px;color:#7A6E8C;margin-top:2px;line-height:1.45}
+.dots{margin-left:auto;text-align:right;font-size:15px;letter-spacing:3px;color:#B7A6D4;font-weight:800;flex:0 0 auto}
+.chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hchip{flex:1;min-width:96px;display:flex;align-items:center;gap:7px;background:#F6F1FB;border:1px solid rgba(58,27,99,.07);
+  border-radius:13px;padding:9px 10px;font-size:12px;font-weight:800;color:#3A1B63}
+.hchip small{display:block;font-size:10px;color:#7A6E8C;font-weight:600}
+.hchip svg{flex:0 0 auto}
+.actions{display:flex;gap:10px;margin-top:14px}
+.party{display:flex;align-items:center;gap:4px;border:1.5px solid #E0D2F2;border-radius:15px;padding:5px}
+.party button{width:40px;height:44px;border-radius:11px;background:#EFE8F8;color:#3A1B63;font-size:19px;font-weight:800}
+.party span{font-size:13px;font-weight:800;padding:0 5px;white-space:nowrap}
+.actions .btn{flex:1}
+/* owner */
 .owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.tables-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  background:#fbf9f3;border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:14px}
+.stat{background:#F6F1FB;border:1px solid rgba(58,27,99,.07);border-radius:14px;padding:11px 6px;text-align:center}
+.stat b{display:block;font-size:17px;color:#3A1B63;line-height:1.2}
+.stat span{font-size:10.5px;color:#7A6E8C;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.tables-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FCFAFF;
+  border:1px solid #E0D2F2;border-radius:15px;padding:12px 14px;margin-bottom:14px}
 .tables-row .ctl{display:flex;align-items:center;gap:10px}
-.tables-row .ctl button{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);
-  background:#fff;font-size:20px;font-weight:700;color:var(--emerald)}
+.tables-row .ctl button{width:44px;height:44px;border-radius:12px;border:1.5px solid #E0D2F2;background:#fff;font-size:20px;font-weight:800;color:#47207E}
 .tables-row .ctl b{font-size:20px;min-width:30px;text-align:center}
-.qrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid #f0ead9}
+.qrow{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #EFE8F8}
 .qrow:last-child{border-bottom:none}
-.qpos{flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:var(--mint);color:var(--emerald);
-  font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
-.qpos.called{background:var(--amber-soft);color:var(--amber)}
-.qpos.resched{background:var(--violet-soft);color:var(--violet)}
-.qmain{flex:1;min-width:0}
-.qmain b{font-size:15px}
-.qmain p{font-size:13px;color:var(--muted)}
-.qactions{display:flex;gap:7px;flex-wrap:wrap;flex-basis:100%;padding-left:48px;margin-top:2px}
-.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:14.5px}
+.qpos{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#EFE8F8;color:#47207E;font-weight:800;display:grid;place-items:center;font-size:14px}
+.qpos.called{background:#FBF4E3;color:#7A5A14}.qpos.resched{background:#EFE8F8;color:#6D3FC4}
+.qmain{flex:1;min-width:150px}
+.qmain b{font-size:15px}.qmain p{font-size:13px;color:#7A6E8C;margin-top:2px}
+.qactions{display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;padding-left:50px;align-items:center}
+.code-input{width:118px;padding:10px 12px;border:1.5px solid #E0D2F2;border-radius:12px;font-size:16px;letter-spacing:3px;text-align:center;min-height:44px;background:#FCFAFF}
+.empty{text-align:center;color:#7A6E8C;padding:24px 10px;font-size:14.5px}
 .owner-tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.7}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:50;
-  background:var(--emerald-deep);color:#f7f1df;padding:13px 20px;border-radius:14px;font-weight:600;
-  font-size:14.5px;box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0;transition:all .3s;max-width:92vw;text-align:center}
+/* profile */
+.profile-head{display:flex;align-items:center;gap:14px}
+.avatar{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#F6E7C6;font-size:24px;font-weight:800;
+  font-family:Georgia,"Times New Roman",serif;background:linear-gradient(145deg,#6D3FC4,#3A1B63);box-shadow:0 10px 20px rgba(58,27,99,.3)}
+.sec-list{list-style:none;margin-top:8px}
+.sec-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #EFE8F8;font-size:14px}
+.sec-list li:last-child{border-bottom:none}
+footer{text-align:center;color:#9688AE;font-size:12.5px;margin-top:24px;line-height:1.7}
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-top:1px solid rgba(58,27,99,.10);box-shadow:0 -10px 26px rgba(39,19,71,.10)}
+nav.bottom.show{display:block}
+.nav-inner{max-width:560px;margin:0 auto;display:flex;padding:10px 26px calc(14px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1;text-align:center;color:#9688AE;font-size:11.5px;font-weight:800;min-height:52px}
+nav.bottom button.on{color:#3A1B63}
+.navtile{display:grid;place-items:center;width:46px;height:32px;margin:0 auto 4px;border-radius:11px}
+nav.bottom button.on .navtile{background:linear-gradient(145deg,#6D3FC4,#3A1B63);color:#F6E7C6;box-shadow:0 8px 16px rgba(58,27,99,.35)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,80px);z-index:60;background:#271347;color:#F6E7C6;
+  padding:13px 20px;border-radius:15px;font-weight:700;font-size:14.5px;box-shadow:0 14px 34px rgba(0,0,0,.28);
+  opacity:0;transition:all .3s;max-width:92vw;text-align:center;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
-.greet{font-family:Georgia,"Times New Roman",serif;font-size:21px;margin-bottom:14px}
-.greet span{color:var(--muted);font-family:inherit;font-size:14px;display:block;margin-top:2px}
+/* privacy shield */
+#shield{position:fixed;inset:0;z-index:100;display:none;place-items:center;text-align:center;color:#fff;padding:24px;
+  background:radial-gradient(340px 220px at 110% -20%,rgba(232,201,138,.35),transparent 62%),
+    linear-gradient(150deg,#150C2B,#341763 60%,#47207E)}
+#shield.show{display:grid}
+#shield .mark{margin:0 auto 18px}
+#shield h2{font-family:Georgia,"Times New Roman",serif;font-size:26px;margin-bottom:8px}
+#shield p{color:rgba(255,255,255,.8);font-size:14px;max-width:320px;margin:0 auto}
+@media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-inner">
-  <div class="logo" aria-hidden="true">
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2c96b" stroke-width="1.7" stroke-linecap="round">
-      <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/>
-      <path d="M13 6v2M13 11v2M13 16v2" stroke-dasharray="0.1 3"/></svg>
+  <div class="brandrow">
+    <div class="mark" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+        <path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="#2A1745"/>
+        <line x1="31" y1="13" x2="31" y2="37" stroke="#E8C98A" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5"/>
+        <path d="M13 29c1.2-5 4.6-8 9-8s7.8 3 9 8H13Z" fill="#E8C98A"/>
+        <line x1="11" y1="32.5" x2="33" y2="32.5" stroke="#E8C98A" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="22" cy="18.6" r="1.9" fill="#E8C98A"/>
+      </svg>
+    </div>
+    <div class="brand"><h1>TokenTable</h1><p>by WaitLess</p></div>
+    <div class="headright">
+      <span class="shieldchip">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Protected
+      </span>
+      <span class="ver">v4.1.0</span>
+    </div>
   </div>
-  <div class="brand"><h1>TokenTable</h1><p>by WaitLess · 500m Smart Queue</p></div>
-  <span class="ver">v4.0.0</span>
-  <span id="logoutSlot"></span>
+  <p class="hello" id="helloLine">Welcome</p>
+  <p class="hellosub" id="helloSub">Book your table token. No standing in line.</p>
 </div></header>
 <main class="wrap" id="app"></main>
+<nav class="bottom" id="bottomNav" aria-label="Main"></nav>
 <div class="toast" id="toast" role="status"></div>
-
+<div id="shield" aria-hidden="true"><div>
+  <div class="mark"><svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+    <path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="#2A1745"/>
+    <line x1="31" y1="13" x2="31" y2="37" stroke="#E8C98A" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5"/>
+    <path d="M13 29c1.2-5 4.6-8 9-8s7.8 3 9 8H13Z" fill="#E8C98A"/>
+    <line x1="11" y1="32.5" x2="33" y2="32.5" stroke="#E8C98A" stroke-width="2.4" stroke-linecap="round"/>
+  </svg></div>
+  <h2>Protected</h2>
+  <p>TokenTable content is hidden while the app is in the background.</p>
+</div></div>
 <script>
 "use strict";
 /* =====================================================================
-   QUEUE LOGIC — pure functions, shared by the UI, server.js and tests.
-   server.js and the Node tests extract this block from index.html, so
-   they exercise exactly the code the app runs. Keep it dependency-free
-   and free of DOM / localStorage references.
+   QUEUE + SECURITY LOGIC — pure functions, shared by the UI, server.js
+   and tests. server.js and the Node tests extract this block from
+   index.html, so they exercise exactly the code the app runs. Keep it
+   dependency-free and free of DOM / localStorage references.
    ===================================================================== */
 // === QUEUE LOGIC START ===
 var TT = (function () {
@@ -203,6 +275,98 @@ var TT = (function () {
   var HOLD_MS = 5 * 60 * 1000;    // 5-minute hold once a token is called
   var RESCHEDULE_SKIP = 2;        // two waiting parties go before a missed token
   var MAX_MISSES = 2;             // second missed call cancels the token
+  var OWNER_MAX_FAILS = 5;        // wrong owner PINs before lockout
+  var OWNER_LOCKOUT_MS = 5 * 60 * 1000;
+  var SESSION_TIMEOUT_MS = 10 * 60 * 1000; // customer/owner auto-lock
+
+  /* ---- SHA-256 (synchronous, works on file:// assets where
+         crypto.subtle may be unavailable) ---- */
+  function sha256Hex(input) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var bytes = [], i;
+    var str = unescape(encodeURIComponent(String(input)));
+    for (i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i) & 0xff);
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (i = 7; i >= 0; i--) bytes.push(Math.floor(bitLen / Math.pow(2, i * 8)) & 0xff);
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w = new Array(64);
+    for (var block = 0; block < bytes.length; block += 64) {
+      for (i = 0; i < 16; i++)
+        w[i] = (bytes[block + i * 4] << 24) | (bytes[block + i * 4 + 1] << 16) |
+               (bytes[block + i * 4 + 2] << 8) | bytes[block + i * 4 + 3];
+      for (i = 16; i < 64; i++) {
+        var s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H = [(H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0,
+           (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+    }
+    return H.map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+  }
+  function hashPin(salt, pin) { return sha256Hex(String(salt) + ":" + String(pin)); }
+  function safeEqual(a, b) {
+    a = String(a); b = String(b);
+    if (a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+  // Owner PINs are stored only as salted SHA-256 hashes, never in plain text.
+  function verifyOwnerPin(hotel, pin) {
+    if (!hotel || !hotel.ownerPinHash || !hotel.ownerPinSalt) return false;
+    return safeEqual(hashPin(hotel.ownerPinSalt, pin), hotel.ownerPinHash);
+  }
+  function pinRecord() { return { fails: 0, lockedUntil: 0 }; }
+  function pinLockRemainingMs(rec, now) {
+    return rec && rec.lockedUntil > now ? rec.lockedUntil - now : 0;
+  }
+  function registerPinResult(rec, ok, now) {
+    rec = rec || pinRecord();
+    if (ok) { rec.fails = 0; rec.lockedUntil = 0; return { rec: rec, locked: false }; }
+    rec.fails = (rec.fails || 0) + 1;
+    if (rec.fails >= OWNER_MAX_FAILS) {
+      rec.lockedUntil = now + OWNER_LOCKOUT_MS; rec.fails = 0;
+      return { rec: rec, locked: true };
+    }
+    return { rec: rec, locked: false, failsLeft: OWNER_MAX_FAILS - rec.fails };
+  }
+  function generateCheckInCode(rand) {
+    var r = typeof rand === "number" ? rand : Math.random();
+    return String(1000 + Math.floor(Math.abs(r % 1) * 9000));
+  }
+  function verifyCheckInCode(entry, code) {
+    return !!(entry && entry.checkInCode && safeEqual(String(code || "").trim(), entry.checkInCode));
+  }
+  function maskMobile(mobile) {
+    var d = String(mobile || "").replace(/\D/g, "");
+    if (d.length < 5) return "•••••";
+    return "••••• " + d.slice(-5);
+  }
+  function validName(name) { return /^[A-Za-z][A-Za-z .'-]{1,39}$/.test(String(name || "").trim()); }
+  function validMobile(mobile) { return /^\d{10}$/.test(String(mobile || "").replace(/\D/g, "").slice(-10)) &&
+    String(mobile || "").replace(/\D/g, "").length >= 10; }
+  function validPin(pin) { return /^\d{4,6}$/.test(String(pin || "").trim()); }
 
   function haversineM(lat1, lon1, lat2, lon2) {
     var R = 6371000, p = Math.PI / 180;
@@ -215,11 +379,12 @@ var TT = (function () {
   function crowdLevel(waiting) {
     if (waiting <= 0) return "No queue";
     if (waiting <= 3) return "Light";
-    if (waiting <= 6) return "Moderate";
+    if (waiting <= 6) return "Medium";
     if (waiting <= 9) return "Busy";
     return "Very busy";
   }
   function isActive(e) { return e.status === "waiting" || e.status === "called" || e.status === "rescheduled"; }
+  function isWalkIn(e) { return String(e.customerId || "").indexOf("guest-") === 0; }
   function activeQueue(hotel) { return hotel.queue.filter(isActive); }
   function waitingQueue(hotel) {
     return hotel.queue.filter(function (e) { return e.status === "waiting" || e.status === "rescheduled"; });
@@ -229,9 +394,6 @@ var TT = (function () {
       if (hotel.queue[i].status === "called") return hotel.queue[i];
     return null;
   }
-  // Position counts: waitingPos = place in the waiting line (called token
-  // excluded); overallPos also counts the now-serving token, so a customer
-  // 5th in the waiting line is 6th overall while a token is being served.
   function positionOf(hotel, entryId) {
     var w = waitingQueue(hotel), a = activeQueue(hotel), i;
     var waitingPos = null, overallPos = null;
@@ -247,9 +409,9 @@ var TT = (function () {
     var ahead = pos - 1 + (calledEntry(hotel) ? 1 : 0);
     return Math.max(hotel.avgServeMins, ahead * hotel.avgServeMins);
   }
-  // The 500 m gate: outside the radius NO live detail leaves this function.
+  // The near-hotel gate: outside the radius NO live detail leaves here.
   function visibleDetails(hotel, distM) {
-    if (!isWithin(distM)) return { locked: true, unlockRadiusM: UNLOCK_RADIUS_M };
+    if (!isWithin(distM)) return { locked: true };
     var waiting = waitingQueue(hotel).length;
     var called = calledEntry(hotel);
     return {
@@ -259,6 +421,22 @@ var TT = (function () {
       nowServing: called ? called.tokenNo : null,
       estWaitMins: Math.max(0, (waiting + (called ? 1 : 0)) * hotel.avgServeMins),
       tablesFree: hotel.tablesFree
+    };
+  }
+  // My Token live details obey the same gate as the hotel cards.
+  function myTokenDetails(hotel, entry, distM) {
+    if (!isWithin(distM)) return { locked: true };
+    var pos = positionOf(hotel, entry.id);
+    var called = calledEntry(hotel);
+    return {
+      locked: false,
+      waitingPos: pos.waitingPos,
+      overallPos: pos.overallPos,
+      groupsBefore: entry.status === "called" ? 0
+        : Math.max(0, (pos.waitingPos || 1) - 1),
+      nowServing: called ? called.tokenNo : null,
+      estWaitMins: estWaitMins(hotel, entry),
+      waitingCount: waitingQueue(hotel).length
     };
   }
   function hotelById(state, id) {
@@ -285,32 +463,38 @@ var TT = (function () {
     var entry = {
       id: "e" + (++state.seq), tokenNo: hotel.prefix + "-" + (hotel.nextToken++),
       customerId: customer.id, name: customer.name, partySize: partySize,
-      status: "waiting", misses: 0, createdAt: now, calledAt: null, holdUntil: null
+      mobileMasked: maskMobile(customer.mobile || customer.id),
+      checkInCode: generateCheckInCode(),
+      status: "waiting", misses: 0, createdAt: now, calledAt: null, holdUntil: null, arrivedAt: null
     };
     hotel.queue.push(entry);
-    entry.bookedWaitingPos = positionOf(hotel, entry.id).waitingPos;
     return { ok: true, hotel: hotel, entry: entry };
   }
   function callNext(state, hotelId, now) {
     var hotel = hotelById(state, hotelId);
     if (!hotel) return { ok: false, error: "Hotel not found." };
     if (calledEntry(hotel)) return { ok: false, error: "A token is already called. Seat it or mark no-show first." };
-    // Rescheduled tokens are skipped until the customer returns within 500 m.
+    // Rescheduled tokens are skipped until the customer returns near the hotel.
     for (var i = 0; i < hotel.queue.length; i++) {
       var e = hotel.queue[i];
       if (e.status === "waiting") {
-        e.status = "called"; e.calledAt = now; e.holdUntil = now + HOLD_MS;
+        e.status = "called"; e.calledAt = now; e.holdUntil = now + HOLD_MS; e.arrivedAt = null;
         return { ok: true, hotel: hotel, entry: e };
       }
     }
     return { ok: false, error: "No waiting token to call." };
   }
-  function seatToken(state, hotelId, entryId) {
+  // Owner seats a customer token only after verifying its check-in code.
+  // Seeded walk-in guests have no customer phone, so the owner seats them
+  // directly at the counter.
+  function seatToken(state, hotelId, entryId, code) {
     var hotel = hotelById(state, hotelId);
     if (!hotel) return { ok: false, error: "Hotel not found." };
     for (var i = 0; i < hotel.queue.length; i++) {
       var e = hotel.queue[i];
       if (e.id === entryId && isActive(e)) {
+        if (!isWalkIn(e) && !verifyCheckInCode(e, code))
+          return { ok: false, error: "Wrong check-in code. Ask the customer to show the code on their token." };
         e.status = "seated"; e.holdUntil = null; hotel.seatedToday++;
         if (hotel.tablesFree > 0) hotel.tablesFree--;
         return { ok: true, hotel: hotel, entry: e };
@@ -318,10 +502,8 @@ var TT = (function () {
     }
     return { ok: false, error: "Token not found." };
   }
-  // Missed call: first miss reschedules behind the next 2 waiting parties
-  // (5th in the waiting line -> 8th overall incl. now-serving, exactly two
-  // waiting parties move ahead); it reactivates only within 500 m.
-  // Second miss cancels the token fully.
+  // Missed call: first miss reschedules behind the next 2 waiting parties;
+  // it reactivates only near the hotel. Second miss cancels fully.
   function missToken(state, hotelId, entryId, now) {
     var hotel = hotelById(state, hotelId);
     if (!hotel) return { ok: false, error: "Hotel not found." };
@@ -330,20 +512,19 @@ var TT = (function () {
     if (idx < 0 || !isActive(hotel.queue[idx])) return { ok: false, error: "Token not found." };
     var entry = hotel.queue[idx];
     var before = positionOf(hotel, entryId);
-    entry.misses++; entry.holdUntil = null; entry.calledAt = null;
+    entry.misses++; entry.holdUntil = null; entry.calledAt = null; entry.arrivedAt = null;
     if (entry.misses >= MAX_MISSES) {
       entry.status = "cancelled"; hotel.noShowToday++;
       return { ok: true, hotel: hotel, entry: entry, outcome: "cancelled", before: before, after: null };
     }
-    // The next 2 waiting parties behind the missed token go before it.
     var behind = [];
     for (i = idx + 1; i < hotel.queue.length; i++)
       if (hotel.queue[i].status === "waiting" || hotel.queue[i].status === "rescheduled")
         behind.push(hotel.queue[i]);
     hotel.queue.splice(idx, 1);
     var insertAt = behind.length > RESCHEDULE_SKIP
-      ? hotel.queue.indexOf(behind[RESCHEDULE_SKIP]) // just before the 3rd party behind
-      : hotel.queue.length;                          // 2 or fewer behind: go to the end
+      ? hotel.queue.indexOf(behind[RESCHEDULE_SKIP])
+      : hotel.queue.length;
     entry.status = "rescheduled";
     hotel.queue.splice(insertAt, 0, entry);
     hotel.rescheduledToday++;
@@ -354,22 +535,25 @@ var TT = (function () {
     var events = [];
     state.hotels.forEach(function (hotel) {
       hotel.queue.slice().forEach(function (c) {
-        if (c.status === "called" && c.holdUntil != null && now > c.holdUntil)
+        // A customer who reached near the hotel and tapped "I'm here" in
+        // time keeps the table while the owner verifies the code.
+        if (c.status === "called" && !c.arrivedAt && c.holdUntil != null && now > c.holdUntil)
           events.push(missToken(state, hotel.id, c.id, now));
       });
     });
     return events;
   }
-  // A rescheduled token reactivates only when its customer is within 500 m.
   function reactivateIfWithin(state, customerId, distByHotelId) {
     var found = activeTokenFor(state, customerId);
     if (!found || found.entry.status !== "rescheduled") return { ok: false, reason: "not-rescheduled" };
     var dist = distByHotelId ? distByHotelId[found.hotel.id] : null;
-    if (!isWithin(dist)) return { ok: false, reason: "outside-500m", hotel: found.hotel, entry: found.entry };
+    if (!isWithin(dist)) return { ok: false, reason: "outside-radius", hotel: found.hotel, entry: found.entry };
     found.entry.status = "waiting";
     return { ok: true, hotel: found.hotel, entry: found.entry,
              position: positionOf(found.hotel, found.entry.id) };
   }
+  // Customer taps "I'm here" near the hotel: marks arrival inside the hold.
+  // Seating itself is done by the owner verifying the check-in code.
   function checkIn(state, customerId, distByHotelId, now) {
     expireCalled(state, now);
     var found = activeTokenFor(state, customerId);
@@ -378,8 +562,9 @@ var TT = (function () {
       return { ok: false, error: "Your token is not called yet." };
     var dist = distByHotelId ? distByHotelId[found.hotel.id] : null;
     if (!isWithin(dist))
-      return { ok: false, error: "Come within 500 m of the hotel to check in." };
-    return seatToken(state, found.hotel.id, found.entry.id);
+      return { ok: false, error: "Come near the hotel first, then tap I'm here." };
+    found.entry.arrivedAt = now;
+    return { ok: true, arrived: true, hotel: found.hotel, entry: found.entry };
   }
   function cancelToken(state, customerId) {
     var found = activeTokenFor(state, customerId);
@@ -391,31 +576,42 @@ var TT = (function () {
     var hotels = [
       { id: "h1", name: "Saravana Bhavan", area: "T. Nagar, Chennai", cuisine: "South Indian · Veg",
         rating: 4.4, priceForTwo: 400, hours: "7 AM – 10 PM", lat: 13.0418, lon: 80.2341,
-        prefix: "SB", avgServeMins: 4, tablesFree: 3, ownerPin: "1111", seedWaiting: 7 },
+        prefix: "SB", avgServeMins: 4, tablesFree: 3, seedWaiting: 7,
+        ownerPinSalt: "tt41-h1-srinath-demo-salt",
+        ownerPinHash: "99ecea4c9cd430854ae4e84481b137b40beb47a160697d76c9226c8079734ebb" },
       { id: "h2", name: "SS Hyderabadi", area: "Kodambakkam, Chennai", cuisine: "Biryani · North Indian",
         rating: 4.3, priceForTwo: 650, hours: "11 AM – 11 PM", lat: 13.0520, lon: 80.2200,
-        prefix: "SS", avgServeMins: 5, tablesFree: 2, ownerPin: "2222", seedWaiting: 6 },
+        prefix: "SS", avgServeMins: 5, tablesFree: 2, seedWaiting: 6,
+        ownerPinSalt: "tt41-h2-srinath-demo-salt",
+        ownerPinHash: "3311b17f5e5d3e59c1cee0ab3d23e7ff15b8e5cf06d129925c129f21feea25e8" },
       { id: "h3", name: "Junior Kuppanna", area: "Guindy, Chennai", cuisine: "Chettinad · Non-veg",
         rating: 4.2, priceForTwo: 700, hours: "11 AM – 10:30 PM", lat: 13.0067, lon: 80.2206,
-        prefix: "JK", avgServeMins: 5, tablesFree: 4, ownerPin: "3333", seedWaiting: 5 },
+        prefix: "JK", avgServeMins: 5, tablesFree: 4, seedWaiting: 5,
+        ownerPinSalt: "tt41-h3-srinath-demo-salt",
+        ownerPinHash: "85c6ac67f5b48554c9dfcf164cb0e029c55ea8cdb6c8ca8c3d779227eef545eb" },
       { id: "h4", name: "Murugan Idli Shop", area: "Besant Nagar, Chennai", cuisine: "Idli · Tiffin",
         rating: 4.5, priceForTwo: 300, hours: "7 AM – 10 PM", lat: 13.0002, lon: 80.2668,
-        prefix: "MI", avgServeMins: 3, tablesFree: 5, ownerPin: "4444", seedWaiting: 4 }
+        prefix: "MI", avgServeMins: 3, tablesFree: 5, seedWaiting: 4,
+        ownerPinSalt: "tt41-h4-srinath-demo-salt",
+        ownerPinHash: "953e6511d3c36eb646f8dff3d6ddc0666884e608e87a659bd098cb5176560fc1" }
     ];
-    var state = { version: 4, seq: 0, hotels: [] };
+    var state = { version: 41, seq: 0, hotels: [] };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
       var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
         priceForTwo: h.priceForTwo, hours: h.hours, lat: h.lat, lon: h.lon, prefix: h.prefix,
-        avgServeMins: h.avgServeMins, tablesFree: h.tablesFree, ownerPin: h.ownerPin,
+        avgServeMins: h.avgServeMins, tablesFree: h.tablesFree,
+        ownerPinSalt: h.ownerPinSalt, ownerPinHash: h.ownerPinHash,
         nextToken: 1, seatedToday: 14 + hi * 3, noShowToday: hi, rescheduledToday: 0, queue: [] };
       function guest(status, i) {
         return { id: "e" + (++state.seq), tokenNo: h.prefix + "-" + (hotel.nextToken++),
           customerId: "guest-" + h.id + "-" + i, name: "Walk-in guest",
-          partySize: parties[i % parties.length], status: status, misses: 0,
+          partySize: parties[i % parties.length], mobileMasked: "•••••",
+          checkInCode: generateCheckInCode(0.13 + ((hi * 7 + i * 3) % 80) / 100),
+          status: status, misses: 0,
           createdAt: now - (h.seedWaiting - i) * 4 * 60000,
           calledAt: status === "called" ? now - 60000 : null,
-          holdUntil: status === "called" ? now + (3 + hi) * 60000 : null };
+          holdUntil: status === "called" ? now + (3 + hi) * 60000 : null, arrivedAt: null };
       }
       hotel.queue.push(guest("called", 0));
       for (var i = 1; i <= h.seedWaiting; i++) hotel.queue.push(guest("waiting", i));
@@ -423,35 +619,67 @@ var TT = (function () {
     });
     return state;
   }
+  // Upgrade a previous saved state in place: plain owner PINs are removed,
+  // hashes + check-in codes are added, the live queue is kept.
+  function migrateState(state, now) {
+    if (!state || !state.hotels) return seedState(now);
+    if (state.version === 41) return state;
+    var fresh = seedState(now);
+    state.hotels.forEach(function (hotel) {
+      var seed = hotelById(fresh, hotel.id);
+      delete hotel.ownerPin;
+      if (seed) { hotel.ownerPinSalt = seed.ownerPinSalt; hotel.ownerPinHash = seed.ownerPinHash; }
+      (hotel.queue || []).forEach(function (e) {
+        if (!e.checkInCode) e.checkInCode = generateCheckInCode();
+        if (!e.mobileMasked) e.mobileMasked = maskMobile(e.customerId);
+        if (e.arrivedAt === undefined) e.arrivedAt = null;
+      });
+    });
+    state.version = 41;
+    return state;
+  }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
-    MAX_MISSES: MAX_MISSES, haversineM: haversineM, isWithin: isWithin, crowdLevel: crowdLevel,
-    isActive: isActive, activeQueue: activeQueue, waitingQueue: waitingQueue,
+    MAX_MISSES: MAX_MISSES, OWNER_MAX_FAILS: OWNER_MAX_FAILS, OWNER_LOCKOUT_MS: OWNER_LOCKOUT_MS,
+    SESSION_TIMEOUT_MS: SESSION_TIMEOUT_MS,
+    sha256Hex: sha256Hex, hashPin: hashPin, safeEqual: safeEqual, verifyOwnerPin: verifyOwnerPin,
+    pinRecord: pinRecord, pinLockRemainingMs: pinLockRemainingMs, registerPinResult: registerPinResult,
+    generateCheckInCode: generateCheckInCode, verifyCheckInCode: verifyCheckInCode,
+    maskMobile: maskMobile, validName: validName, validMobile: validMobile, validPin: validPin,
+    haversineM: haversineM, isWithin: isWithin, crowdLevel: crowdLevel,
+    isActive: isActive, isWalkIn: isWalkIn, activeQueue: activeQueue, waitingQueue: waitingQueue,
     calledEntry: calledEntry, positionOf: positionOf, estWaitMins: estWaitMins,
-    visibleDetails: visibleDetails, hotelById: hotelById, activeTokenFor: activeTokenFor,
+    visibleDetails: visibleDetails, myTokenDetails: myTokenDetails,
+    hotelById: hotelById, activeTokenFor: activeTokenFor,
     bookToken: bookToken, callNext: callNext, seatToken: seatToken, missToken: missToken,
     expireCalled: expireCalled, reactivateIfWithin: reactivateIfWithin, checkIn: checkIn,
-    cancelToken: cancelToken, seedState: seedState };
+    cancelToken: cancelToken, seedState: seedState, migrateState: migrateState };
 })();
 // === QUEUE LOGIC END ===
 </script>
 <script>
 /* ============================ UI layer ============================ */
 (function () {
-  var LS_KEY = "tokentable-v4-state", LS_SESSION = "tokentable-v4-session", LS_LOC = "tokentable-v4-loc";
+  var LS_KEY = "tokentable-v4-state", LS_SESSION = "tokentable-v4-session",
+      LS_LOC = "tokentable-v4-loc", LS_PINLOCK = "tokentable-v41-pinlock";
   var app = document.getElementById("app");
   var state, session = null;
   var loc = { mode: "demo", demoDistM: 2000, gps: null, gpsError: "" };
   var loginTab = "customer", partyChoice = {}, lastCalledId = null;
+  var customerTab = "home"; // home | token | profile
+  var lastActivitySave = 0;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function save() { lsSet(LS_KEY, JSON.stringify(state)); }
   function saveSession() { lsSet(LS_SESSION, JSON.stringify(session)); }
   function saveLoc() { lsSet(LS_LOC, JSON.stringify({ mode: loc.mode, demoDistM: loc.demoDistM })); }
+  function pinLocks() { try { return JSON.parse(lsGet(LS_PINLOCK)) || {}; } catch (e) { return {}; } }
+  function savePinLocks(m) { lsSet(LS_PINLOCK, JSON.stringify(m)); }
   function load() {
     try { state = JSON.parse(lsGet(LS_KEY)); } catch (e) { state = null; }
-    if (!state || state.version !== 4 || !state.hotels) { state = TT.seedState(Date.now()); save(); }
+    state = TT.migrateState(state, Date.now()); save();
     try { session = JSON.parse(lsGet(LS_SESSION)); } catch (e) { session = null; }
+    if (session && !session.lastActive) session.lastActive = Date.now();
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
     if (q.get("dist") != null) { loc.mode = "demo"; loc.demoDistM = Math.max(0, Math.min(3000, +q.get("dist") || 0)); }
@@ -466,205 +694,289 @@ var TT = (function () {
     return TT.haversineM(loc.gps.lat, loc.gps.lon, hotel.lat, hotel.lon);
   }
   function distMap() { var m = {}; state.hotels.forEach(function (h) { m[h.id] = distTo(h); }); return m; }
+  function mmss(ms) { var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
   var toastTimer = null;
   function toast(msg) {
     var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3400);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3600);
   }
   var ICON = {
-    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-    pin: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
-    star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#c9972f"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
-    clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-    users: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.9M21 20c0-2.8-1.9-4.8-4.5-5.3"/></svg>'
+    shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#6D3FC4"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="#fff"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="#E8C98A" stroke-width="2.2"/><circle cx="12" cy="15.2" r="1.8" fill="#3A1B63"/></svg>',
+    lockSmall: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="#C9973F"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="#C9973F" stroke-width="2.2"/><circle cx="12" cy="15.2" r="1.8" fill="#fff"/></svg>',
+    pin: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21Z" fill="#fff"/><circle cx="12" cy="10.6" r="2.6" fill="#3A1B63"/><path d="M5.5 20.4a9 9 0 0 0 13 0" stroke="#E8C98A" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    cloche: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 17c.9-4.4 4-7 8-7s7.1 2.6 8 7H4Z" fill="#fff"/><line x1="3" y1="20" x2="21" y2="20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.7" fill="#fff"/></svg>',
+    cutlery: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 4v7a2.5 2.5 0 0 0 5 0V4M7.5 4v16M17 4c-1.8 1.6-2.6 4-2.6 6.4 0 2 .9 3.1 2.6 3.1V20" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ticketGold: '<svg width="20" height="20" viewBox="0 0 48 48" fill="none"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="#E8C98A"/><line x1="31" y1="13" x2="31" y2="37" stroke="#341763" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5"/></svg>',
+    crowd: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="3.2" fill="#6D3FC4"/><path d="M3.5 19.5c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5" fill="#6D3FC4"/><circle cx="17" cy="9.5" r="2.6" fill="#C9A8F2"/><path d="M15.8 15.2c2.3.2 4 1.6 4.7 4.3h-4.2" fill="#C9A8F2"/></svg>',
+    ticketCoral: '<svg width="21" height="21" viewBox="0 0 48 48" fill="none"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="#F2604C"/><line x1="31" y1="13" x2="31" y2="37" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 6"/><circle cx="18" cy="25" r="4.5" fill="#fff"/></svg>',
+    clock: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#1F8A66" stroke-width="2.4"/><path d="M12 7.5V12l3.2 2" stroke="#1F8A66" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 11.2 12 4l8 7.2V20a1.6 1.6 0 0 1-1.6 1.6h-4.2v-6h-4.4v6H5.6A1.6 1.6 0 0 1 4 20v-8.8Z" fill="currentColor"/></svg>',
+    ticketNav: '<svg width="23" height="23" viewBox="0 0 48 48" fill="none"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="currentColor"/><line x1="31" y1="13" x2="31" y2="37" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 6"/></svg>',
+    profile: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.2" r="3.8" fill="currentColor"/><path d="M4.8 20.4c1-3.8 3.8-5.7 7.2-5.7s6.2 1.9 7.2 5.7" fill="currentColor"/></svg>'
   };
+  var HOTEL_TILES = ["gold", "rose", "plum", "sage"];
+  var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery"];
 
   /* ------------------------------ render ------------------------------ */
+  function sessionLocked() {
+    return !!(session && (session.locked ||
+      (session.lastActive && Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS)));
+  }
   function render() {
-    document.getElementById("logoutSlot").innerHTML = session
-      ? '<button class="logout" onclick="TTUI.logout()">Log out</button>' : "";
-    if (!session) app.innerHTML = loginView();
-    else if (session.role === "owner") app.innerHTML = ownerView();
-    else app.innerHTML = customerView();
+    var hello = document.getElementById("helloLine"), sub = document.getElementById("helloSub");
+    var nav = document.getElementById("bottomNav");
+    if (!session) {
+      hello.innerHTML = "Welcome";
+      sub.textContent = "Book your table token. No standing in line.";
+      nav.className = "bottom"; nav.innerHTML = "";
+      app.innerHTML = loginView();
+    } else if (sessionLocked()) {
+      session.locked = true; saveSession();
+      hello.innerHTML = "Welcome back";
+      sub.textContent = "For your safety, confirm it is you to continue.";
+      nav.className = "bottom"; nav.innerHTML = "";
+      app.innerHTML = lockView();
+    } else if (session.role === "owner") {
+      var hotel = TT.hotelById(state, session.hotelId);
+      hello.innerHTML = hotel ? esc(hotel.name) : "Owner console";
+      sub.textContent = hotel ? "Owner console · " + hotel.area : "";
+      nav.className = "bottom"; nav.innerHTML = "";
+      app.innerHTML = ownerView();
+    } else {
+      hello.innerHTML = 'Hello, <span class="slot">' + esc(session.name) + "</span>";
+      sub.textContent = "Book your table token. No standing in line.";
+      nav.className = "bottom show";
+      nav.innerHTML = '<div class="nav-inner">' +
+        navBtn("home", ICON.home, "Home") + navBtn("token", ICON.ticketNav, "My Token") +
+        navBtn("profile", ICON.profile, "Profile") + "</div>";
+      app.innerHTML = customerTab === "token" ? myTokenView()
+        : customerTab === "profile" ? profileView() : customerView();
+    }
+    window.scrollTo(0, 0);
+  }
+  function navBtn(tab, icon, label) {
+    return '<button class="' + (customerTab === tab ? "on" : "") + '" onclick="TTUI.goTab(\'' + tab + '\')">' +
+      '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return '<footer>TokenTable by WaitLess · v4.0.0 · 500m Smart Queue<br>' +
-      'Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>';
+    return "<footer>TokenTable by WaitLess · v4.1.0<br>" +
+      "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
-  function howItWorks() {
-    return '<div class="card"><h2>How the 500m Smart Queue works</h2><div class="steps">' +
-      step(1, "Book from anywhere", "Take a token from your office. Hotels are listed for everyone, at any distance.") +
-      step(2, "Live crowd unlocks at 500 m", "Members waiting, crowd level, now-serving token and waiting time appear only within 500 metres.") +
-      step(3, "Called? 5 minutes to reach", "When your token is called, check in within 5 minutes to get seated.") +
-      step(4, "Missed? Rescheduled", "Two waiting parties go before you. Your token reactivates only when you are back within 500 m. A second missed call cancels it.") +
-      '</div></div>';
+  function stepsCard() {
+    return '<section class="card steps" aria-label="How it works">' +
+      '<div class="step"><div class="num">1</div><b>Book token</b><span>From office or home</span></div>' +
+      '<div class="stepline"></div>' +
+      '<div class="step s2"><div class="num">2</div><b>Reach hotel</b><span>Live crowd opens near the hotel</span></div>' +
+      '<div class="stepline"></div>' +
+      '<div class="step s3"><div class="num">3</div><b>Get seated</b><span>Show your check-in code</span></div></section>';
   }
-  function step(n, t, p) { return '<div class="step"><div class="n">' + n + '</div><b>' + t + '</b><p>' + p + '</p></div>'; }
+  function secureNote(text) {
+    return '<div class="secure-note">' + ICON.shield + "<div>" + text + "</div></div>";
+  }
 
   function loginView() {
     var cust = loginTab === "customer";
-    var h = '<div class="card"><p class="hero-line">Book your token from the office.<br>Live crowd unlocks within 500 metres.</p>' +
-      '<p class="sub">No standing in line. Take a token, walk over, and see the real queue when you are near.</p>' +
+    var h = '<div class="card"><p class="hero-line">Book your token from the office.<br>Live crowd opens near the hotel.</p>' +
+      '<p class="sub">No standing in line. Take a token, walk over, and see the real queue when you reach near.</p>' +
       '<div style="height:16px"></div><div class="tabs">' +
       '<button class="' + (cust ? "on" : "") + '" onclick="TTUI.tab(\'customer\')">Customer</button>' +
       '<button class="' + (!cust ? "on" : "") + '" onclick="TTUI.tab(\'owner\')">Hotel Owner</button></div>' +
       '<div class="err" id="loginErr"></div>';
     if (cust) {
-      h += '<div class="field"><label>Your name</label><input id="cName" placeholder="Example name" autocomplete="name"></div>' +
-        '<div class="field"><label>Mobile number</label><input id="cMobile" placeholder="Example: 98XXXXXXXX" inputmode="tel" autocomplete="tel"></div>' +
+      h += '<div class="field"><label>Your name</label><input id="cName" placeholder="Example name" autocomplete="name" maxlength="40"></div>' +
+        '<div class="field"><label>Mobile number</label><input id="cMobile" placeholder="Example: 98XXXXXXXX" inputmode="tel" autocomplete="tel" maxlength="13"></div>' +
         '<button class="btn btn-primary" onclick="TTUI.customerLogin()">Continue as Customer</button>' +
-        '<div class="demo-note"><b>Demo login:</b> any name + any 10-digit mobile number works. One active token per customer.</div>';
+        secureNote("<b>Protected login.</b> Your mobile number is always shown masked. " +
+          "The app auto-locks after 10 minutes without use. One active token per customer.");
     } else {
       h += '<div class="field"><label>Your hotel</label><select id="oHotel">' +
-        state.hotels.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + ' — ' + esc(x.area) + '</option>'; }).join("") +
-        '</select></div>' +
-        '<div class="field"><label>Owner PIN</label><input id="oPin" type="password" inputmode="numeric" placeholder="Enter demo PIN"></div>' +
+        state.hotels.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + " — " + esc(x.area) + "</option>"; }).join("") +
+        "</select></div>" +
+        '<div class="field"><label>Owner PIN</label><input id="oPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6" autocomplete="current-password"></div>' +
         '<button class="btn btn-gold" onclick="TTUI.ownerLogin()">Open Owner Console</button>' +
-        '<div class="demo-note"><b>Demo PINs (demo only):</b> ' +
-        state.hotels.map(function (x) { return esc(x.name) + ' <b>' + x.ownerPin + '</b>'; }).join(' · ') + '</div>';
+        secureNote("<b>Owner security.</b> PINs are stored only as secure hashes and are never shown in the app. " +
+          "Repeated wrong PINs lock owner login for 5 minutes.");
     }
-    return h + '</div>' + howItWorks() + footer();
+    return h + "</div>" + stepsCard() + footer();
+  }
+
+  function lockView() {
+    var owner = session.role === "owner";
+    return '<div class="card"><p class="hero-line">App locked</p>' +
+      '<p class="sub">' + (owner
+        ? "Enter your owner PIN to open the console again."
+        : "Enter your mobile number to continue as " + esc(session.name) + ".") + "</p>" +
+      '<div style="height:14px"></div><div class="err" id="loginErr"></div>' +
+      (owner
+        ? '<div class="field"><label>Owner PIN</label><input id="oPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6"></div>' +
+          '<button class="btn btn-gold" onclick="TTUI.unlock()">Unlock</button>'
+        : '<div class="field"><label>Mobile number</label><input id="cMobile" placeholder="Example: 98XXXXXXXX" inputmode="tel" maxlength="13"></div>' +
+          '<button class="btn btn-primary" onclick="TTUI.unlock()">Unlock</button>') +
+      '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.logout()">Log out instead</button></div>' +
+      secureNote("<b>Auto-lock.</b> TokenTable locks itself after 10 minutes without use, so nobody else can use your token.") +
+      "</div>" + footer();
   }
 
   function locationCard() {
     var demo = loc.mode === "demo";
-    var h = '<div class="card"><div class="loc-head"><h2>Your location</h2>' +
-      '<div class="mode-toggle"><button class="' + (demo ? "on" : "") + '" onclick="TTUI.setMode(\'demo\')">Demo</button>' +
+    var h = '<section class="card"><div class="lochead"><div class="tile plum">' + ICON.pin + "</div>" +
+      "<div><h2>Your location</h2><p>Distance updates as you travel</p></div>" +
+      '<div class="toggle"><button class="' + (demo ? "on" : "") + '" onclick="TTUI.setMode(\'demo\')">Demo</button>' +
       '<button class="' + (!demo ? "on" : "") + '" onclick="TTUI.setMode(\'gps\')">Real GPS</button></div></div>';
     if (demo) {
-      var d = loc.demoDistM;
-      h += '<p class="sub"><span class="chip chip-amber">DEMO LOCATION</span> Simulated distance to every hotel, ' +
-        'so you can test the 500 m unlock without travelling. This is not your real position.</p>' +
-        '<div class="presets">' +
-        preset(2000, "Office", "2 km away") + preset(400, "Near hotel", "400 m") + preset(50, "At hotel", "50 m") +
-        '</div><input type="range" min="0" max="3000" step="10" value="' + d + '" id="distRange" ' +
+      var d = loc.demoDistM, within = TT.isWithin(d);
+      h += '<p class="sub" style="margin-top:12px"><span class="chip-sm chip-amber">DEMO LOCATION</span> ' +
+        "Simulated distance to every hotel, so you can test the near-hotel unlock without travelling. This is not your real position.</p>" +
+        '<div class="presets">' + preset(2000, "Office", "2 km away") + preset(400, "Near hotel", "400 m") +
+        preset(50, "At hotel", "50 m") + "</div>" +
+        '<input type="range" min="0" max="3000" step="10" value="' + d + '" id="distRange" aria-label="Simulated distance" ' +
         'oninput="TTUI.slideDist(this.value)" onchange="TTUI.setDist(this.value)">' +
-        '<div class="dist-line"><span>Simulated distance <b id="distLabel">' + fmtDist(d) + '</b></span>' +
-        (TT.isWithin(d) ? '<span class="chip chip-mint">Within 500 m — live details unlocked</span>'
-                        : '<span class="chip chip-grey">Outside 500 m — live details locked</span>') + '</div>';
+        '<div class="dist-line"><span>Simulated distance <b id="distLabel">' + fmtDist(d) + "</b></span>" +
+        (within ? '<span class="chip-sm chip-mint">Near the hotel — live details open</span>'
+                : '<span class="chip-sm chip-grey">Far — live details locked</span>') + "</div>" +
+        '<div class="locnote' + (within ? " ok" : "") + '">' + ICON.lockSmall +
+        (within ? "You are near the hotel. Live crowd is open." : "Live crowd opens when you reach near the hotel.") + "</div>";
     } else if (loc.gps) {
-      h += '<p class="sub"><span class="chip chip-mint">REAL GPS</span> Using your device location. ' +
-        'Distances below are measured to each hotel.</p>';
+      h += '<p class="sub" style="margin-top:12px"><span class="chip-sm chip-mint">REAL GPS</span> ' +
+        "Using your device location. Distances below are measured to each hotel.</p>" +
+        '<div class="locnote">' + ICON.lockSmall + "Live crowd opens when you reach near the hotel.</div>";
     } else {
-      h += '<p class="sub">' + (loc.gpsError ? esc(loc.gpsError) : "Waiting for GPS permission…") + '</p>' +
-        '<div style="height:10px"></div><button class="btn btn-ghost" style="width:100%" onclick="TTUI.setMode(\'gps\')">Allow location</button>' +
-        '<p class="sub" style="margin-top:9px">No GPS? Switch to <b>Demo</b> above to test the 500 m rule.</p>';
+      h += '<p class="sub" style="margin-top:12px">' + (loc.gpsError ? esc(loc.gpsError) : "Waiting for GPS permission…") + "</p>" +
+        '<div style="height:10px"></div><button class="btn btn-ghost" onclick="TTUI.setMode(\'gps\')">Allow location</button>' +
+        '<p class="sub" style="margin-top:9px">No GPS? Switch to <b>Demo</b> above to test the near-hotel rule.</p>';
     }
-    return h + '</div>';
+    return h + "</section>";
   }
   function preset(v, t, s) {
     return '<button class="preset' + (loc.demoDistM === v ? " on" : "") + '" onclick="TTUI.setDist(' + v + ')">' +
-      t + '<small>' + s + '</small></button>';
+      t + "<small>" + s + "</small></button>";
   }
 
+  function codeBoxes(code) {
+    return '<div class="code" aria-label="Check-in code">' +
+      String(code || "----").split("").map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>";
+  }
   function myTokenCard() {
     var found = TT.activeTokenFor(state, session.customerId);
     if (!found) return "";
     var hotel = found.hotel, e = found.entry, dist = distTo(hotel), within = TT.isWithin(dist);
-    var pos = TT.positionOf(hotel, e.id), wait = TT.estWaitMins(hotel, e);
-    var statusChip = e.status === "called" ? '<span class="chip chip-amber">Called — reach within 5 min</span>'
-      : e.status === "rescheduled" ? '<span class="chip chip-violet">Rescheduled</span>'
-      : '<span class="chip chip-mint">Waiting</span>';
-    var h = '<div class="alert-banner" id="calledBanner">Your token ' + esc(e.tokenNo) + ' at ' + esc(hotel.name) +
-      ' is called. Check in within 5 minutes.</div>' +
-      '<div class="card mytoken' + (e.status === "called" ? " called" : "") + '">' +
-      '<div class="mt-head"><div><p class="sub">My token · ' + esc(hotel.name) + ', ' + esc(hotel.area) + '</p>' +
-      '<div class="token-no">' + esc(e.tokenNo) + '</div>' +
-      '<p class="sub">Party of ' + e.partySize + ' · ' + fmtDist(dist) + ' away' +
-      (loc.mode === "demo" ? ' (demo)' : '') + '</p></div>' + statusChip + '</div>';
+    var d = TT.myTokenDetails(hotel, e, dist);
+    var chip = e.status === "called" ? '<span class="live amber"><i></i>CALLED</span>'
+      : e.status === "rescheduled" ? '<span class="live violet"><i></i>RESCHEDULED</span>'
+      : '<span class="live"><i></i>LIVE</span>';
+    var h = '<div class="alert-banner" id="calledBanner">Your token ' + esc(e.tokenNo) + " at " + esc(hotel.name) +
+      " is called. Reach near the hotel and tap I'm here within 5 minutes.</div>" +
+      '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token</h2>" + chip + "</div>" +
+      '<div class="tokennums"><div class="bignum"><small>Your token · ' + esc(hotel.name) + "</small>" + esc(e.tokenNo) + "</div>";
     if (e.status === "called") {
       var remain = Math.max(0, e.holdUntil - Date.now());
-      h += '<div class="count-row"><div class="ring"><svg width="84" height="84">' +
-        '<circle cx="42" cy="42" r="36" fill="none" stroke="#f0e2bd" stroke-width="8"/>' +
-        '<circle id="holdRing" cx="42" cy="42" r="36" fill="none" stroke="#c9972f" stroke-width="8" ' +
-        'stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="' + (226 * (1 - remain / TT.HOLD_MS)) + '"/></svg>' +
-        '<div class="t" id="holdTime">' + mmss(remain) + '</div></div>' +
-        '<div><b>Your table hold is running.</b><p class="sub">' +
-        (within ? "You are within 500 m. Tap check-in at the hotel to get seated."
-                : "You are outside 500 m. Reach the hotel and check in before the timer ends, or your token reschedules behind two parties.") +
-        (e.misses ? ' <b>Second missed call cancels the token.</b>' : '') + '</p></div></div>' +
-        '<div class="btn-row"><button class="btn btn-gold" onclick="TTUI.checkIn()">I\'m here — Check in</button>' +
-        '<button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>';
-    } else if (e.status === "rescheduled") {
-      h += '<p style="margin-top:12px"><b>You missed the 5-minute hold, so two waiting parties went before you.</b></p>' +
-        '<p class="sub" style="margin-top:5px">' +
-        (within ? "You are within 500 m, so your token is reactivating in the queue."
-                : "Your rescheduled token reactivates only when you come back within 500 m of " + esc(hotel.name) + ".") +
-        ' If it is called again and missed, it will be cancelled.</p>' +
-        (within && pos.waitingPos ? '<p style="margin-top:10px">Position in line: <b>#' + pos.waitingPos + '</b>' +
-          (wait != null ? ' · about <b>' + wait + ' min</b> wait' : '') + '</p>' : '') +
-        '<div class="btn-row"><button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>';
+      h += '<div class="tokenstats">' + (e.arrivedAt
+        ? "You reached in time<br>Show your code<br><b>at the counter</b>"
+        : 'Reach near the hotel<br>Time left <b id="holdTime">' + mmss(remain) + "</b>") + "</div></div>";
+    } else if (d.locked) {
+      h += '<div class="tokenstats">Party of <b>' + e.partySize + "</b><br>" + fmtDist(dist) + " away" +
+        (loc.mode === "demo" ? " (demo)" : "") + "</div></div>" +
+        '<div class="lockmsg">' + ICON.lock + "<div><b>Live position is locked.</b><br>" +
+        "Now-serving token, groups before you and wait time open when you reach near " + esc(hotel.name) +
+        ". Your place in the queue is held.</div></div>";
     } else {
-      if (within) {
-        var booked = e.bookedWaitingPos || pos.waitingPos || 1;
-        var pct = Math.max(6, Math.min(100, Math.round(100 * (1 - ((pos.waitingPos || 1) - 1) / Math.max(booked, 1)))));
-        h += '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
-          '<p class="sub">Position <b>#' + pos.waitingPos + '</b> in line · about <b>' + wait + ' min</b> wait · ' +
-          'now serving <b>' + esc((TT.calledEntry(hotel) || {}).tokenNo || "—") + '</b></p>' +
-          '<p class="sub" style="margin-top:7px">' + leaveHint(dist, wait) + '</p>';
-      } else {
-        h += '<div class="locked"><div class="ic">' + ICON.lock + '</div><div>' +
-          '<b>Token booked. Live position unlocks within 500 m.</b>' +
-          '<p>Members waiting, crowd, now-serving token and waiting time stay hidden until you are near ' +
-          esc(hotel.name) + '. Head over when you are ready — your place is held in the queue.</p></div></div>';
-      }
+      var total = Math.max(d.waitingCount || 1, d.waitingPos || 1);
+      var pct = Math.max(8, Math.min(100, Math.round(100 * (1 - ((d.waitingPos || 1) - 1) / total))));
+      h += '<div class="tokenstats">Now serving <b>' + esc(d.nowServing || "—") + "</b><br>" +
+        d.groupsBefore + (d.groupsBefore === 1 ? " group" : " groups") + " before you<br>" +
+        "Wait about <b>" + d.estWaitMins + " min</b></div></div>" +
+        '<div class="progress"><i style="width:' + pct + '%"></i></div>';
+    }
+    if (e.status === "rescheduled") {
+      h += '<div class="lockmsg">' + ICON.lock + "<div>" +
+        (within ? "<b>Welcome back.</b> Your token is reactivating in the queue."
+                : "<b>Rescheduled.</b> Two waiting parties went before you. Your token reactivates only when you come back near " + esc(hotel.name) + ".") +
+        " A second missed call cancels the token.</div></div>";
+    }
+    h += '<div class="perf"></div><div class="checkrow"><div><p><b>Check-in code</b><br>Show this at the hotel<br>Mobile ' +
+      esc(TT.maskMobile(session.mobile || session.customerId)) + "</p></div>" + codeBoxes(e.checkInCode) + "</div>";
+    if (e.status === "called" && !e.arrivedAt) {
+      h += '<div class="btn-row"><button class="btn btn-gold" onclick="TTUI.checkIn()">I\'m here</button>' +
+        '<button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>' +
+        '<p style="position:relative;z-index:1;font-size:12px;color:rgba(255,255,255,.75);margin-top:10px">' +
+        (within ? "You are near the hotel. Tap I'm here, then show your check-in code at the counter."
+                : "Reach near the hotel before the timer ends, or your token reschedules behind two parties.") +
+        (e.misses ? " <b>Second missed call cancels the token.</b>" : "") + "</p>";
+    } else {
       h += '<div class="btn-row"><button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>';
     }
-    return h + '</div>';
+    return h + "</section>";
   }
-  function leaveHint(dist, wait) {
-    var walkMins = Math.max(1, Math.round(dist / 80));
-    if (wait <= walkMins + 2) return "Leave now — about " + walkMins + " min walk, and your turn is close.";
-    return "About " + walkMins + " min walk. You can leave in roughly " + Math.max(0, wait - walkMins) + " min.";
-  }
-  function mmss(ms) { var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
 
-  function hotelCard(hotel, myFound) {
+  function hotelCard(hotel, idx, myFound) {
     var dist = distTo(hotel), d = TT.visibleDetails(hotel, dist);
     var mine = myFound && myFound.hotel.id === hotel.id;
     var party = partyChoice[hotel.id] || 2;
-    var h = '<div class="card hotel"><div class="hotel-head"><div><h3>' + esc(hotel.name) + '</h3>' +
-      '<p class="meta">' + ICON.pin + ' ' + esc(hotel.area) + '</p>' +
-      '<p class="meta">' + esc(hotel.cuisine) + ' · ₹' + hotel.priceForTwo + ' for two</p>' +
-      '<p class="meta">' + ICON.star + ' ' + hotel.rating + ' &nbsp;·&nbsp; ' + ICON.clock + ' ' + esc(hotel.hours) + '</p></div>' +
-      '<div class="dist-badge"><b>' + fmtDist(dist) + '</b><span>' + (loc.mode === "demo" ? "demo dist." : "away") + '</span></div></div>';
+    var h = '<section class="card"><div class="hotelhead">' +
+      '<div class="tile ' + HOTEL_TILES[idx % 4] + '">' + ICON[HOTEL_ICONS[idx % 4]] + "</div><div>" +
+      "<h3>" + esc(hotel.name) + '</h3><p class="meta">' + esc(hotel.area) + " · " + esc(hotel.cuisine) +
+      '<br><span class="star">★ ' + hotel.rating + "</span> · " + esc(hotel.hours) +
+      " · ₹" + hotel.priceForTwo + " for two</p></div>" +
+      '<div class="dist' + (d.locked ? "" : " near") + '"><b>' + fmtDist(dist) + "</b><span>" +
+      (d.locked ? "away" : "near you") + "</span></div></div>";
     if (d.locked) {
-      h += '<div class="locked"><div class="ic">' + ICON.lock + '</div><div>' +
-        '<b>Live crowd unlocks within 500 m</b>' +
-        '<p>Members waiting, crowd level, now-serving token and waiting time are shown only near the hotel. You can still book a token from here.</p></div></div>';
+      h += '<div class="locked"><div class="tile plum" style="width:40px;height:40px;border-radius:13px">' + ICON.lock + "</div>" +
+        "<div><b>Live crowd is locked</b><p>Reach near the hotel to see crowd, current token and wait time. Token booking is open now.</p></div>" +
+        '<div class="dots">•••</div></div>';
     } else {
-      h += '<div class="stats">' +
-        stat(d.waitingCount, "Waiting") + stat(d.crowd, "Crowd") +
-        stat(d.nowServing || "—", "Now serving") + stat("~" + d.estWaitMins + "m", "Est. wait") +
-        '</div><p class="sub" style="margin-top:9px">' + ICON.users + ' Tables free now: <b>' + d.tablesFree + '</b></p>';
+      h += '<div class="chips">' +
+        '<div class="hchip">' + ICON.crowd + "<div>" + d.waitingCount + " waiting<small>" + esc(d.crowd) + " crowd</small></div></div>" +
+        '<div class="hchip">' + ICON.ticketCoral + "<div>" + esc(d.nowServing || "—") + "<small>Now serving</small></div></div>" +
+        '<div class="hchip">' + ICON.clock + "<div>~" + d.estWaitMins + " min<small>Waiting time</small></div></div></div>" +
+        '<p class="sub" style="margin-top:10px">Tables free now: <b>' + d.tablesFree + "</b></p>";
     }
     if (mine) {
-      h += '<div class="btn-row"><button class="btn btn-ghost" disabled>Your token ' + esc(myFound.entry.tokenNo) + ' is active here</button></div>';
+      h += '<div class="actions"><button class="btn btn-ghost" disabled>Your token ' + esc(myFound.entry.tokenNo) + " is active here</button></div>";
     } else if (myFound) {
-      h += '<div class="btn-row"><button class="btn btn-ghost" disabled>Cancel your active token to book here</button></div>';
+      h += '<div class="actions"><button class="btn btn-ghost" disabled>Cancel your active token to book here</button></div>';
     } else {
-      h += '<div class="book-row"><div class="party"><button onclick="TTUI.party(\'' + hotel.id + ',-1)" aria-label="Fewer people">−</button>' +
-        '<b>' + party + (party === 1 ? " person" : " people") + '</b>' +
+      h += '<div class="actions"><div class="party"><button onclick="TTUI.party(\'' + hotel.id + ',-1)" aria-label="Fewer people">−</button>' +
+        "<span>" + party + (party === 1 ? " person" : " people") + "</span>" +
         '<button onclick="TTUI.party(\'' + hotel.id + ',1)" aria-label="More people">+</button></div>' +
-        '<button class="btn btn-primary" onclick="TTUI.book(\'' + hotel.id + '\')">Book token</button></div>';
+        '<button class="btn ' + (d.locked ? "btn-primary" : "btn-warm") + '" onclick="TTUI.book(\'' + hotel.id + '\')">Book token</button></div>';
     }
-    return h + '</div>';
+    return h + "</section>";
   }
-  function stat(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>'; }
+  function stat(v, l) { return '<div class="stat"><b>' + esc(v) + "</b><span>" + l + "</span></div>"; }
 
   function customerView() {
     var myFound = TT.activeTokenFor(state, session.customerId);
-    return '<p class="greet">Hello, ' + esc(session.name) +
-      '<span>Book from anywhere. Live queue details unlock within 500 metres.</span></p>' +
-      locationCard() + myTokenCard() +
-      '<h2 class="section-title">Hotels near you</h2>' +
-      '<p class="section-sub">All hotels are listed at any distance. Crowd and waiting time unlock inside 500 m.</p>' +
-      '<div class="hotels">' + state.hotels.map(function (h) { return hotelCard(h, myFound); }).join("") + '</div>' +
-      howItWorks() +
-      '<div class="card"><h2>Demo controls</h2><p class="sub">Reset restores the seeded demo queues on this device. ' +
-      'To see a missed-call reschedule quickly, log in as the hotel owner and use “Simulate 5 min passed”.</p>' +
-      '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button></div></div>' +
+    return stepsCard() + locationCard() + myTokenCard() +
+      '<div class="sechead"><h2>Hotels near you</h2><span>Book from anywhere</span></div>' +
+      '<div class="hotels">' + state.hotels.map(function (h, i) { return hotelCard(h, i, myFound); }).join("") + "</div>" +
       footer();
+  }
+  function myTokenView() {
+    var found = TT.activeTokenFor(state, session.customerId);
+    if (!found) {
+      return '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
+        "<p style='margin-top:10px'><b>No active token.</b><br>Book a token from Home — from your office or anywhere.</p></div>" +
+        '<button class="btn btn-primary" onclick="TTUI.goTab(\'home\')">See hotels</button></div>' + stepsCard() + footer();
+    }
+    return locationCard() + myTokenCard() +
+      secureNote("<b>Your check-in code is private.</b> Show it only at the hotel counter. " +
+        "The owner seats you only after verifying this code, so nobody else can take your table.") + footer();
+  }
+  function profileView() {
+    var initial = esc((session.name || "T").trim().charAt(0).toUpperCase());
+    return '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
+      "<h2 style='margin:0'>" + esc(session.name) + '</h2><p class="sub">Mobile ' +
+      esc(TT.maskMobile(session.mobile || session.customerId)) + "</p></div></div></div>" +
+      '<div class="card"><h2>Security</h2><ul class="sec-list">' +
+      "<li>" + ICON.shield + "<div><b>Screenshot protection</b><br><span class='sub'>In the Android app, screenshots, screen recording and recents preview are blocked. On web/iPhone the content hides when you switch away.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Auto-lock</b><br><span class='sub'>The app locks after 10 minutes without use.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Private check-in code</b><br><span class='sub'>Only you see your code. The owner must verify it to seat you.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Masked mobile number</b><br><span class='sub'>Your full number is never shown in the app.</span></div></li>" +
+      "</ul></div>" +
+      '<div class="card"><h2>Demo controls</h2><p class="sub">Reset restores the seeded demo queues on this device.</p>' +
+      '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button></div></div>' +
+      '<button class="btn btn-danger" onclick="TTUI.logout()">Log out</button>' + footer();
   }
 
   function ownerView() {
@@ -674,52 +986,70 @@ var TT = (function () {
     var avgWait = Math.max(0, (waiting + (called ? 1 : 0)) * hotel.avgServeMins);
     var rows = TT.activeQueue(hotel).map(function (e) {
       var pos = TT.positionOf(hotel, e.id);
-      var chip = e.status === "called" ? '<span class="chip chip-amber">Called · <span data-hold="' + e.id + '">' +
-            mmss(Math.max(0, e.holdUntil - Date.now())) + '</span> left</span>'
-        : e.status === "rescheduled" ? '<span class="chip chip-violet">Rescheduled — awaiting return within 500 m</span>'
-        : '<span class="chip chip-mint">Waiting</span>';
+      var chip = e.status === "called"
+        ? '<span class="chip-sm chip-amber">Called · <span data-hold="' + e.id + '">' +
+          (e.arrivedAt ? "guest reached" : mmss(Math.max(0, e.holdUntil - Date.now())) + " left") + "</span></span>"
+        : e.status === "rescheduled" ? '<span class="chip-sm chip-violet">Rescheduled — awaiting return near hotel</span>'
+        : '<span class="chip-sm chip-mint">Waiting</span>';
       var actions = "";
-      if (e.status === "called" || e.status === "waiting")
-        actions += '<button class="btn btn-primary btn-sm" onclick="TTUI.seat(\'' + e.id + '\')">Seat</button>';
-      if (e.status === "called")
+      if (e.status === "called" || e.status === "waiting") {
+        if (TT.isWalkIn(e)) {
+          actions += '<button class="btn btn-primary btn-sm" onclick="TTUI.seat(\'' + e.id + '\')">Seat walk-in</button>';
+        } else {
+          actions += '<input class="code-input" id="code-' + e.id + '" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Check-in code for ' + esc(e.tokenNo) + '">' +
+            '<button class="btn btn-primary btn-sm" onclick="TTUI.seat(\'' + e.id + '\')">Verify code &amp; seat</button>';
+        }
+      }
+      if (e.status === "called" && !e.arrivedAt)
         actions += '<button class="btn btn-danger btn-sm" onclick="TTUI.noShow(\'' + e.id + '\')">No-show</button>';
       if (e.status === "rescheduled")
         actions += '<button class="btn btn-ghost btn-sm" onclick="TTUI.reactivate(\'' + e.id + '\')">Guest is here</button>';
       actions += '<button class="btn btn-ghost btn-sm" onclick="TTUI.ownerCancel(\'' + e.id + '\')">Cancel</button>';
       return '<div class="qrow"><div class="qpos' + (e.status === "called" ? " called" : e.status === "rescheduled" ? " resched" : "") + '">' +
-        (e.status === "called" ? "▶" : "#" + pos.waitingPos) + '</div>' +
-        '<div class="qmain"><b>' + esc(e.tokenNo) + ' · ' + esc(e.name) + '</b>' +
-        '<p>Party of ' + e.partySize + (e.misses ? ' · missed ' + e.misses + ' call' + (e.misses > 1 ? "s" : "") : '') + '</p>' +
-        '<p style="margin-top:4px">' + chip + '</p></div>' +
-        '<div class="qactions">' + actions + '</div></div>';
+        (e.status === "called" ? "▶" : "#" + pos.waitingPos) + "</div>" +
+        '<div class="qmain"><b>' + esc(e.tokenNo) + " · " + esc(e.name) + "</b>" +
+        "<p>Party of " + e.partySize + " · Mobile " + esc(e.mobileMasked || "•••••") +
+        (e.misses ? " · missed " + e.misses + " call" + (e.misses > 1 ? "s" : "") : "") +
+        (e.arrivedAt ? " · guest reached ✓" : "") + "</p>" +
+        '<p style="margin-top:5px">' + chip + "</p></div>" +
+        '<div class="qactions">' + actions + "</div></div>";
     }).join("");
     var recent = hotel.queue.filter(function (e) { return e.status === "seated" || e.status === "cancelled"; })
       .slice(-5).reverse().map(function (e) {
-        return '<div class="qrow"><div class="qpos">' + (e.status === "seated" ? "✓" : "✕") + '</div>' +
-          '<div class="qmain"><b>' + esc(e.tokenNo) + ' · ' + esc(e.name) + '</b><p>Party of ' + e.partySize + '</p></div>' +
-          '<span class="chip ' + (e.status === "seated" ? "chip-mint" : "chip-coral") + '">' +
-          (e.status === "seated" ? "Seated" : "Cancelled") + '</span></div>';
+        return '<div class="qrow"><div class="qpos">' + (e.status === "seated" ? "✓" : "✕") + "</div>" +
+          '<div class="qmain"><b>' + esc(e.tokenNo) + " · " + esc(e.name) + "</b><p>Party of " + e.partySize + "</p></div>" +
+          '<span class="chip-sm ' + (e.status === "seated" ? "chip-mint" : "chip-coral") + '">' +
+          (e.status === "seated" ? "Seated" : "Cancelled") + "</span></div>";
       }).join("");
-    return '<p class="greet">' + esc(hotel.name) + '<span>Owner console · ' + esc(hotel.area) +
-      ' · crowd now: ' + TT.crowdLevel(waiting) + '</span></p>' +
-      '<div class="card"><h2>Today at a glance</h2><div class="owner-stats">' +
+    return '<div class="card"><h2>Today at a glance</h2><p class="sub">Crowd now: <b>' + TT.crowdLevel(waiting) + "</b></p>" +
+      '<div class="owner-stats">' +
       stat(waiting, "Waiting") + stat(called ? called.tokenNo : "—", "Now serving") + stat("~" + avgWait + "m", "Avg wait") +
       stat(hotel.seatedToday, "Seated today") + stat(hotel.rescheduledToday, "Rescheduled") + stat(hotel.noShowToday, "No-shows") +
-      '</div><div class="tables-row"><div><b>Tables free</b><p class="sub">Shown to customers within 500 m</p></div>' +
-      '<div class="ctl"><button onclick="TTUI.tables(-1)" aria-label="Fewer tables">−</button><b>' + hotel.tablesFree + '</b>' +
+      '</div><div class="tables-row"><div><b>Tables free</b><p class="sub">Shown to customers near the hotel</p></div>' +
+      '<div class="ctl"><button onclick="TTUI.tables(-1)" aria-label="Fewer tables">−</button><b>' + hotel.tablesFree + "</b>" +
       '<button onclick="TTUI.tables(1)" aria-label="More tables">+</button></div></div>' +
-      '<button class="btn btn-gold" onclick="TTUI.callNext()"' + (called ? " disabled" : "") + '>' +
-      (called ? "Token " + esc(called.tokenNo) + " is called — seat or no-show first" : "Call next token") + '</button>' +
+      '<button class="btn btn-gold" onclick="TTUI.callNext()"' + (called ? " disabled" : "") + ">" +
+      (called ? "Token " + esc(called.tokenNo) + " is called — seat or no-show first" : "Call next token") + "</button>" +
       '<div class="owner-tools">' +
       '<button class="btn btn-ghost btn-sm" onclick="TTUI.simulateExpiry()">Demo: simulate 5 min passed</button>' +
-      '<button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button></div>' +
-      '<p class="sub" style="margin-top:11px">No-show on a called token reschedules it behind two waiting parties; ' +
-      'it reactivates only when the customer is back within 500 m. A second missed call cancels it.</p></div>' +
-      '<div class="card"><h2>Live queue</h2>' + (rows || '<p class="empty">Queue is empty. New tokens will appear here.</p>') + '</div>' +
-      (recent ? '<div class="card"><h2>Recent</h2>' + recent + '</div>' : '') + footer();
+      '<button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button>' +
+      '<button class="btn btn-danger btn-sm" onclick="TTUI.logout()">Log out</button></div>' +
+      '<p class="sub" style="margin-top:11px">Seat a customer only after verifying the check-in code on their phone. ' +
+      "No-show reschedules behind two waiting parties; a second missed call cancels.</p></div>" +
+      '<div class="card"><h2>Live queue</h2>' + (rows || '<p class="empty">Queue is empty. New tokens will appear here.</p>') + "</div>" +
+      (recent ? '<div class="card"><h2>Recent</h2>' + recent + "</div>" : "") +
+      secureNote("<b>Owner security.</b> Customer mobile numbers are masked, check-in codes are never shown here, " +
+        "and the console auto-locks after 10 minutes without use.") + footer();
   }
+
   /* ------------------------------ actions ------------------------------ */
-  function loginError(msg) { var e = document.getElementById("loginErr"); e.textContent = msg; e.classList.add("show"); }
+  function loginError(msg) { var e = document.getElementById("loginErr"); if (e) { e.textContent = msg; e.classList.add("show"); } }
+  function touch() {
+    if (!session || session.locked) return;
+    var now = Date.now();
+    session.lastActive = now;
+    if (now - lastActivitySave > 20000) { lastActivitySave = now; saveSession(); }
+  }
   function afterChange(msg) { save(); render(); if (msg) toast(msg); }
   function handleExpiryEvents(events) {
     if (!events.length) return false;
@@ -731,51 +1061,81 @@ var TT = (function () {
         toast(mine ? "Second missed call — token " + ev.entry.tokenNo + " is cancelled."
                    : "Token " + ev.entry.tokenNo + " cancelled after second missed call.");
       else
-        toast(mine ? "5 minutes over. Token " + ev.entry.tokenNo + " rescheduled behind two parties — return within 500 m to reactivate."
+        toast(mine ? "5 minutes over. Token " + ev.entry.tokenNo + " rescheduled behind two parties — come back near the hotel to reactivate."
                    : "Token " + ev.entry.tokenNo + " rescheduled behind two parties.");
     });
     render();
     return true;
   }
   function maybeReactivate(quiet) {
-    if (!session || session.role !== "customer") return;
+    if (!session || session.role !== "customer" || session.locked) return;
     var r = TT.reactivateIfWithin(state, session.customerId, distMap());
-    if (r.ok) { save(); if (!quiet) toast("Welcome back within 500 m — token " + r.entry.tokenNo +
+    if (r.ok) { save(); if (!quiet) toast("Welcome back near the hotel — token " + r.entry.tokenNo +
       " reactivated at position #" + r.position.waitingPos + "."); }
   }
   function startGps() {
     if (!navigator.geolocation) { loc.gpsError = "GPS is not available on this device/browser."; render(); return; }
     navigator.geolocation.watchPosition(function (p) {
       loc.gps = { lat: p.coords.latitude, lon: p.coords.longitude }; loc.gpsError = "";
-      if (loc.mode === "gps") { maybeReactivate(false); render(); }
+      if (loc.mode === "gps" && session && !sessionLocked()) { maybeReactivate(false); render(); }
     }, function (err) {
-      loc.gpsError = "Location permission was not granted (" + err.message + "). Demo mode still works.";
+      loc.gpsError = "Location permission was not granted. Demo mode still works.";
       if (loc.mode === "gps") render();
     }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+  }
+  function ownerPinAttempt(hotelId, pin) {
+    var locks = pinLocks(), rec = locks[hotelId] || TT.pinRecord(), now = Date.now();
+    var remain = TT.pinLockRemainingMs(rec, now);
+    if (remain > 0) return { ok: false, error: "Owner login is locked. Try again in " + Math.ceil(remain / 60000) + " minute(s)." };
+    var hotel = TT.hotelById(state, hotelId);
+    var ok = TT.verifyOwnerPin(hotel, pin);
+    var r = TT.registerPinResult(rec, ok, now);
+    locks[hotelId] = r.rec; savePinLocks(locks);
+    if (ok) return { ok: true, hotel: hotel };
+    if (r.locked) return { ok: false, error: "Too many wrong PINs. Owner login is locked for 5 minutes." };
+    return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
   window.TTUI = {
     tab: function (t) { loginTab = t; render(); },
+    goTab: function (t) { customerTab = t; touch(); render(); },
     customerLogin: function () {
-      var name = document.getElementById("cName").value.trim();
-      var mobile = document.getElementById("cMobile").value.replace(/\D/g, "");
-      if (!name) return loginError("Please enter your name.");
-      if (mobile.length < 10) return loginError("Please enter a valid 10-digit mobile number.");
-      session = { role: "customer", name: name, customerId: "cust-" + mobile.slice(-10) };
-      saveSession(); maybeReactivate(true); render();
+      var name = document.getElementById("cName").value.trim().replace(/\s+/g, " ");
+      var mobile = document.getElementById("cMobile").value.replace(/\D/g, "").slice(-10);
+      if (!TT.validName(name)) return loginError("Please enter your name (letters only).");
+      if (!TT.validMobile(mobile)) return loginError("Please enter a valid 10-digit mobile number.");
+      session = { role: "customer", name: name, mobile: mobile,
+        customerId: "cust-" + mobile, lastActive: Date.now(), locked: false };
+      customerTab = "home"; saveSession(); maybeReactivate(true); render();
       toast("Welcome, " + name + ". Book a token from anywhere.");
     },
     ownerLogin: function () {
       var hotelId = document.getElementById("oHotel").value;
       var pin = document.getElementById("oPin").value.trim();
-      var hotel = TT.hotelById(state, hotelId);
-      if (!hotel || pin !== hotel.ownerPin) return loginError("Wrong PIN for this hotel. Demo PINs are shown below.");
-      session = { role: "owner", hotelId: hotelId };
-      saveSession(); render(); toast("Owner console — " + hotel.name);
+      if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
+      var r = ownerPinAttempt(hotelId, pin);
+      if (!r.ok) return loginError(r.error);
+      session = { role: "owner", hotelId: hotelId, lastActive: Date.now(), locked: false };
+      saveSession(); render(); toast("Owner console — " + r.hotel.name);
     },
-    logout: function () { session = null; saveSession(); loginTab = "customer"; render(); },
+    unlock: function () {
+      if (session.role === "owner") {
+        var pin = document.getElementById("oPin").value.trim();
+        if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
+        var r = ownerPinAttempt(session.hotelId, pin);
+        if (!r.ok) return loginError(r.error);
+      } else {
+        var mobile = document.getElementById("cMobile").value.replace(/\D/g, "").slice(-10);
+        if (!TT.validMobile(mobile) || "cust-" + mobile !== session.customerId)
+          return loginError("That mobile number does not match this account.");
+        session.mobile = mobile;
+      }
+      session.locked = false; session.lastActive = Date.now(); saveSession(); render();
+      toast("Unlocked. Welcome back.");
+    },
+    logout: function () { session = null; saveSession(); loginTab = "customer"; customerTab = "home"; render(); },
     setMode: function (m) {
-      loc.mode = m; saveLoc();
+      loc.mode = m; saveLoc(); touch();
       if (m === "gps") startGps(); else maybeReactivate(false);
       render();
     },
@@ -783,47 +1143,56 @@ var TT = (function () {
       var l = document.getElementById("distLabel"); if (l) l.textContent = fmtDist(+v);
     },
     setDist: function (v) {
-      loc.demoDistM = Math.max(0, Math.min(3000, +v)); loc.mode = "demo"; saveLoc();
+      loc.demoDistM = Math.max(0, Math.min(3000, +v)); loc.mode = "demo"; saveLoc(); touch();
       maybeReactivate(false); render();
     },
     party: function (hotelId, delta) {
-      partyChoice[hotelId] = Math.max(1, Math.min(12, (partyChoice[hotelId] || 2) + delta)); render();
+      partyChoice[hotelId] = Math.max(1, Math.min(12, (partyChoice[hotelId] || 2) + delta)); touch(); render();
     },
     book: function (hotelId) {
+      touch();
       var r = TT.bookToken(state, hotelId,
-        { id: session.customerId, name: session.name }, partyChoice[hotelId] || 2, Date.now());
+        { id: session.customerId, name: session.name, mobile: session.mobile },
+        partyChoice[hotelId] || 2, Date.now());
       if (!r.ok) return toast(r.error);
+      customerTab = "token";
       var dist = distTo(r.hotel);
-      afterChange("Token " + r.entry.tokenNo + " booked at " + r.hotel.name + "." +
-        (TT.isWithin(dist) ? " You are within 500 m — live queue is unlocked."
-                           : " Live queue unlocks within 500 m."));
+      afterChange("Token " + r.entry.tokenNo + " booked at " + r.hotel.name + ". Your check-in code is on My Token." +
+        (TT.isWithin(dist) ? " Live queue is open." : " Live queue opens near the hotel."));
     },
     checkIn: function () {
+      touch();
       var r = TT.checkIn(state, session.customerId, distMap(), Date.now());
       if (!r.ok) { save(); render(); return toast(r.error); }
-      afterChange("Checked in. Please take your seat at " + r.hotel.name + ".");
+      afterChange("You reached in time. Show your check-in code at " + r.hotel.name + " to get seated.");
     },
     cancel: function () {
+      touch();
       var r = TT.cancelToken(state, session.customerId);
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." : r.error);
     },
     callNext: function () {
+      touch();
       var r = TT.callNext(state, session.hotelId, Date.now());
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " called — 5-minute hold started." : r.error);
     },
     seat: function (entryId) {
-      var r = TT.seatToken(state, session.hotelId, entryId);
-      afterChange(r.ok ? "Token " + r.entry.tokenNo + " seated." : r.error);
+      touch();
+      var input = document.getElementById("code-" + entryId);
+      var r = TT.seatToken(state, session.hotelId, entryId, input ? input.value.trim() : "");
+      afterChange(r.ok ? "Code verified. Token " + r.entry.tokenNo + " seated." : r.error);
     },
     noShow: function (entryId) {
+      touch();
       var r = TT.missToken(state, session.hotelId, entryId, Date.now());
       if (!r.ok) return toast(r.error);
       afterChange(r.outcome === "cancelled"
         ? "Second missed call — token " + r.entry.tokenNo + " cancelled."
         : "Token " + r.entry.tokenNo + " rescheduled behind two parties (now #" +
-          r.after.waitingPos + " waiting). It reactivates within 500 m.");
+          r.after.waitingPos + " waiting). It reactivates near the hotel.");
     },
     reactivate: function (entryId) {
+      touch();
       var hotel = TT.hotelById(state, session.hotelId);
       for (var i = 0; i < hotel.queue.length; i++)
         if (hotel.queue[i].id === entryId && hotel.queue[i].status === "rescheduled") {
@@ -833,6 +1202,7 @@ var TT = (function () {
       toast("Token not found.");
     },
     ownerCancel: function (entryId) {
+      touch();
       var hotel = TT.hotelById(state, session.hotelId);
       for (var i = 0; i < hotel.queue.length; i++)
         if (hotel.queue[i].id === entryId && TT.isActive(hotel.queue[i])) {
@@ -842,39 +1212,78 @@ var TT = (function () {
       toast("Token not found.");
     },
     tables: function (delta) {
+      touch();
       var hotel = TT.hotelById(state, session.hotelId);
       hotel.tablesFree = Math.max(0, Math.min(40, hotel.tablesFree + delta));
       save(); render();
     },
     simulateExpiry: function () {
+      touch();
       var hotel = TT.hotelById(state, session.hotelId);
       var called = TT.calledEntry(hotel);
       if (!called) return toast("No called token. Call the next token first, then simulate.");
+      if (called.arrivedAt) return toast("Guest already reached in time, so the hold will not expire.");
       called.holdUntil = Date.now() - 1;
       handleExpiryEvents(TT.expireCalled(state, Date.now()));
     },
     resetDemo: function () {
+      touch();
       state = TT.seedState(Date.now()); lastCalledId = null;
       afterChange("Demo queues reset.");
     }
   };
 
+  /* --------------------- privacy shield (web/iPhone) ---------------------
+     A web page cannot block the OS screenshot button; the shield hides
+     content when the app is backgrounded, blurred or printed, and copy /
+     context-menu are restricted outside form fields. The Android APK
+     blocks capture properly with FLAG_SECURE. */
+  var shield = document.getElementById("shield");
+  function showShield() { shield.classList.add("show"); }
+  function hideShield() { setTimeout(function () { shield.classList.remove("show"); }, 250); }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) showShield(); else hideShield();
+  });
+  window.addEventListener("blur", showShield);
+  window.addEventListener("focus", hideShield);
+  window.addEventListener("pagehide", showShield);
+  window.addEventListener("pageshow", hideShield);
+  window.addEventListener("beforeprint", showShield);
+  window.addEventListener("afterprint", hideShield);
+  document.addEventListener("keyup", function (e) {
+    if (e.key === "PrintScreen") { showShield(); hideShield(); }
+  });
+  function inField(e) {
+    var t = e.target;
+    return t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA");
+  }
+  document.addEventListener("contextmenu", function (e) { if (!inField(e)) e.preventDefault(); });
+  document.addEventListener("copy", function (e) { if (!inField(e)) e.preventDefault(); });
+  document.addEventListener("cut", function (e) { if (!inField(e)) e.preventDefault(); });
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, touch, { passive: true });
+  });
+
   /* ------------------------------ tick ------------------------------ */
   function tick() {
+    if (session && !session.locked && session.lastActive &&
+        Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS) {
+      session.locked = true; saveSession(); render();
+      toast("Auto-locked for your safety.");
+      return;
+    }
     if (handleExpiryEvents(TT.expireCalled(state, Date.now()))) return;
-    if (!session) return;
+    if (!session || session.locked) return;
     if (session.role === "customer") {
       var found = TT.activeTokenFor(state, session.customerId);
-      if (found && found.entry.status === "called") {
-        var remain = Math.max(0, found.entry.holdUntil - Date.now());
-        var t = document.getElementById("holdTime"), ring = document.getElementById("holdRing");
-        if (t) t.textContent = mmss(remain);
-        if (ring) ring.style.strokeDashoffset = 226 * (1 - remain / TT.HOLD_MS);
+      if (found && found.entry.status === "called" && !found.entry.arrivedAt) {
+        var t = document.getElementById("holdTime");
+        if (t) t.textContent = mmss(Math.max(0, found.entry.holdUntil - Date.now()));
         if (lastCalledId !== found.entry.id) {
           lastCalledId = found.entry.id;
           var b = document.getElementById("calledBanner");
           if (b) b.classList.add("show");
-          toast("Your token " + found.entry.tokenNo + " is called — check in within 5 minutes.");
+          toast("Your token " + found.entry.tokenNo + " is called — reach near the hotel within 5 minutes.");
         }
       } else if (found && found.entry.status === "rescheduled") {
         var before = found.entry.status;
@@ -884,9 +1293,9 @@ var TT = (function () {
     } else if (session.role === "owner") {
       var hotel = TT.hotelById(state, session.hotelId);
       var called = hotel && TT.calledEntry(hotel);
-      if (called) {
+      if (called && !called.arrivedAt) {
         var el = document.querySelector('[data-hold="' + called.id + '"]');
-        if (el) el.textContent = mmss(Math.max(0, called.holdUntil - Date.now()));
+        if (el) el.textContent = mmss(Math.max(0, called.holdUntil - Date.now())) + " left";
       }
     }
   }
