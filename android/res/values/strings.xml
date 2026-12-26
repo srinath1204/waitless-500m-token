@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TokenTable</string>
+    <string name="app_tagline">Skip the queue. Save your lunch.</string>
+    <string name="app_credit">by WaitLess</string>
+</resources>
