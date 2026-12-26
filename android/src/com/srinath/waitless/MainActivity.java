@@ -2,6 +2,12 @@ package com.srinath.waitless;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -19,6 +25,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -26,7 +33,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * TokenTable by WaitLess v4.1.0.
+ * TokenTable by WaitLess v4.7.0.
  *
  * WebView wrapper bundling index.html as an asset: opens instantly and works
  * fully offline (queue state persists in DOM storage on this device).
@@ -43,6 +50,8 @@ public class MainActivity extends Activity {
 
     private static final String APP_URL = "file:///android_asset/index.html";
     private static final int REQ_LOCATION = 2001;
+    private static final int REQ_NOTIFICATIONS = 2002;
+    private static final String CHANNEL_ID = "token-called";
 
     private static final int COLOR_BG = Color.parseColor("#150C2B");
     private static final int COLOR_GOLD = Color.parseColor("#C9973F");
@@ -83,7 +92,9 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+        createNotificationChannel();
         requestLocationPermissionIfNeeded();
+        requestNotificationPermissionIfNeeded();
 
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         if (webView.getUrl() == null) webView.loadUrl(APP_URL);
@@ -117,7 +128,7 @@ public class MainActivity extends Activity {
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("by WaitLess · v4.1.0", 13, COLOR_MUTED, false);
+        TextView credit = text("by WaitLess · v4.7.0", 13, COLOR_MUTED, false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -175,12 +186,13 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " TokenTableAndroid/4.1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " TokenTableAndroid/4.7.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(view, false);
 
+        view.addJavascriptInterface(new AlertBridge(), "TokenTableAndroid");
         view.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(
@@ -212,6 +224,71 @@ public class MainActivity extends Activity {
             }
         });
         return view;
+    }
+
+    // ------------------------------------------------- Token-called alerts
+
+    /** JS bridge: window.TokenTableAndroid.notify(title, message).
+        Local notification only (token called / reactivated, with table
+        number). Push to a closed app needs the live server. */
+    public class AlertBridge {
+        @JavascriptInterface
+        public void notify(final String title, final String message) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { showTokenNotification(title, message); }
+            });
+        }
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID, "Token called", NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("Alerts when your token is called, with your table number");
+            channel.enableVibration(true);
+            NotificationManager nm = (NotificationManager)
+                    getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.createNotificationChannel(channel);
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_NOTIFICATIONS);
+        }
+    }
+
+    private void showTokenNotification(String title, String message) {
+        try {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                    | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                            ? PendingIntent.FLAG_IMMUTABLE : 0);
+            PendingIntent pending = PendingIntent.getActivity(this, 0, intent, flags);
+            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            Notification notification = builder
+                    .setSmallIcon(android.R.drawable.sym_def_app_icon)
+                    .setContentTitle(title == null ? "Your table is ready" : title)
+                    .setContentText(message == null ? "" : message)
+                    .setStyle(new Notification.BigTextStyle()
+                            .bigText(message == null ? "" : message))
+                    .setContentIntent(pending)
+                    .setAutoCancel(true)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE)
+                    .build();
+            NotificationManager nm = (NotificationManager)
+                    getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(7001, notification);
+        } catch (Exception ignored) {
+            // In-app banner + vibrate in the web layer still alert the user.
+        }
     }
 
     // ------------------------------------------------------------ Location
@@ -284,8 +361,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        // In-app back first: My Tokens/Profile/owner -> previous screen.
+        // Only at the root home screen does Android back exit the app.
+        if (webView == null) { super.onBackPressed(); return; }
+        webView.evaluateJavascript(
+                "(window.TTUI && TTUI.handleAndroidBack) ? TTUI.handleAndroidBack() : false",
+                new android.webkit.ValueCallback<String>() {
+                    @Override public void onReceiveValue(String value) {
+                        if (!"true".equals(value)) {
+                            if (webView.canGoBack()) webView.goBack();
+                            else MainActivity.super.onBackPressed();
+                        }
+                    }
+                });
     }
 
     @Override
