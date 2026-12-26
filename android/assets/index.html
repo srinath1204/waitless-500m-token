@@ -172,6 +172,12 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
 .party{display:flex;align-items:center;gap:4px;border:1.5px solid #E0D2F2;border-radius:15px;padding:5px}
 .party button{width:40px;height:44px;border-radius:11px;background:linear-gradient(155deg,#B18FEA,#6D3FC4);color:#FFF7E8;font-size:19px;font-weight:800;box-shadow:0 7px 14px rgba(109,63,196,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .party span{font-size:13px;font-weight:800;padding:0 5px;white-space:nowrap}
+.party input{width:46px;height:44px;border:1.5px solid #E0D2F2;border-radius:11px;text-align:center;
+  font-size:17px;font-weight:800;color:#341763;background:linear-gradient(160deg,#fff,#F6EFFD);outline:none;padding:0}
+.party input:focus{border-color:#6D3FC4;box-shadow:0 0 0 3px rgba(109,63,196,.18)}
+.stepper input{width:64px;height:48px;border:1.5px solid #D8C6F2;border-radius:13px;text-align:center;
+  font-size:19px;font-weight:800;color:#341763;background:linear-gradient(160deg,#fff,#F6EFFD);outline:none;padding:0}
+.stepper input:focus{border-color:#6D3FC4;box-shadow:0 0 0 3px rgba(109,63,196,.18)}
 .actions .btn{flex:1}
 /* owner */
 .owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
@@ -322,7 +328,7 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.3.0</span>
+      <span class="ver">v4.4.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -451,6 +457,111 @@ var TT = (function () {
   function validMobile(mobile) { return /^\d{10}$/.test(String(mobile || "").replace(/\D/g, "").slice(-10)) &&
     String(mobile || "").replace(/\D/g, "").length >= 10; }
   function validPin(pin) { return /^\d{4,6}$/.test(String(pin || "").trim()); }
+  function validEmail(email) {
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(String(email || "").trim());
+  }
+  function maskEmail(email) {
+    var e = String(email || "").trim().toLowerCase(), at = e.indexOf("@");
+    if (at < 1) return "•••";
+    return e.charAt(0) + "•••@" + e.slice(at + 1);
+  }
+  // Entry accepts an Email ID OR a phone number. Returns a stable customer
+  // id (phone ids keep the pre-v4.4 "cust-<mobile>" form so existing tokens
+  // stay attached) plus the masked contact shown in the UI.
+  function parseContact(contact) {
+    var raw = String(contact || "").trim();
+    if (raw.indexOf("@") >= 0) {
+      if (!validEmail(raw)) return null;
+      var email = raw.toLowerCase();
+      return { type: "email", value: email, masked: maskEmail(email),
+               id: "cust-email-" + sha256Hex("contact:" + email).slice(0, 16) };
+    }
+    var digits = raw.replace(/\D/g, "");
+    if (digits.length === 12 && digits.indexOf("91") === 0) digits = digits.slice(2);
+    if (digits.length === 11 && digits.charAt(0) === "0") digits = digits.slice(1);
+    if (!/^\d{10}$/.test(digits)) return null;
+    return { type: "phone", value: digits, masked: maskMobile(digits),
+             id: "cust-" + digits };
+  }
+  function maskContact(contact) {
+    var parsed = parseContact(contact);
+    return parsed ? parsed.masked : "•••••";
+  }
+  function ensureCustomers(state) {
+    if (!state.customers || typeof state.customers !== "object") state.customers = {};
+    return state.customers;
+  }
+  function customerAccount(state, customerId) {
+    return ensureCustomers(state)[customerId] || null;
+  }
+  function publicCustomer(acct) {
+    if (!acct) return null;
+    return { id: acct.id, name: acct.name, contactType: acct.contactType,
+             contactMasked: acct.contactMasked, needsPin: !acct.pinHash };
+  }
+  function newPinSalt(seed) {
+    return "tt44-" + sha256Hex(String(seed) + ":" + Date.now() + ":" +
+      Math.random() + ":" + Math.random()).slice(0, 24);
+  }
+  function setCustomerPin(state, customerId, pin, confirmPin, info, now) {
+    if (!validPin(pin))
+      return { ok: false, code: "invalid-pin", error: "Set a PIN of 4 to 6 digits." };
+    if (String(pin) !== String(confirmPin || ""))
+      return { ok: false, code: "pin-mismatch", error: "PIN and confirm PIN do not match. Please type the same PIN twice." };
+    var customers = ensureCustomers(state);
+    var acct = customers[customerId];
+    if (!acct) {
+      info = info || {};
+      acct = customers[customerId] = { id: customerId, name: info.name || "Customer",
+        contactType: info.contactType || "phone",
+        contactMasked: info.contactMasked || "•••••",
+        pinSalt: null, pinHash: null, createdAt: now || Date.now() };
+    }
+    acct.pinSalt = newPinSalt(customerId);
+    acct.pinHash = hashPin(acct.pinSalt, pin);
+    return { ok: true, customer: publicCustomer(acct) };
+  }
+  function verifyCustomerPin(state, customerId, pin) {
+    var acct = customerAccount(state, customerId);
+    if (!acct || !acct.pinHash || !acct.pinSalt) return false;
+    return safeEqual(hashPin(acct.pinSalt, String(pin || "")), acct.pinHash);
+  }
+  /* Customer entry: Email ID or phone number + name + PIN.
+     - New customer: name required, Set PIN + Confirm PIN must match.
+     - Returning customer: PIN verified against the salted hash.
+     - Migrated pre-v4.4 user (account stub without PIN): sets a PIN now,
+       existing tokens stay attached to the same customer id.
+     PINs are stored only as salted SHA-256 hashes, never in plain text. */
+  function customerAuth(state, input, now) {
+    input = input || {}; now = now || Date.now();
+    var parsed = parseContact(input.contact);
+    if (!parsed)
+      return { ok: false, code: "invalid-contact",
+        error: "Please enter a valid Email ID or 10-digit phone number." };
+    var customers = ensureCustomers(state);
+    var acct = customers[parsed.id];
+    if (acct && acct.pinHash) {
+      if (!validPin(input.pin))
+        return { ok: false, code: "invalid-pin", error: "Please enter your PIN." };
+      if (!verifyCustomerPin(state, parsed.id, input.pin))
+        return { ok: false, code: "wrong-pin",
+          error: "Wrong PIN for this Email ID / phone number. Please try again." };
+      return { ok: true, isNew: false, customer: publicCustomer(acct) };
+    }
+    var name = String(input.name || (acct && acct.name) || "").trim().replace(/\s+/g, " ");
+    if (!validName(name))
+      return { ok: false, code: "invalid-name", error: "Please enter your name (letters only)." };
+    if (!acct) {
+      acct = customers[parsed.id] = { id: parsed.id, name: name,
+        contactType: parsed.type, contactMasked: parsed.masked,
+        pinSalt: null, pinHash: null, createdAt: now };
+    } else {
+      acct.name = name; acct.contactType = parsed.type; acct.contactMasked = parsed.masked;
+    }
+    var set = setCustomerPin(state, parsed.id, input.pin, input.confirmPin, null, now);
+    if (!set.ok) return set;
+    return { ok: true, isNew: true, migrated: true, customer: publicCustomer(acct) };
+  }
 
   function haversineM(lat1, lon1, lat2, lon2) {
     var R = 6371000, p = Math.PI / 180;
@@ -713,6 +824,26 @@ var TT = (function () {
   function currentTokenFor(state, customerId) {
     return activeTokenFor(state, customerId) || seatedTokenFor(state, customerId);
   }
+  // One active token PER HOTEL (v4.4.0): a customer may hold tokens at
+  // different hotels at the same time; a second token at the SAME hotel
+  // is blocked. tokensFor lists every live token the customer holds.
+  function tokensFor(state, customerId) {
+    var out = [];
+    state.hotels.forEach(function (hotel) {
+      hotel.queue.forEach(function (e) {
+        if (e.customerId === customerId && (isActive(e) || e.status === "seated"))
+          out.push({ hotel: hotel, entry: e });
+      });
+    });
+    out.sort(function (a, b) { return (a.entry.createdAt || 0) - (b.entry.createdAt || 0); });
+    return out;
+  }
+  function tokenForHotel(state, customerId, hotelId) {
+    var list = tokensFor(state, customerId);
+    for (var i = 0; i < list.length; i++)
+      if (list[i].hotel.id === hotelId) return list[i];
+    return null;
+  }
   function isActive(e) { return e.status === "waiting" || e.status === "called" || e.status === "rescheduled"; }
   function isWalkIn(e) { return String(e.customerId || "").indexOf("guest-") === 0; }
   function activeQueue(hotel) { return hotel.queue.filter(isActive); }
@@ -814,14 +945,15 @@ var TT = (function () {
       return { ok: false, bookingStatus: booking,
         error: hotel.name + " is closed for token booking right now." };
     partySize = Math.max(1, Math.min(12, partySize | 0 || 1));
-    var existing = currentTokenFor(state, customer.id);
-    if (existing) return { ok: false, error: "You already have an active token (" +
-      existing.entry.tokenNo + " at " + existing.hotel.name + "). Cancel it before booking another.",
+    var existing = tokenForHotel(state, customer.id, hotel.id);
+    if (existing) return { ok: false, error: "You already have token " +
+      existing.entry.tokenNo + " at " + hotel.name +
+      ". One token per hotel — you can book another hotel without cancelling this one.",
       existing: existing };
     var entry = {
       id: "e" + (++state.seq), tokenNo: hotel.prefix + "-" + (hotel.nextToken++),
       customerId: customer.id, name: customer.name, partySize: partySize,
-      mobileMasked: maskMobile(customer.mobile || customer.id),
+      mobileMasked: customer.contactMasked || maskMobile(customer.mobile || customer.id),
       checkInCode: generateCheckInCode(),
       status: "waiting", misses: 0, createdAt: now, calledAt: null, holdUntil: null, arrivedAt: null,
       tableId: null, tableNo: null, reservedTableId: null, seatedAt: null, finishedAt: null
@@ -919,9 +1051,12 @@ var TT = (function () {
   /* Customer sits at the booked table and scans/enters its table code.
      This one action seats them and auto-updates token, table, crowd,
      tables-free and wait for everyone. Hotel side only owns the codes. */
-  function scanTableCode(state, customerId, code, distByHotelId, now) {
+  function scanTableCode(state, customerId, code, distByHotelId, now, hotelId) {
     expireCalled(state, now);
-    var found = activeTokenFor(state, customerId);
+    var found = hotelId ? tokenForHotel(state, customerId, hotelId)
+      : activeTokenFor(state, customerId);
+    if (found && found.entry.status === "seated")
+      return { ok: false, error: "You are already seated at Table " + (found.entry.tableNo || "—") + " in " + found.hotel.name + "." };
     if (!found) return { ok: false, error: "No active token. Book a token first." };
     var hotel = found.hotel, entry = found.entry;
     if (entry.status !== "called")
@@ -945,8 +1080,10 @@ var TT = (function () {
   }
   // Seated customer finishes: frees the table, crowd/wait auto-update and
   // the next token auto-calls (when auto-call is on).
-  function finishTable(state, customerId, code, now) {
-    var found = seatedTokenFor(state, customerId);
+  function finishTable(state, customerId, code, now, hotelId) {
+    var found = hotelId ? tokenForHotel(state, customerId, hotelId)
+      : seatedTokenFor(state, customerId);
+    if (found && found.entry.status !== "seated") found = null;
     if (!found) return { ok: false, error: "You are not seated at a table." };
     var hotel = found.hotel, entry = found.entry;
     var table = entry.tableId ? tableById(hotel, entry.tableId) : null;
@@ -1085,20 +1222,31 @@ var TT = (function () {
     });
     return events;
   }
-  function reactivateIfWithin(state, customerId, distByHotelId) {
-    var found = activeTokenFor(state, customerId);
-    if (!found || found.entry.status !== "rescheduled") return { ok: false, reason: "not-rescheduled" };
-    var dist = distByHotelId ? distByHotelId[found.hotel.id] : null;
-    if (!isWithin(dist)) return { ok: false, reason: "outside-radius", hotel: found.hotel, entry: found.entry };
-    found.entry.status = "waiting";
-    return { ok: true, hotel: found.hotel, entry: found.entry,
-             position: positionOf(found.hotel, found.entry.id) };
+  function reactivateIfWithin(state, customerId, distByHotelId, hotelId) {
+    var list = tokensFor(state, customerId).filter(function (f) {
+      return f.entry.status === "rescheduled" && (!hotelId || f.hotel.id === hotelId);
+    });
+    if (!list.length) return { ok: false, reason: "not-rescheduled" };
+    var done = [];
+    list.forEach(function (found) {
+      var dist = distByHotelId ? distByHotelId[found.hotel.id] : null;
+      if (!isWithin(dist)) return;
+      found.entry.status = "waiting";
+      done.push({ hotel: found.hotel, entry: found.entry,
+                  position: positionOf(found.hotel, found.entry.id) });
+    });
+    if (!done.length)
+      return { ok: false, reason: "outside-radius", hotel: list[0].hotel, entry: list[0].entry };
+    return { ok: true, hotel: done[0].hotel, entry: done[0].entry,
+             position: done[0].position, reactivated: done };
   }
   // Customer taps "I'm here" near the hotel: marks arrival inside the hold.
   // Seating itself is done by the owner verifying the check-in code.
-  function checkIn(state, customerId, distByHotelId, now) {
+  function checkIn(state, customerId, distByHotelId, now, hotelId) {
     expireCalled(state, now);
-    var found = activeTokenFor(state, customerId);
+    var found = hotelId ? tokenForHotel(state, customerId, hotelId)
+      : activeTokenFor(state, customerId);
+    if (found && !isActive(found.entry)) found = null;
     if (!found) return { ok: false, error: "No active token." };
     if (found.entry.status !== "called")
       return { ok: false, error: "Your token is not called yet." };
@@ -1108,8 +1256,11 @@ var TT = (function () {
     found.entry.arrivedAt = now;
     return { ok: true, arrived: true, hotel: found.hotel, entry: found.entry };
   }
-  function cancelToken(state, customerId, now) {
-    var found = activeTokenFor(state, customerId);
+  function cancelToken(state, customerId, now, hotelId) {
+    var found = hotelId ? tokenForHotel(state, customerId, hotelId)
+      : activeTokenFor(state, customerId);
+    if (found && !isActive(found.entry))
+      return { ok: false, error: "A seated token cannot be cancelled. Tap Finished to free your table." };
     if (!found) return { ok: false, error: "No active token." };
     releaseReserved(found.hotel, found.entry);
     found.entry.status = "cancelled"; found.entry.holdUntil = null;
@@ -1150,7 +1301,7 @@ var TT = (function () {
       { kitchenDelayMins: 0, note: "Filter coffee counter is free",
         bookingStatus: "open", updatedMinsAgo: 22 }
     ];
-    var state = { version: 43, seq: 0, hotels: [] };
+    var state = { version: 44, seq: 0, hotels: [], customers: {} };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
       var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
@@ -1185,6 +1336,7 @@ var TT = (function () {
   // hashes + check-in codes are added, the live queue is kept.
   function migrateState(state, now) {
     if (!state || !state.hotels) return seedState(now);
+    ensureCustomers(state);
     var fresh = seedState(now);
     state.hotels.forEach(function (hotel) {
       var seed = hotelById(fresh, hotel.id);
@@ -1210,7 +1362,21 @@ var TT = (function () {
         seedTables(hotel, total, Math.max(0, Math.min(total - 1, free)), now, calledEntry(hotel));
       } else normalizeTables(hotel);
     });
-    state.version = 43;
+    // v4.4.0: pre-PIN customers keep their tokens; an account stub without
+    // a PIN prompts them to set one on next entry.
+    state.hotels.forEach(function (hotel) {
+      (hotel.queue || []).forEach(function (e) {
+        if (e.customerId && e.customerId.indexOf("cust-") === 0 &&
+            !state.customers[e.customerId]) {
+          var phone = e.customerId.replace(/^cust-/, "");
+          state.customers[e.customerId] = { id: e.customerId, name: e.name || "Customer",
+            contactType: /^\d{10}$/.test(phone) ? "phone" : "email",
+            contactMasked: e.mobileMasked || maskMobile(phone),
+            pinSalt: null, pinHash: null, createdAt: e.createdAt || now };
+        }
+      });
+    });
+    state.version = 44;
     return state;
   }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
@@ -1220,6 +1386,11 @@ var TT = (function () {
     pinRecord: pinRecord, pinLockRemainingMs: pinLockRemainingMs, registerPinResult: registerPinResult,
     generateCheckInCode: generateCheckInCode, verifyCheckInCode: verifyCheckInCode,
     maskMobile: maskMobile, validName: validName, validMobile: validMobile, validPin: validPin,
+    validEmail: validEmail, parseContact: parseContact, maskEmail: maskEmail,
+    maskContact: maskContact, customerAccount: customerAccount,
+    publicCustomer: publicCustomer, setCustomerPin: setCustomerPin,
+    verifyCustomerPin: verifyCustomerPin, customerAuth: customerAuth,
+    tokensFor: tokensFor, tokenForHotel: tokenForHotel,
     haversineM: haversineM, isWithin: isWithin, crowdLevel: crowdLevel, crowdScore: crowdScore,
     normalizeTables: normalizeTables, tablesTotal: tablesTotal,
     tablesFreeCount: tablesFreeCount, occupiedCount: occupiedCount,
@@ -1253,7 +1424,7 @@ var TT = (function () {
   var app = document.getElementById("app");
   var state, session = null;
   var loc = { mode: "demo", demoDistM: 2000, gps: null, gpsError: "" };
-  var loginTab = "customer", partyChoice = {}, lastCalledId = null, walkInPartyChoice = 2, newTableSeatChoice = 4;
+  var loginTab = "customer", partyChoice = {}, lastCalledIds = {}, walkInPartyChoice = 2, newTableSeatChoice = 4;
   var customerTab = "home"; // home | token | profile
   var lastActivitySave = 0;
 
@@ -1269,6 +1440,13 @@ var TT = (function () {
     state = TT.migrateState(state, Date.now()); save();
     try { session = JSON.parse(lsGet(LS_SESSION)); } catch (e) { session = null; }
     if (session && !session.lastActive) session.lastActive = Date.now();
+    if (session && session.role === "customer") {
+      var acct = TT.customerAccount(state, session.customerId);
+      if (!session.contactMasked)
+        session.contactMasked = acct ? acct.contactMasked
+          : TT.maskMobile(session.mobile || session.customerId);
+      if (!acct || !acct.pinHash) { session.needsPinSetup = true; session.locked = true; }
+    }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
     if (q.get("dist") != null) { loc.mode = "demo"; loc.demoDistM = Math.max(0, Math.min(3000, +q.get("dist") || 0)); }
@@ -1338,7 +1516,7 @@ var TT = (function () {
       sub.textContent = "Book your table token. No standing in line.";
       nav.className = "bottom show";
       nav.innerHTML = '<div class="nav-inner">' +
-        navBtn("home", ICON.home, "Home") + navBtn("token", ICON.ticketNav, "My Token") +
+        navBtn("home", ICON.home, "Home") + navBtn("token", ICON.ticketNav, "My Tokens") +
         navBtn("profile", ICON.profile, "Profile") + "</div>";
       app.innerHTML = customerTab === "token" ? myTokenView()
         : customerTab === "profile" ? profileView() : customerView();
@@ -1350,7 +1528,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.3.0<br>" +
+    return "<footer>TokenTable by WaitLess · v4.4.0<br>" +
       "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
   function stepsCard() {
@@ -1375,10 +1553,13 @@ var TT = (function () {
       '<div class="err" id="loginErr"></div>';
     if (cust) {
       h += '<div class="field"><label>Your name</label><input id="cName" placeholder="Example name" autocomplete="name" maxlength="40"></div>' +
-        '<div class="field"><label>Mobile number</label><input id="cMobile" placeholder="Example: 98XXXXXXXX" inputmode="tel" autocomplete="tel" maxlength="13"></div>' +
+        '<div class="field"><label>Email ID or phone number</label><input id="cContact" placeholder="Example: name@gmail.com or 98XXXXXXXX" autocomplete="username" maxlength="60"></div>' +
+        '<div class="field"><label>PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="current-password"></div>' +
+        '<div class="field"><label>Confirm PIN (new customers)</label><input id="cPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
+        '<p class="sub" style="margin-bottom:12px">First time? Set your PIN and confirm it. Already joined? Enter your Email ID / phone and PIN — leave Confirm PIN empty.</p>' +
         '<button class="btn btn-primary" onclick="TTUI.customerLogin()">Continue as Customer</button>' +
-        secureNote("<b>Protected login.</b> Your mobile number is always shown masked. " +
-          "The app auto-locks after 10 minutes without use. One active token per customer.");
+        secureNote("<b>Protected login.</b> Your Email ID / phone is always shown masked and your PIN is stored only as a secure hash. " +
+          "Wrong PINs lock login for 5 minutes. The app auto-locks after 10 minutes. One token per hotel — book many hotels.");
     } else {
       h += '<div class="field"><label>Your hotel</label><select id="oHotel">' +
         state.hotels.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + " — " + esc(x.area) + "</option>"; }).join("") +
@@ -1396,13 +1577,20 @@ var TT = (function () {
     return '<div class="card"><p class="hero-line">App locked</p>' +
       '<p class="sub">' + (owner
         ? "Enter your owner PIN to open the console again."
-        : "Enter your mobile number to continue as " + esc(session.name) + ".") + "</p>" +
+        : session.needsPinSetup
+          ? "Welcome back, " + esc(session.name) + ". Set a PIN to protect your account — your tokens stay safe."
+          : "Enter your PIN to continue as " + esc(session.name) + " (" +
+            esc(session.contactMasked || "") + ").") + "</p>" +
       '<div style="height:14px"></div><div class="err" id="loginErr"></div>' +
       (owner
         ? '<div class="field"><label>Owner PIN</label><input id="oPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6"></div>' +
           '<button class="btn btn-gold" onclick="TTUI.unlock()">Unlock</button>'
-        : '<div class="field"><label>Mobile number</label><input id="cMobile" placeholder="Example: 98XXXXXXXX" inputmode="tel" maxlength="13"></div>' +
-          '<button class="btn btn-primary" onclick="TTUI.unlock()">Unlock</button>') +
+        : session.needsPinSetup
+          ? '<div class="field"><label>Set PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
+            '<div class="field"><label>Confirm PIN</label><input id="cPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
+            '<button class="btn btn-primary" onclick="TTUI.unlock()">Set PIN &amp; continue</button>'
+          : '<div class="field"><label>Your PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6" autocomplete="current-password"></div>' +
+            '<button class="btn btn-primary" onclick="TTUI.unlock()">Unlock</button>') +
       '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.logout()">Log out instead</button></div>' +
       secureNote("<b>Auto-lock.</b> TokenTable locks itself after 10 minutes without use, so nobody else can use your token.") +
       "</div>" + footer();
@@ -1479,8 +1667,10 @@ var TT = (function () {
         "Token booking is closed at this hotel right now.</div>";
     return "";
   }
-  function myTokenCard() {
-    var found = TT.currentTokenFor(state, session.customerId);
+  function myTokensCards() {
+    return TT.tokensFor(state, session.customerId).map(myTokenCard).join("");
+  }
+  function myTokenCard(found) {
     if (!found) return "";
     var hotel = found.hotel, e = found.entry, dist = distTo(hotel), within = TT.isWithin(dist);
     var d = TT.myTokenDetails(hotel, e, dist, Date.now());
@@ -1488,9 +1678,9 @@ var TT = (function () {
       : e.status === "seated" ? '<span class="live"><i></i>SEATED · TABLE ' + (e.tableNo || "—") + "</span>"
       : e.status === "rescheduled" ? '<span class="live violet"><i></i>RESCHEDULED</span>'
       : '<span class="live"><i></i>LIVE</span>';
-    var h = '<div class="alert-banner" id="calledBanner">Your token ' + esc(e.tokenNo) + " at " + esc(hotel.name) +
+    var h = '<div class="alert-banner" id="calledBanner-' + hotel.id + '">Your token ' + esc(e.tokenNo) + " at " + esc(hotel.name) +
       " is called. Reach near the hotel and tap I'm here within 5 minutes.</div>" +
-      '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token</h2>" + chip + "</div>" +
+      '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token · " + esc(hotel.name) + "</h2>" + chip + "</div>" +
       '<div class="tokennums"><div class="bignum"><small>Your token · ' + esc(hotel.name) + "</small>" + esc(e.tokenNo) + "</div>";
     if (e.status === "seated") {
       h += '<div class="tokenstats">You are seated at<br><b>Table ' + (e.tableNo || "—") + "</b><br>" +
@@ -1501,8 +1691,8 @@ var TT = (function () {
     } else if (e.status === "called") {
       var remain = Math.max(0, e.holdUntil - Date.now());
       h += '<div class="tokenstats">' + (within
-        ? "Sit at a free table<br>Scan the table code<br>Time left <b id=\"holdTime\">" + mmss(remain) + "</b>"
-        : 'Reach near the hotel<br>Time left <b id="holdTime">' + mmss(remain) + "</b>") + "</div></div>";
+        ? "Sit at a free table<br>Scan the table code<br>Time left <b id=\"holdTime-" + hotel.id + "\">" + mmss(remain) + "</b>"
+        : 'Reach near the hotel<br>Time left <b id="holdTime-' + hotel.id + '">' + mmss(remain) + "</b>") + "</div></div>";
     } else if (d.locked) {
       h += '<div class="tokenstats">Party of <b>' + e.partySize + "</b><br>" + fmtDist(dist) + " away" +
         (loc.mode === "demo" ? " (demo)" : "") + "</div></div>" +
@@ -1527,15 +1717,15 @@ var TT = (function () {
     else if (d.bookingStatus && d.bookingStatus !== "open")
       h += '<div class="lockmsg">' + ICON.lock + "<div>Booking is " + esc(d.bookingStatus) +
         " for new tokens at " + esc(hotel.name) + ". <b>Your token is safe</b> and stays in the queue.</div></div>";
-    h += '<div class="perf"></div><div class="checkrow"><div><p><b>Check-in code</b><br>Show this at the hotel<br>Mobile ' +
-      esc(TT.maskMobile(session.mobile || session.customerId)) + "</p></div>" + codeBoxes(e.checkInCode) + "</div>";
+    h += '<div class="perf"></div><div class="checkrow"><div><p><b>Check-in code</b><br>Show this at the hotel<br>Contact ' +
+      esc(session.contactMasked || TT.maskMobile(session.mobile || session.customerId)) + "</p></div>" + codeBoxes(e.checkInCode) + "</div>";
     if (e.status === "seated") {
       h += '<div class="scanbox"><b>Finished eating?</b>' +
         "<p>Free Table " + (e.tableNo || "—") + " so the next waiting token is called automatically. " +
         "You can confirm with the same table code.</p>" +
-        '<div class="scanrow"><input class="scan-input" id="finishCode" placeholder="Table code (optional)" ' +
+        '<div class="scanrow"><input class="scan-input" id="finishCode-' + hotel.id + '" placeholder="Table code (optional)" ' +
         'autocomplete="off" autocapitalize="characters" aria-label="Your table code">' +
-        '<button class="btn btn-teal" onclick="TTUI.finishTable()">Finished — free my table</button></div></div>';
+        '<button class="btn btn-teal" onclick="TTUI.finishTable(\'' + hotel.id + '\')">Finished — free my table</button></div></div>';
     } else if (e.status === "called") {
       if (within) {
         var freeTables = TT.normalizeTables(hotel).filter(function (t) {
@@ -1544,35 +1734,37 @@ var TT = (function () {
         h += '<div class="scanbox"><b>Sit at your table and scan the table code</b>' +
           "<p>Enter the code printed on your table. Seating, crowd, tables and wait time " +
           "update automatically through the table code.</p>" +
-          '<div class="scanrow"><input class="scan-input" id="tableCode" placeholder="Example: ' +
+          '<div class="scanrow"><input class="scan-input" id="tableCode-' + hotel.id + '" placeholder="Example: ' +
           esc(hotel.prefix) + '-T03-4821" autocomplete="off" autocapitalize="characters" ' +
           'aria-label="Table code">' +
-          '<button class="btn btn-teal" onclick="TTUI.scanTable()">Scan &amp; sit</button></div>' +
+          '<button class="btn btn-teal" onclick="TTUI.scanTable(\'' + hotel.id + '\')">Scan &amp; sit</button></div>' +
           (loc.mode === "demo"
             ? '<p style="margin-top:11px"><b style="font-size:12px">Demo free table codes</b> ' +
               "(in real use the code is printed on the table — tap one to test)</p>" +
               '<div class="demo-codes">' + freeTables.map(function (t) {
-                return '<button onclick="TTUI.scanDemo(\'' + esc(t.code) + '\')">Table ' + t.no +
+                return '<button onclick="TTUI.scanDemo(\'' + esc(t.code) + '\',\'' + hotel.id + '\')">Table ' + t.no +
                   " · " + esc(t.code) + "</button>";
               }).join("") + "</div>"
             : "") + "</div>";
       }
       h += '<div class="btn-row">' +
-        (within && !e.arrivedAt ? '<button class="btn btn-gold" onclick="TTUI.checkIn()">I\'m here</button>' : "") +
-        '<button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>' +
+        (within && !e.arrivedAt ? '<button class="btn btn-gold" onclick="TTUI.checkIn(\'' + hotel.id + '\')">I\'m here</button>' : "") +
+        '<button class="btn btn-danger" onclick="TTUI.cancel(\'' + hotel.id + '\')">Cancel token</button></div>' +
         '<p style="position:relative;z-index:1;font-size:12px;color:rgba(255,255,255,.75);margin-top:10px">' +
         (within ? "No table free or code not working? Tap I'm here and show your check-in code at the counter."
                 : "Reach near the hotel before the timer ends, or your token reschedules behind two parties.") +
         (e.misses ? " <b>Second missed call cancels the token.</b>" : "") + "</p>";
     } else {
-      h += '<div class="btn-row"><button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>';
+      h += '<div class="btn-row"><button class="btn btn-danger" onclick="TTUI.cancel(\'' + hotel.id + '\')">Cancel token</button></div>';
     }
     return h + "</section>";
   }
 
-  function hotelCard(hotel, idx, myFound) {
+  function hotelCard(hotel, idx, myTokens) {
     var dist = distTo(hotel), d = TT.visibleDetails(hotel, dist, Date.now());
-    var mine = myFound && myFound.hotel.id === hotel.id;
+    var myFound = null;
+    (myTokens || []).forEach(function (f) { if (f.hotel.id === hotel.id) myFound = f; });
+    var mine = !!myFound;
     var party = partyChoice[hotel.id] || 2;
     var h = '<section class="card"><div class="hotelhead">' +
       '<div class="tile ' + HOTEL_TILES[idx % 4] + '">' + ICON[HOTEL_ICONS[idx % 4]] + "</div><div>" +
@@ -1598,15 +1790,16 @@ var TT = (function () {
       h += '<div class="actions"><button class="btn btn-ghost" disabled>Your token ' + esc(myFound.entry.tokenNo) +
         (myFound.entry.status === "seated" ? " is seated at Table " + (myFound.entry.tableNo || "—") : " is active here") +
         "</button></div>";
-    } else if (myFound) {
-      h += '<div class="actions"><button class="btn btn-ghost" disabled>Cancel your active token to book here</button></div>';
     } else if (d.bookingStatus === "paused" || d.bookingStatus === "closed") {
       h += '<div class="actions"><button class="btn btn-ghost" disabled>' +
         (d.bookingStatus === "paused" ? "Booking paused — try again soon" : "Booking closed") + "</button></div>";
     } else {
-      h += '<div class="actions"><div class="party"><button onclick="TTUI.party(\'' + hotel.id + ',-1)" aria-label="Fewer people">−</button>' +
-        "<span>" + party + (party === 1 ? " person" : " people") + "</span>" +
-        '<button onclick="TTUI.party(\'' + hotel.id + ',1)" aria-label="More people">+</button></div>' +
+      h += '<div class="actions"><div class="party"><button type="button" onclick="TTUI.party(\'' + hotel.id + '\',-1)" aria-label="Fewer people">−</button>' +
+        '<input id="party-' + hotel.id + '" type="number" inputmode="numeric" min="1" max="12" value="' + party + '" ' +
+        'aria-label="How many members" oninput="TTUI.partyInput(\'' + hotel.id + '\',this.value)" ' +
+        'onchange="TTUI.partySet(\'' + hotel.id + '\',this.value)">' +
+        "<span>people</span>" +
+        '<button type="button" onclick="TTUI.party(\'' + hotel.id + '\',1)" aria-label="More people">+</button></div>' +
         '<button class="btn ' + (d.locked ? "btn-primary" : "btn-warm") + '" onclick="TTUI.book(\'' + hotel.id + '\')">Book token</button></div>';
     }
     return h + "</section>";
@@ -1614,33 +1807,35 @@ var TT = (function () {
   function stat(v, l) { return '<div class="stat"><b>' + esc(v) + "</b><span>" + l + "</span></div>"; }
 
   function customerView() {
-    var myFound = TT.currentTokenFor(state, session.customerId);
-    return stepsCard() + locationCard() + myTokenCard() +
+    var myTokens = TT.tokensFor(state, session.customerId);
+    return stepsCard() + locationCard() + myTokensCards() +
       '<div class="sechead"><h2>Hotels near you</h2><span>Book from anywhere</span></div>' +
-      '<div class="hotels">' + state.hotels.map(function (h, i) { return hotelCard(h, i, myFound); }).join("") + "</div>" +
+      '<div class="hotels">' + state.hotels.map(function (h, i) { return hotelCard(h, i, myTokens); }).join("") + "</div>" +
       footer();
   }
   function myTokenView() {
-    var found = TT.currentTokenFor(state, session.customerId);
-    if (!found) {
+    var found = TT.tokensFor(state, session.customerId);
+    if (!found.length) {
       return '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
         "<p style='margin-top:10px'><b>No active token.</b><br>Book a token from Home — from your office or anywhere.</p></div>" +
         '<button class="btn btn-primary" onclick="TTUI.goTab(\'home\')">See hotels</button></div>' + stepsCard() + footer();
     }
-    return locationCard() + myTokenCard() +
-      secureNote("<b>Your check-in code is private.</b> Show it only at the hotel counter. " +
-        "The owner seats you only after verifying this code, so nobody else can take your table.") + footer();
+    return locationCard() + myTokensCards() +
+      secureNote("<b>Your check-in codes are private.</b> Show each code only at that hotel counter. " +
+        "One token per hotel — you can hold tokens at many hotels together.") + footer();
   }
   function profileView() {
     var initial = esc((session.name || "T").trim().charAt(0).toUpperCase());
     return '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
-      "<h2 style='margin:0'>" + esc(session.name) + '</h2><p class="sub">Mobile ' +
-      esc(TT.maskMobile(session.mobile || session.customerId)) + "</p></div></div></div>" +
+      "<h2 style='margin:0'>" + esc(session.name) + '</h2><p class="sub">' +
+      esc(session.contactType === "email" ? "Email " : "Phone ") +
+      esc(session.contactMasked || TT.maskMobile(session.mobile || session.customerId)) +
+      " · " + TT.tokensFor(state, session.customerId).length + " active token(s)</p></div></div></div>" +
       '<div class="card"><h2>Security</h2><ul class="sec-list">' +
       "<li>" + ICON.shield + "<div><b>Screenshot protection</b><br><span class='sub'>In the Android app, screenshots, screen recording and recents preview are blocked. On web/iPhone the content hides when you switch away.</span></div></li>" +
       "<li>" + ICON.shield + "<div><b>Auto-lock</b><br><span class='sub'>The app locks after 10 minutes without use.</span></div></li>" +
       "<li>" + ICON.shield + "<div><b>Private check-in code</b><br><span class='sub'>Only you see your code. The owner must verify it to seat you.</span></div></li>" +
-      "<li>" + ICON.shield + "<div><b>Masked mobile number</b><br><span class='sub'>Your full number is never shown in the app.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Masked Email ID / phone + PIN login</b><br><span class='sub'>Your full contact is never shown and your PIN is stored only as a secure hash.</span></div></li>" +
       "</ul></div>" +
       '<div class="card"><h2>Demo controls</h2><p class="sub">Reset restores the seeded demo queues on this device.</p>' +
       '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button></div></div>' +
@@ -1690,9 +1885,11 @@ var TT = (function () {
       segBtn("bookingStatus", "paused", "Paused", o.bookingStatus) +
       segBtn("bookingStatus", "closed", "Closed", o.bookingStatus, true) + "</div></div>" +
       '<div class="upd-group"><b>Walk-in guest</b><p>Add a guest who came directly to the counter.</p>' +
-      '<div class="stepper"><button onclick="TTUI.walkInParty(-1)" aria-label="Fewer people">−</button>' +
-      "<b>" + walkInPartyChoice + (walkInPartyChoice === 1 ? " person" : " people") + "</b>" +
-      '<button onclick="TTUI.walkInParty(1)" aria-label="More people">+</button></div>' +
+      '<div class="stepper"><button type="button" onclick="TTUI.walkInParty(-1)" aria-label="Fewer people">−</button>' +
+      '<input id="walkInPartyInput" type="number" inputmode="numeric" min="1" max="12" value="' + walkInPartyChoice + '" ' +
+      'aria-label="Walk-in party members" oninput="TTUI.walkInPartyInput(this.value)" onchange="TTUI.walkInPartySet(this.value)">' +
+      "<span>people</span>" +
+      '<button type="button" onclick="TTUI.walkInParty(1)" aria-label="More people">+</button></div>' +
       '<div class="owner-tools"><button class="btn btn-gold btn-sm" onclick="TTUI.addWalkIn()">Add walk-in token</button></div></div>' +
       '<p class="sub" style="margin-top:12px">' + esc(when) + ". Changes save immediately.</p></div>";
   }
@@ -1839,8 +2036,23 @@ var TT = (function () {
   function maybeReactivate(quiet) {
     if (!session || session.role !== "customer" || session.locked) return;
     var r = TT.reactivateIfWithin(state, session.customerId, distMap());
-    if (r.ok) { save(); if (!quiet) toast("Welcome back near the hotel — token " + r.entry.tokenNo +
-      " reactivated at position #" + r.position.waitingPos + "."); }
+    if (r.ok) { save(); if (!quiet) (r.reactivated || [r]).forEach(function (x) {
+      toast("Welcome back near " + x.hotel.name + " — token " + x.entry.tokenNo +
+        " reactivated at position #" + x.position.waitingPos + "."); }); }
+  }
+  function customerPinAttempt(customerId, pin, verifyFn) {
+    var locks = pinLocks(), key = "cust:" + customerId;
+    var rec = locks[key] || TT.pinRecord(), now = Date.now();
+    var remain = TT.pinLockRemainingMs(rec, now);
+    if (remain > 0) return { ok: false, locked: true,
+      error: "Login is locked. Try again in " + Math.ceil(remain / 60000) + " minute(s)." };
+    var ok = verifyFn();
+    var r = TT.registerPinResult(rec, ok, now);
+    locks[key] = r.rec; savePinLocks(locks);
+    if (ok) return { ok: true };
+    return { ok: false, locked: !!r.locked,
+      error: r.locked ? "Too many wrong PINs. Login is locked for 5 minutes."
+        : "Wrong PIN. " + r.failsLeft + " attempt(s) left before lockout." };
   }
   function startGps() {
     if (!navigator.geolocation) { loc.gpsError = "GPS is not available on this device/browser."; render(); return; }
@@ -1870,13 +2082,33 @@ var TT = (function () {
     goTab: function (t) { customerTab = t; touch(); render(); },
     customerLogin: function () {
       var name = document.getElementById("cName").value.trim().replace(/\s+/g, " ");
-      var mobile = document.getElementById("cMobile").value.replace(/\D/g, "").slice(-10);
-      if (!TT.validName(name)) return loginError("Please enter your name (letters only).");
-      if (!TT.validMobile(mobile)) return loginError("Please enter a valid 10-digit mobile number.");
-      session = { role: "customer", name: name, mobile: mobile,
-        customerId: "cust-" + mobile, lastActive: Date.now(), locked: false };
+      var contact = document.getElementById("cContact").value.trim();
+      var pin = document.getElementById("cPin").value.trim();
+      var pin2 = document.getElementById("cPin2").value.trim();
+      var parsed = TT.parseContact(contact);
+      if (!parsed) return loginError("Please enter a valid Email ID or 10-digit phone number.");
+      var acct = TT.customerAccount(state, parsed.id);
+      var r;
+      if (acct && acct.pinHash) {
+        if (!TT.validPin(pin)) return loginError("Please enter your PIN.");
+        var attempt = customerPinAttempt(parsed.id, pin, function () {
+          return TT.verifyCustomerPin(state, parsed.id, pin);
+        });
+        if (!attempt.ok) return loginError(attempt.error);
+        r = { ok: true, customer: TT.publicCustomer(acct) };
+      } else {
+        r = TT.customerAuth(state,
+          { name: name, contact: contact, pin: pin, confirmPin: pin2 }, Date.now());
+        if (!r.ok) return loginError(r.error);
+        save();
+      }
+      session = { role: "customer", name: r.customer.name,
+        customerId: r.customer.id, contactType: r.customer.contactType,
+        contactMasked: r.customer.contactMasked,
+        mobile: parsed.type === "phone" ? parsed.value : "",
+        lastActive: Date.now(), locked: false, needsPinSetup: false };
       customerTab = "home"; saveSession(); maybeReactivate(true); render();
-      toast("Welcome, " + name + ". Book a token from anywhere.");
+      toast("Welcome, " + session.name + ". Book a token from anywhere.");
     },
     ownerLogin: function () {
       var hotelId = document.getElementById("oHotel").value;
@@ -1893,11 +2125,22 @@ var TT = (function () {
         if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
         var r = ownerPinAttempt(session.hotelId, pin);
         if (!r.ok) return loginError(r.error);
+      } else if (session.needsPinSetup) {
+        var newPin = document.getElementById("cPin").value.trim();
+        var newPin2 = document.getElementById("cPin2").value.trim();
+        var set = TT.setCustomerPin(state, session.customerId, newPin, newPin2,
+          { name: session.name, contactType: session.contactType,
+            contactMasked: session.contactMasked }, Date.now());
+        if (!set.ok) return loginError(set.error);
+        save(); session.needsPinSetup = false;
+        toast("PIN set. Your account is protected now.");
       } else {
-        var mobile = document.getElementById("cMobile").value.replace(/\D/g, "").slice(-10);
-        if (!TT.validMobile(mobile) || "cust-" + mobile !== session.customerId)
-          return loginError("That mobile number does not match this account.");
-        session.mobile = mobile;
+        var pin = document.getElementById("cPin").value.trim();
+        if (!TT.validPin(pin)) return loginError("Please enter your PIN.");
+        var attempt = customerPinAttempt(session.customerId, pin, function () {
+          return TT.verifyCustomerPin(state, session.customerId, pin);
+        });
+        if (!attempt.ok) return loginError(attempt.error);
       }
       session.locked = false; session.lastActive = Date.now(); saveSession(); render();
       toast("Unlocked. Welcome back.");
@@ -1918,10 +2161,26 @@ var TT = (function () {
     party: function (hotelId, delta) {
       partyChoice[hotelId] = Math.max(1, Math.min(12, (partyChoice[hotelId] || 2) + delta)); touch(); render();
     },
+    partyInput: function (hotelId, value) {
+      var n = parseInt(value, 10);
+      if (isFinite(n)) partyChoice[hotelId] = Math.max(1, Math.min(12, n));
+      touch();
+    },
+    partySet: function (hotelId, value) {
+      var n = parseInt(value, 10);
+      partyChoice[hotelId] = isFinite(n) ? Math.max(1, Math.min(12, n)) : 2;
+      touch(); render();
+    },
     book: function (hotelId) {
       touch();
+      var input = document.getElementById("party-" + hotelId);
+      if (input) {
+        var typed = parseInt(input.value, 10);
+        if (isFinite(typed)) partyChoice[hotelId] = Math.max(1, Math.min(12, typed));
+      }
       var r = TT.bookToken(state, hotelId,
-        { id: session.customerId, name: session.name, mobile: session.mobile },
+        { id: session.customerId, name: session.name, mobile: session.mobile,
+          contactMasked: session.contactMasked },
         partyChoice[hotelId] || 2, Date.now());
       if (!r.ok) return toast(r.error);
       customerTab = "token";
@@ -1929,42 +2188,42 @@ var TT = (function () {
       afterChange("Token " + r.entry.tokenNo + " booked at " + r.hotel.name + ". Your check-in code is on My Token." +
         (TT.isWithin(dist) ? " Live queue is open." : " Live queue opens near the hotel."));
     },
-    checkIn: function () {
+    checkIn: function (hotelId) {
       touch();
-      var r = TT.checkIn(state, session.customerId, distMap(), Date.now());
+      var r = TT.checkIn(state, session.customerId, distMap(), Date.now(), hotelId);
       if (!r.ok) { save(); render(); return toast(r.error); }
       afterChange("You reached in time. Scan the table code at " + r.hotel.name + " to get seated.");
     },
-    cancel: function () {
+    cancel: function (hotelId) {
       touch();
-      var r = TT.cancelToken(state, session.customerId, Date.now());
+      var r = TT.cancelToken(state, session.customerId, Date.now(), hotelId);
       afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." +
         (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
     },
-    scanTable: function () {
+    scanTable: function (hotelId) {
       touch();
-      var input = document.getElementById("tableCode");
+      var input = document.getElementById("tableCode-" + hotelId);
       var r = TT.scanTableCode(state, session.customerId, input ? input.value : "",
-        distMap(), Date.now());
+        distMap(), Date.now(), hotelId);
       if (!r.ok) { save(); render(); return toast(r.error); }
       afterChange("Table code accepted. You are seated at Table " + r.table.no + " in " +
         r.hotel.name + ". Crowd is now " + r.crowd + ", " + r.tablesFree + " of " +
         r.tablesTotal + " tables free." +
         (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
     },
-    scanDemo: function (code) {
+    scanDemo: function (code, hotelId) {
       touch();
-      var r = TT.scanTableCode(state, session.customerId, code, distMap(), Date.now());
+      var r = TT.scanTableCode(state, session.customerId, code, distMap(), Date.now(), hotelId);
       if (!r.ok) { save(); render(); return toast(r.error); }
       afterChange("Demo table code accepted. Seated at Table " + r.table.no + ". Crowd is now " +
         r.crowd + ", " + r.tablesFree + " of " + r.tablesTotal + " tables free." +
         (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
     },
-    finishTable: function () {
+    finishTable: function (hotelId) {
       touch();
-      var input = document.getElementById("finishCode");
+      var input = document.getElementById("finishCode-" + hotelId);
       var r = TT.finishTable(state, session.customerId,
-        input && input.value.trim() ? input.value : null, Date.now());
+        input && input.value.trim() ? input.value : null, Date.now(), hotelId);
       if (!r.ok) return toast(r.error);
       customerTab = "home";
       afterChange("Thank you. Table " + r.tableNo + " is free now. Crowd is " + r.crowd + "." +
@@ -2086,8 +2345,23 @@ var TT = (function () {
       walkInPartyChoice = Math.max(1, Math.min(12, walkInPartyChoice + delta));
       render();
     },
+    walkInPartyInput: function (value) {
+      var n = parseInt(value, 10);
+      if (isFinite(n)) walkInPartyChoice = Math.max(1, Math.min(12, n));
+      touch();
+    },
+    walkInPartySet: function (value) {
+      var n = parseInt(value, 10);
+      walkInPartyChoice = isFinite(n) ? Math.max(1, Math.min(12, n)) : 2;
+      touch(); render();
+    },
     addWalkIn: function () {
       touch();
+      var input = document.getElementById("walkInPartyInput");
+      if (input) {
+        var typed = parseInt(input.value, 10);
+        if (isFinite(typed)) walkInPartyChoice = Math.max(1, Math.min(12, typed));
+      }
       var r = TT.addWalkIn(state, session.hotelId, walkInPartyChoice, Date.now());
       afterChange(r.ok
         ? "Walk-in token " + r.entry.tokenNo + " added for " + r.entry.partySize +
@@ -2105,7 +2379,9 @@ var TT = (function () {
     },
     resetDemo: function () {
       touch();
-      state = TT.seedState(Date.now()); lastCalledId = null;
+      var customers = state.customers || {};
+      state = TT.seedState(Date.now()); state.customers = customers;
+      lastCalledIds = {};
       afterChange("Demo queues reset.");
     }
   };
@@ -2152,20 +2428,28 @@ var TT = (function () {
     if (handleExpiryEvents(TT.expireCalled(state, Date.now()))) return;
     if (!session || session.locked) return;
     if (session.role === "customer") {
-      var found = TT.activeTokenFor(state, session.customerId);
-      if (found && found.entry.status === "called" && !found.entry.arrivedAt) {
-        var t = document.getElementById("holdTime");
-        if (t) t.textContent = mmss(Math.max(0, found.entry.holdUntil - Date.now()));
-        if (lastCalledId !== found.entry.id) {
-          lastCalledId = found.entry.id;
-          var b = document.getElementById("calledBanner");
-          if (b) b.classList.add("show");
-          toast("Your token " + found.entry.tokenNo + " is called — reach near the hotel within 5 minutes.");
-        }
-      } else if (found && found.entry.status === "rescheduled") {
-        var before = found.entry.status;
+      var mine = TT.tokensFor(state, session.customerId);
+      var anyRescheduled = false;
+      mine.forEach(function (found) {
+        if (found.entry.status === "called" && !found.entry.arrivedAt) {
+          var t = document.getElementById("holdTime-" + found.hotel.id);
+          if (t) t.textContent = mmss(Math.max(0, found.entry.holdUntil - Date.now()));
+          if (!lastCalledIds[found.entry.id]) {
+            lastCalledIds[found.entry.id] = true;
+            var b = document.getElementById("calledBanner-" + found.hotel.id);
+            if (b) b.classList.add("show");
+            toast("Your token " + found.entry.tokenNo + " at " + found.hotel.name +
+              " is called — reach near the hotel within 5 minutes.");
+          }
+        } else if (found.entry.status === "rescheduled") anyRescheduled = true;
+      });
+      if (anyRescheduled) {
+        var beforeCount = mine.filter(function (f) {
+          return f.entry.status === "rescheduled"; }).length;
         maybeReactivate(false);
-        if (found.entry.status !== before) render();
+        var afterCount = TT.tokensFor(state, session.customerId).filter(function (f) {
+          return f.entry.status === "rescheduled"; }).length;
+        if (afterCount !== beforeCount) render();
       }
     } else if (session.role === "owner") {
       var hotel = TT.hotelById(state, session.hotelId);
