@@ -1,4 +1,4 @@
-// TokenTable by WaitLess v4.7.0 — zero-dependency Node server.
+// TokenTable by WaitLess v4.8.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -11,6 +11,7 @@
 // add a database and real owner authentication before a real restaurant.
 "use strict";
 const http = require("http");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -40,7 +41,7 @@ function send(res, code, body, type) {
   res.writeHead(code, Object.assign({}, SECURITY_HEADERS, {
     "Content-Type": type || "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Payment-Secret",
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS"
   }));
   res.end(body);
@@ -78,14 +79,17 @@ function customerEntry(e) {
   delete out.reservedTableId;
   return out;
 }
-function ownerQueueEntry(e) {
+function ownerQueueEntry(e, hotel) {
   // The owner never sees check-in codes or full customer ids/mobiles.
   return { id: e.id, tokenNo: e.tokenNo, name: e.name, partySize: e.partySize,
-    mobileMasked: e.mobileMasked || "•••••", status: e.status, misses: e.misses,
+    mobileMasked: e.mobileMasked || "•••••",
+    paymentContactMasked: TT.paymentMaskedContact(e),
+    status: e.status, misses: e.misses,
     holdUntil: e.holdUntil, arrivedAt: e.arrivedAt, walkIn: TT.isWalkIn(e),
     tableNo: e.tableNo || null,
     bill: e.bill ? { amount: e.bill.amount, status: e.bill.status,
-      method: e.bill.method } : null };
+      method: e.bill.method, utr: e.bill.utr || null,
+      tokenRef: hotel ? TT.tokenRefFor(hotel, e) : (e.bill.tokenRef || null) } : null };
 }
 function ownerAuth(hotelId, pin, now) {
   const hotel = TT.hotelById(state, hotelId);
@@ -104,6 +108,17 @@ function ownerAuth(hotelId, pin, now) {
   return { ok: true, hotel };
 }
 function str(v, max) { return typeof v === "string" ? v.slice(0, max || 80) : ""; }
+// Payment-gateway webhook shared secret. Set PAYMENT_WEBHOOK_SECRET in
+// production; the demo default below is documented in README and must be
+// changed before connecting a real gateway.
+const PAYMENT_WEBHOOK_SECRET = process.env.PAYMENT_WEBHOOK_SECRET ||
+  "tokentable-demo-webhook-secret";
+function webhookSecretOk(req) {
+  const given = String(req.headers["x-payment-secret"] || "");
+  const a = crypto.createHash("sha256").update(given).digest();
+  const b = crypto.createHash("sha256").update(PAYMENT_WEBHOOK_SECRET).digest();
+  return crypto.timingSafeEqual(a, b);
+}
 function resolveCustomer(body) {
   const parsed = body.contact ? TT.parseContact(str(body.contact, 60)) : null;
   if (parsed) return { id: parsed.id, name: str(body.name, 40) || "Customer",
@@ -135,7 +150,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(res, 200, html, "text/html; charset=utf-8");
   if (req.method === "GET" && url.pathname === "/api/health")
-    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.7.0" });
+    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.8.0" });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
     const lat = parseFloat(url.searchParams.get("lat")), lon = parseFloat(url.searchParams.get("lon"));
     const dist = parseFloat(url.searchParams.get("dist"));
@@ -145,6 +160,29 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "POST") {
     const body = await readBody(req);
+    if (url.pathname === "/api/payment-webhook") {
+      // Gateway/PSP credit notification: verified SUCCESS for a tokenRef
+      // automatically releases the token, frees the table and auto-calls
+      // the next token. Duplicate webhooks are idempotent.
+      if (!webhookSecretOk(req))
+        return json(res, 401, { ok: false, code: "bad-secret",
+          error: "Invalid payment webhook secret." });
+      const r = TT.paymentWebhook(state, {
+        tokenRef: str(body.tokenRef, 40), amount: body.amount,
+        status: str(body.status, 20), utr: str(body.utr, 30) }, now);
+      if (!r.ok) {
+        const code = r.code === "unknown-token" ? 404
+          : r.code === "amount-mismatch" || r.code === "no-bill-due" ? 409 : 400;
+        return json(res, code, { ok: false, code: r.code, error: r.error });
+      }
+      return json(res, 200, { ok: true, duplicate: !!r.duplicate,
+        released: !!r.released, tableFree: true,
+        tokenNo: r.entry.tokenNo, tableNo: r.tableNo,
+        amount: r.bill.amount, method: r.bill.method,
+        utr: r.bill.utr || null, tokenRef: r.bill.tokenRef,
+        receipt: r.receipt, autoCalled: r.autoCalled || null,
+        autoCalledAlert: r.autoCalledAlert || null });
+    }
     const customer = resolveCustomer(body);
     const customerId = customer.id;
     const distMap = {};
@@ -240,7 +278,7 @@ const server = http.createServer(async (req, res) => {
         break;
       case "/api/pay-intent": {
         r = TT.customerPayIntent(state, customerId, str(body.hotelId, 10),
-          str(body.method, 10), now);
+          str(body.method, 10), now, str(body.utr, 30));
         break;
       }
       case "/api/my-tokens": {
@@ -309,7 +347,9 @@ const server = http.createServer(async (req, res) => {
         else if (url.pathname.endsWith("confirm-payment"))
           r = TT.confirmPayment(state, hotel.id, str(body.entryId, 20),
             str(body.method, 10), now);
-        else r = { ok: true, queue: TT.activeQueue(hotel).map(ownerQueueEntry),
+        else r = { ok: true, queue: TT.activeQueue(hotel).map((e) => ownerQueueEntry(e, hotel)),
+                   seated: hotel.queue.filter((e) => e.status === "seated")
+                     .map((e) => ownerQueueEntry(e, hotel)),
                    tables: TT.normalizeTables(hotel).map(ownerTable),
                    crowd: TT.effectiveCrowd(hotel).label,
                    seatedToday: hotel.seatedToday, noShowToday: hotel.noShowToday,
@@ -317,7 +357,7 @@ const server = http.createServer(async (req, res) => {
                    tablesFree: TT.tablesFreeCount(hotel), tablesTotal: TT.tablesTotal(hotel),
                    bookingStatus: TT.bookingStatusOf(hotel),
                    ownerUpdate: TT.ownerUpdateDetails(hotel, 0, now) };
-        if (r && r.entry) r = Object.assign({}, r, { entry: ownerQueueEntry(r.entry) });
+        if (r && r.entry) r = Object.assign({}, r, { entry: ownerQueueEntry(r.entry, hotel) });
         if (r && r.hotel) { r = Object.assign({}, r); delete r.hotel; }
         break;
       }
@@ -343,4 +383,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("TokenTable v4.7.0 listening on http://localhost:" + PORT));
+server.listen(PORT, () => console.log("TokenTable v4.8.0 listening on http://localhost:" + PORT));

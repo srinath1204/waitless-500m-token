@@ -342,6 +342,18 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
   background:linear-gradient(150deg,#F9E8BC,#D9A84E);box-shadow:0 8px 16px rgba(201,151,63,.4),inset 0 1px 0 rgba(255,255,255,.85)}
 .seat-select{padding:10px;border:1.5px solid #D8C6F2;border-radius:12px;background:linear-gradient(160deg,#fff,#F3ECFC);
   font-weight:700;color:#341763;min-height:44px;box-shadow:0 6px 13px rgba(58,27,99,.12)}
+.payqr{background:#fff;border-radius:16px;padding:14px;text-align:center;margin:12px auto;max-width:280px;box-shadow:0 12px 26px rgba(0,0,0,.28)}
+.payqr svg{display:block;margin:0 auto;width:100%;height:auto}
+.payqr .payqr-cap{color:#341763;font-weight:800;font-size:13px;margin-top:8px;line-height:1.5}
+.paydetails{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0}
+.paydetails div{background:rgba(255,255,255,.10);border:1px solid rgba(232,201,138,.4);border-radius:12px;padding:9px 11px}
+.paydetails span{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:800}
+.paydetails b{color:#FFF7E8;font-size:15px;word-break:break-all}
+.utr-row{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+.utr-input{flex:1;min-width:170px;padding:13px 14px;border-radius:14px;border:1.5px solid rgba(232,201,138,.6);background:rgba(21,12,43,.55);color:#FFF7E8;font-size:15px;font-weight:700;letter-spacing:.6px;outline:none;min-height:52px}
+.utr-input::placeholder{color:rgba(255,255,255,.45);font-weight:600;letter-spacing:0}
+.paypending{background:#FFF7E8;border:1.5px solid #D9A84E;border-radius:14px;padding:12px 14px;margin-top:10px;color:#3A2703;font-size:13.5px;line-height:1.6;width:100%}
+.paypending b{color:#341763}
 .print-codes{margin-top:14px;border:1.5px dashed #CDBCE6;border-radius:16px;padding:13px;background:#FCFAFF}
 .print-codes summary{font-weight:800;color:#341763;cursor:pointer;min-height:28px}
 .print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:11px}
@@ -399,7 +411,7 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.7.0</span>
+      <span class="ver">v4.8.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -794,25 +806,61 @@ var TT = (function () {
     return { ok: true, hotel: hotel, generatedPin: pin, demo: true };
   }
 
-  /* ---- bill settlement (v4.5.0) ----
-     Seated -> owner sets bill -> customer pays GPay (UPI intent to the
-     hotel's own UPI ID; the app never touches money) or cash at counter
-     -> payment pending -> owner confirms received -> token released,
-     table FREE automatically, next token auto-calls. */
+  /* ---- bill settlement (v4.5.0, payment-token integration v4.8.0) ----
+     Seated -> owner sets bill -> customer pays by scanning the in-app
+     payment QR (or Pay with GPay button) / cash at counter. The UPI
+     payload carries the token number (tn) and a unique token reference
+     (tr), so the hotel/gateway knows exactly which token/table paid.
+     A verified gateway webhook (or owner confirm / demo simulate) then
+     releases the token, frees the table and auto-calls the next token
+     with its table alert — no owner tap needed on the webhook path.
+     The app itself never touches money. */
   function validUpiId(id) {
     return /^[A-Za-z0-9.\-_]{2,}@[A-Za-z][A-Za-z0-9]{1,}$/.test(String(id || "").trim());
   }
   function billOf(entry) {
     if (!entry.bill) entry.bill = { amount: null, status: "none", method: null,
-      setAt: null, paidAt: null };
+      setAt: null, paidAt: null, utr: null, tokenRef: null, via: null };
+    if (entry.bill.utr === undefined) entry.bill.utr = null;
+    if (entry.bill.tokenRef === undefined) entry.bill.tokenRef = null;
+    if (entry.bill.via === undefined) entry.bill.via = null;
     return entry.bill;
   }
-  function upiPayLink(hotel, amount) {
+  // Unique payment reference for one token, carried in the UPI tr field
+  // and matched by the payment webhook. Alphanumeric + dashes, <= 35 chars.
+  function tokenRefFor(hotel, entry) {
+    if (!hotel || !entry) return null;
+    var bill = billOf(entry);
+    if (bill.tokenRef) return bill.tokenRef;
+    var ref = "TT-" + String(hotel.prefix || hotel.id || "H").replace(/[^A-Za-z0-9]/g, "") +
+      "-" + String(entry.tokenNo || "").replace(/[^A-Za-z0-9]/g, "") +
+      "-" + String(entry.id || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    return ref.slice(0, 35);
+  }
+  // Owner-facing masked contact for payment matching: phone shows only
+  // the last 4 digits (••••1234); email stays masked as before.
+  function paymentMaskedContact(entry) {
+    var d = String((entry && entry.mobileMasked) || "").replace(/\D/g, "");
+    if (d.length >= 4) return "••••" + d.slice(-4);
+    return (entry && entry.mobileMasked) || "•••••";
+  }
+  function validUtr(utr) {
+    return /^[A-Za-z0-9]{6,22}$/.test(String(utr || "").trim());
+  }
+  function upiPayLink(hotel, amount, entry) {
     if (!hotel || !validUpiId(hotel.upiId) || !(amount > 0)) return null;
-    return "upi://pay?pa=" + encodeURIComponent(hotel.upiId) +
+    var link = "upi://pay?pa=" + encodeURIComponent(hotel.upiId) +
       "&pn=" + encodeURIComponent(hotel.name) +
       "&am=" + encodeURIComponent(Number(amount).toFixed(2)) +
-      "&cu=INR&tn=" + encodeURIComponent("TokenTable bill at " + hotel.name);
+      "&cu=INR";
+    if (entry) {
+      link += "&tn=" + encodeURIComponent("Token " + entry.tokenNo +
+        (entry.tableNo ? " Table " + entry.tableNo : "")) +
+        "&tr=" + encodeURIComponent(tokenRefFor(hotel, entry));
+    } else {
+      link += "&tn=" + encodeURIComponent("TokenTable bill at " + hotel.name);
+    }
+    return link;
   }
   function setHotelUpiId(state, hotelId, upiId) {
     var hotel = hotelById(state, hotelId);
@@ -839,11 +887,12 @@ var TT = (function () {
       return { ok: false, error: "Please enter the bill amount in rupees (example: 450)." };
     var bill = billOf(entry);
     if (bill.status === "paid") return { ok: false, error: "Bill already paid." };
-    bill.amount = amt; bill.status = "due"; bill.method = null;
+    bill.amount = amt; bill.status = "due"; bill.method = null; bill.utr = null;
+    bill.tokenRef = tokenRefFor(hotel, entry);
     bill.setAt = now || Date.now();
     return { ok: true, hotel: hotel, entry: entry, bill: bill };
   }
-  function customerPayIntent(state, customerId, hotelId, method, now) {
+  function customerPayIntent(state, customerId, hotelId, method, now, utr) {
     var found = tokenForHotel(state, customerId, hotelId);
     if (!found || found.entry.status !== "seated")
       return { ok: false, error: "You are not seated at this hotel." };
@@ -855,17 +904,24 @@ var TT = (function () {
       return { ok: false, error: "Please choose GPay (UPI) or Cash." };
     if (method === "upi" && !validUpiId(found.hotel.upiId))
       return { ok: false, error: "This hotel has not set a UPI ID yet. Please pay cash at the counter." };
+    var cleanUtr = String(utr || "").trim();
+    if (cleanUtr && !validUtr(cleanUtr))
+      return { ok: false, code: "bad-utr",
+        error: "UTR / reference looks wrong. Enter the 6 to 22 letter/number reference from GPay, or leave it empty." };
     bill.status = method === "upi" ? "pending-upi" : "pending-cash";
     bill.method = method; bill.intentAt = now || Date.now();
+    if (cleanUtr) bill.utr = cleanUtr;
+    if (!bill.tokenRef) bill.tokenRef = tokenRefFor(found.hotel, found.entry);
     return { ok: true, hotel: found.hotel, entry: found.entry, bill: bill,
-             upiLink: method === "upi" ? upiPayLink(found.hotel, bill.amount) : null };
+             upiLink: method === "upi" ? upiPayLink(found.hotel, bill.amount, found.entry) : null };
   }
-  function confirmPayment(state, hotelId, entryId, method, now) {
+  function confirmPayment(state, hotelId, entryId, method, now, opts) {
     var hotel = hotelById(state, hotelId);
     if (!hotel) return { ok: false, error: "Hotel not found." };
     var entry = seatedEntryById(hotel, entryId);
     if (!entry) return { ok: false, error: "Seated token not found." };
     now = now || Date.now();
+    opts = opts || {};
     var bill = billOf(entry);
     if (!bill.amount || bill.status === "none")
       return { ok: false, error: "Set the bill amount first, then confirm payment." };
@@ -873,6 +929,9 @@ var TT = (function () {
     bill.status = "paid";
     bill.method = method === "upi" || method === "cash" ? method : (bill.method || "cash");
     bill.paidAt = now;
+    if (opts.utr) bill.utr = String(opts.utr).trim();
+    bill.via = opts.via || "owner-confirm";
+    if (!bill.tokenRef) bill.tokenRef = tokenRefFor(hotel, entry);
     var table = entry.tableId ? tableById(hotel, entry.tableId) : null;
     var tableNo = table ? table.no : entry.tableNo;
     if (table) freeTable(hotel, table);
@@ -880,17 +939,350 @@ var TT = (function () {
     var autoCalled = maybeAutoCall(state, hotel, now);
     return { ok: true, hotel: hotel, entry: entry, bill: bill, tableNo: tableNo,
       receipt: { customerId: entry.customerId, hotelName: hotel.name, tokenNo: entry.tokenNo, tableNo: tableNo,
-        amount: bill.amount, method: bill.method, paidAt: now },
+        amount: bill.amount, method: bill.method, paidAt: now,
+        utr: bill.utr || null, tokenRef: bill.tokenRef },
       autoCalled: autoCalled ? autoCalled.tokenNo : null,
       autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
       crowd: effectiveCrowd(hotel).label,
       tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
   }
+  // Verified payment-gateway webhook: the gateway/PSP tells us the money
+  // for this tokenRef was credited. Matching token + exact bill amount +
+  // SUCCESS automatically releases the token, frees the table and
+  // auto-calls the next token. Idempotent: a duplicate webhook for an
+  // already-paid token returns duplicate:true and frees/calls nothing.
+  function paymentWebhook(state, payload, now) {
+    payload = payload || {};
+    now = now || Date.now();
+    var ref = String(payload.tokenRef || "").trim();
+    if (!ref) return { ok: false, code: "missing-token-ref",
+      error: "tokenRef is required." };
+    var found = null;
+    for (var i = 0; i < state.hotels.length && !found; i++) {
+      var hotel = state.hotels[i];
+      for (var j = 0; j < hotel.queue.length; j++) {
+        var e = hotel.queue[j];
+        if (tokenRefFor(hotel, e) === ref) { found = { hotel: hotel, entry: e }; break; }
+      }
+    }
+    if (!found) return { ok: false, code: "unknown-token",
+      error: "No token found for this payment reference." };
+    var bill = billOf(found.entry);
+    var amt = Math.round(Number(payload.amount) * 100) / 100;
+    if (bill.status === "paid") {
+      if (isFinite(amt) && amt === bill.amount)
+        return { ok: true, duplicate: true, released: false, tableFree: true,
+          hotel: found.hotel, entry: found.entry, bill: bill,
+          tableNo: found.entry.tableNo,
+          receipt: { customerId: found.entry.customerId, hotelName: found.hotel.name,
+            tokenNo: found.entry.tokenNo, tableNo: found.entry.tableNo,
+            amount: bill.amount, method: bill.method, paidAt: bill.paidAt,
+            utr: bill.utr || null, tokenRef: bill.tokenRef || ref },
+          autoCalled: null, autoCalledAlert: null };
+      return { ok: false, code: "amount-mismatch",
+        error: "Payment amount does not match the bill for this token." };
+    }
+    if (String(payload.status || "").toUpperCase() !== "SUCCESS")
+      return { ok: false, code: "payment-not-success",
+        error: "Payment status is not SUCCESS. Token not released." };
+    if (found.entry.status !== "seated" || !bill.amount || bill.status === "none")
+      return { ok: false, code: "no-bill-due",
+        error: "No bill is due for this token. Token not released." };
+    if (!isFinite(amt) || amt !== bill.amount)
+      return { ok: false, code: "amount-mismatch",
+        error: "Payment amount does not match the bill for this token. Token not released." };
+    var utr = String(payload.utr || "").trim();
+    if (utr && !validUtr(utr))
+      return { ok: false, code: "bad-utr", error: "UTR / reference format is invalid." };
+    var r = confirmPayment(state, found.hotel.id, found.entry.id, "upi", now,
+      { utr: utr || null, via: payload.via || "gateway-webhook" });
+    if (!r.ok) return r;
+    r.released = true; r.tableFree = true; r.duplicate = false;
+    return r;
+  }
+  // One-device demo of the gateway webhook, from the owner console.
+  // Clearly labelled demo in the UI; runs the exact webhook settle path.
+  function simulateGpaySuccess(state, hotelId, entryId, now) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var entry = seatedEntryById(hotel, entryId);
+    if (!entry) return { ok: false, error: "Seated token not found." };
+    var bill = billOf(entry);
+    if (!bill.amount || bill.status === "none")
+      return { ok: false, error: "Set the bill amount first." };
+    if (bill.status === "paid") return { ok: false, error: "Bill already paid." };
+    var r = paymentWebhook(state, { tokenRef: tokenRefFor(hotel, entry),
+      amount: bill.amount, status: "SUCCESS",
+      utr: bill.utr || ("DEMO" + String(entry.id).replace(/\D/g, "") + "GPAY"),
+      via: "demo-simulate" }, now);
+    if (r.ok) r.demo = true;
+    return r;
+  }
+  // Latest paid receipt for a customer, derived from state so the
+  // customer sees it even when the owner/gateway settled on another
+  // screen or device.
+  function latestReceiptFor(state, customerId) {
+    var best = null;
+    state.hotels.forEach(function (hotel) {
+      hotel.queue.forEach(function (e) {
+        if (e.customerId === customerId && e.status === "done" &&
+            e.bill && e.bill.status === "paid") {
+          if (!best || (e.bill.paidAt || 0) > (best.paidAt || 0))
+            best = { customerId: e.customerId, hotelName: hotel.name,
+              tokenNo: e.tokenNo, tableNo: e.tableNo, amount: e.bill.amount,
+              method: e.bill.method, paidAt: e.bill.paidAt,
+              utr: e.bill.utr || null, tokenRef: e.bill.tokenRef || tokenRefFor(hotel, e) };
+        }
+      });
+    });
+    return best;
+  }
   function billDetailsFor(hotel, entry) {
     var bill = billOf(entry);
     return { amount: bill.amount, status: bill.status, method: bill.method,
+      tokenNo: entry.tokenNo, tableNo: entry.tableNo || null,
+      tokenRef: tokenRefFor(hotel, entry), utr: bill.utr || null,
+      upiId: validUpiId(hotel && hotel.upiId) ? hotel.upiId : null,
       upiIdSet: validUpiId(hotel && hotel.upiId),
-      upiLink: bill.amount ? upiPayLink(hotel, bill.amount) : null };
+      upiLink: bill.amount ? upiPayLink(hotel, bill.amount, entry) : null };
+  }
+
+  /* ---- inline QR encoder (v4.8.0) ----
+     Byte mode, error-correction level M, versions 1-10. No external
+     service or library: the payment QR is generated on the phone from
+     the UPI payload, so it works offline and leaks nothing. */
+  var QR_ECC_M = [null,
+    [10, [[1, 16]]], [16, [[1, 28]]], [26, [[1, 44]]], [18, [[2, 32]]],
+    [24, [[2, 43]]], [16, [[4, 27]]], [18, [[4, 31]]],
+    [22, [[2, 38], [2, 39]]], [22, [[3, 36], [2, 37]]],
+    [26, [[4, 43], [1, 44]]]];
+  var QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  var QR_REMAINDER = [0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0];
+  var qrExp = [], qrLog = [];
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { qrExp[i] = x; qrLog[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) qrExp[j] = qrExp[j - 255];
+  })();
+  function qrGfMul(a, b) { return a && b ? qrExp[qrLog[a] + qrLog[b]] : 0; }
+  function qrRsGenerator(deg) {
+    var poly = [1];
+    for (var i = 0; i < deg; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= qrGfMul(poly[j], qrExp[i]);
+        next[j + 1] ^= poly[j];
+      }
+      poly = next;
+    }
+    return poly; // coefficients, lowest degree first, leading 1 last
+  }
+  function qrRsRemainder(data, deg) {
+    var gen = qrRsGenerator(deg);
+    var rem = new Array(deg).fill(0);
+    data.forEach(function (b) {
+      var factor = b ^ rem.shift();
+      rem.push(0);
+      for (var i = 0; i < deg; i++) rem[i] ^= qrGfMul(gen[deg - 1 - i], factor);
+    });
+    return rem;
+  }
+  function qrUtf8(str) {
+    var bytes = [], s = String(str);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c >= 0xd800 && c < 0xdc00 && i + 1 < s.length) {
+        var cp = 0x10000 + ((c - 0xd800) << 10) + (s.charCodeAt(++i) - 0xdc00);
+        bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63),
+          0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return bytes;
+  }
+  function qrDataCodewords(bytes, version) {
+    var spec = QR_ECC_M[version], totalData = 0;
+    spec[1].forEach(function (g) { totalData += g[0] * g[1]; });
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+    push(0x4, 4);                       // byte mode
+    push(bytes.length, version >= 10 ? 16 : 8);
+    bytes.forEach(function (b) { push(b, 8); });
+    var cap = totalData * 8;
+    if (bits.length > cap) return null;
+    for (var t = Math.min(4, cap - bits.length); t > 0; t--) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var pads = [0xec, 0x11], pi = 0;
+    while (bits.length < cap) { push(pads[pi++ % 2], 8); }
+    var out = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var v = 0; for (var j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+      out.push(v);
+    }
+    return out;
+  }
+  function qrFinalBits(bytes, version) {
+    var spec = QR_ECC_M[version], ecLen = spec[0];
+    var data = qrDataCodewords(bytes, version);
+    if (!data) return null;
+    var blocks = [], pos = 0;
+    spec[1].forEach(function (g) {
+      for (var i = 0; i < g[0]; i++) {
+        var block = data.slice(pos, pos + g[1]); pos += g[1];
+        blocks.push({ data: block, ecc: qrRsRemainder(block, ecLen) });
+      }
+    });
+    var out = [], maxData = Math.max.apply(null, blocks.map(function (b) { return b.data.length; }));
+    for (var i = 0; i < maxData; i++)
+      blocks.forEach(function (b) { if (i < b.data.length) out.push(b.data[i]); });
+    for (var k = 0; k < ecLen; k++)
+      blocks.forEach(function (b) { out.push(b.ecc[k]); });
+    var bits = [];
+    out.forEach(function (b) { for (var i = 7; i >= 0; i--) bits.push((b >> i) & 1); });
+    for (var r = 0; r < QR_REMAINDER[version]; r++) bits.push(0);
+    return bits;
+  }
+  function qrBaseMatrix(version) {
+    var size = version * 4 + 17, m = [], fn = [];
+    for (var y = 0; y < size; y++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+    function set(x, y, v) { if (x >= 0 && x < size && y >= 0 && y < size) { m[y][x] = v; fn[y][x] = true; } }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, d !== 2 && d !== 4 ? 1 : 0);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    for (var i = 8; i < size - 8; i++) {
+      set(i, 6, i % 2 === 0 ? 1 : 0); set(6, i, i % 2 === 0 ? 1 : 0);
+    }
+    var centers = QR_ALIGN[version];
+    centers.forEach(function (cy) { centers.forEach(function (cx) {
+      if ((cx === 6 && cy === 6) || (cx === 6 && cy === size - 7) ||
+          (cx === size - 7 && cy === 6)) return;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+        set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
+    }); });
+    // reserve format information areas (filled after mask choice)
+    for (var f = 0; f < 9; f++) { set(f, 8, 0); set(8, f, 0); }
+    for (var g = 0; g < 8; g++) { set(size - 1 - g, 8, 0); set(8, size - 1 - g, 0); }
+    set(8, size - 8, 1); // dark module
+    if (version >= 7) {
+      var rem = version;
+      for (var v = 0; v < 12; v++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+      var vbits = (version << 12) | (rem & 0xfff);
+      for (var b = 0; b < 18; b++) {
+        var bit = (vbits >> b) & 1;
+        set(size - 11 + (b % 3), Math.floor(b / 3), bit);
+        set(Math.floor(b / 3), size - 11 + (b % 3), bit);
+      }
+    }
+    return { m: m, fn: fn, size: size };
+  }
+  function qrMaskBit(mask, x, y) {
+    switch (mask) {
+      case 0: return (x + y) % 2 === 0;
+      case 1: return y % 2 === 0;
+      case 2: return x % 3 === 0;
+      case 3: return (x + y) % 3 === 0;
+      case 4: return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0;
+      case 5: { var p = x * y; return p % 2 + p % 3 === 0; }
+      case 6: { var q = x * y; return (q % 2 + q % 3) % 2 === 0; }
+      default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+    }
+  }
+  function qrFormatBits(mask) {
+    var data = mask; // EC level M indicator bits are 00
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    return ((data << 10) | (rem & 0x3ff)) ^ 0x5412;
+  }
+  function qrDrawFormat(m, size, mask) {
+    var bits = qrFormatBits(mask);
+    function bit(i) { return (bits >> i) & 1; }
+    for (var i = 0; i <= 5; i++) m[8][i] = bit(i);
+    m[8][7] = bit(6); m[8][8] = bit(7); m[7][8] = bit(8);
+    for (var j = 9; j < 15; j++) m[14 - j][8] = bit(j);
+    for (var k = 0; k < 8; k++) m[8][size - 1 - k] = bit(k);
+    for (var l = 8; l < 15; l++) m[size - 15 + l][8] = bit(l);
+    m[size - 8][8] = 1;
+  }
+  function qrPenalty(m, size) {
+    var score = 0, x, y, run, color;
+    function runPenalty(line) {
+      var s = 0, c = line[0], n = 1;
+      for (var i = 1; i < line.length; i++) {
+        if (line[i] === c) n++;
+        else { if (n >= 5) s += n - 2; c = line[i]; n = 1; }
+      }
+      if (n >= 5) s += n - 2;
+      return s;
+    }
+    for (y = 0; y < size; y++) score += runPenalty(m[y]);
+    for (x = 0; x < size; x++) {
+      var col = []; for (y = 0; y < size; y++) col.push(m[y][x]);
+      score += runPenalty(col);
+    }
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++)
+      if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
+    var pat1 = [1,0,1,1,1,0,1,0,0,0,0], pat2 = [0,0,0,0,1,0,1,1,1,0,1];
+    function patPenalty(line) {
+      var s = 0;
+      for (var i = 0; i + 11 <= line.length; i++) {
+        var a = true, b = true;
+        for (var j = 0; j < 11; j++) {
+          if (line[i + j] !== pat1[j]) a = false;
+          if (line[i + j] !== pat2[j]) b = false;
+        }
+        if (a || b) s += 40;
+      }
+      return s;
+    }
+    for (y = 0; y < size; y++) score += patPenalty(m[y]);
+    for (x = 0; x < size; x++) {
+      var c2 = []; for (y = 0; y < size; y++) c2.push(m[y][x]);
+      score += patPenalty(c2);
+    }
+    var dark = 0;
+    m.forEach(function (row) { row.forEach(function (v) { dark += v; }); });
+    var pct = dark * 100 / (size * size);
+    score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return score;
+  }
+  // Returns {version, size, modules: [[0/1]]} or null if text too long.
+  function qrMatrix(text) {
+    var bytes = qrUtf8(text), version = 0, bits = null;
+    for (var v = 1; v <= 10; v++) {
+      bits = qrFinalBits(bytes, v);
+      if (bits) { version = v; break; }
+    }
+    if (!version) return null;
+    var best = null, bestScore = Infinity;
+    for (var mask = 0; mask < 8; mask++) {
+      var base = qrBaseMatrix(version), m = base.m, fn = base.fn, size = base.size;
+      var idx = 0, upward = true;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var vert = 0; vert < size; vert++) {
+          var y = upward ? size - 1 - vert : vert;
+          for (var dx = 0; dx < 2; dx++) {
+            var x = right - dx;
+            if (!fn[y][x]) {
+              var bit = idx < bits.length ? bits[idx++] : 0;
+              if (qrMaskBit(mask, x, y)) bit ^= 1;
+              m[y][x] = bit;
+            }
+          }
+        }
+        upward = !upward;
+      }
+      qrDrawFormat(m, size, mask);
+      var score = qrPenalty(m, size);
+      if (score < bestScore) { bestScore = score; best = m; }
+    }
+    return { version: version, size: version * 4 + 17, modules: best };
   }
 
   function haversineM(lat1, lon1, lat2, lon2) {
@@ -1677,7 +2069,7 @@ var TT = (function () {
       { kitchenDelayMins: 0, note: "Filter coffee counter is free",
         bookingStatus: "open", updatedMinsAgo: 22 }
     ];
-    var state = { version: 47, seq: 0, hotels: [], customers: {} };
+    var state = { version: 48, seq: 0, hotels: [], customers: {} };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
       var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
@@ -1753,7 +2145,7 @@ var TT = (function () {
         }
       });
     });
-    state.version = 47;
+    state.version = 48;
     return state;
   }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
@@ -1771,6 +2163,10 @@ var TT = (function () {
     generateOwnerPin: generateOwnerPin, registerHotel: registerHotel,
     changeOwnerPin: changeOwnerPin, resetOwnerPinDemo: resetOwnerPinDemo,
     validUpiId: validUpiId, billOf: billOf, upiPayLink: upiPayLink,
+    tokenRefFor: tokenRefFor, paymentMaskedContact: paymentMaskedContact,
+    validUtr: validUtr, paymentWebhook: paymentWebhook,
+    simulateGpaySuccess: simulateGpaySuccess, qrMatrix: qrMatrix,
+    latestReceiptFor: latestReceiptFor,
     setHotelUpiId: setHotelUpiId, setBill: setBill,
     customerPayIntent: customerPayIntent, confirmPayment: confirmPayment,
     billDetailsFor: billDetailsFor,
@@ -2178,7 +2574,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.7.0<br>" +
+    return "<footer>TokenTable by WaitLess · v4.8.0<br>" +
       "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
   function stepsCard() {
@@ -2347,15 +2743,84 @@ var TT = (function () {
         "Token booking is closed at this hotel right now.</div>";
     return "";
   }
-  var lastReceipt = null;
+  function qrSvg(text) {
+    var q = TT.qrMatrix(text);
+    if (!q) return "";
+    var n = q.size, quiet = 4, dim = n + quiet * 2, d = "";
+    for (var y = 0; y < n; y++) {
+      var x = 0;
+      while (x < n) {
+        if (q.modules[y][x]) {
+          var x0 = x;
+          while (x < n && q.modules[y][x]) x++;
+          d += "M" + (x0 + quiet) + " " + (y + quiet) + "h" + (x - x0) + "v1h-" + (x - x0) + "Z";
+        } else x++;
+      }
+    }
+    return '<svg viewBox="0 0 ' + dim + " " + dim + '" role="img" ' +
+      'aria-label="GPay payment QR for this token"><rect width="' + dim +
+      '" height="' + dim + '" fill="#fff"/><path d="' + d + '" fill="#1B0F33"/></svg>';
+  }
+  function billCardHtml(hotel, e) {
+    var bill = TT.billDetailsFor(hotel, e);
+    var h = '<div class="scanbox"><b>Your bill</b>';
+    if (!bill.amount) {
+      return h + "<p>Bill will appear here when the hotel sets it. Please ask at the counter if you are ready to pay.</p></div>";
+    }
+    if (bill.status === "paid") {
+      return h + "<p><b>Paid · Token released · Table free.</b> Thank you!</p></div>";
+    }
+    h += '<div class="paydetails">' +
+      "<div><span>Amount</span><b>₹" + bill.amount + "</b></div>" +
+      "<div><span>Token number</span><b>" + esc(bill.tokenNo) + "</b></div>" +
+      "<div><span>Table number</span><b>Table " + (bill.tableNo || "—") + "</b></div>" +
+      "<div><span>Hotel UPI ID</span><b>" + esc(bill.upiId || "Not set") + "</b></div></div>";
+    if (bill.upiLink) {
+      h += '<div class="payqr">' + qrSvg(bill.upiLink) +
+        '<div class="payqr-cap">Scan with GPay to pay ₹' + bill.amount +
+        "<br>Token " + esc(bill.tokenNo) + " · Table " + (bill.tableNo || "—") + "</div></div>" +
+        "<p>Your token number goes with this payment, so the hotel app knows which table paid. " +
+        "After payment is confirmed, your token is released and the table becomes free automatically.</p>";
+    }
+    if (bill.status === "pending-upi" || bill.status === "pending-cash") {
+      h += "<p><b>Payment pending verification</b> (" +
+        (bill.method === "upi" ? "GPay / UPI" : "Cash") + ")" +
+        (bill.utr ? " · UTR " + esc(bill.utr) : "") +
+        ". Once the hotel confirms, your token is released and the table becomes free.</p>";
+    }
+    h += '<div class="btn-row">' +
+      (bill.upiLink
+        ? '<a class="btn btn-teal" style="text-decoration:none" href="' + esc(bill.upiLink) +
+          '" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">Pay with GPay</a>'
+        : '<button class="btn btn-ghost" disabled>GPay not set by hotel</button>') +
+      '<button class="btn btn-gold" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'cash\')">Pay Cash at counter</button></div>';
+    if (bill.upiLink) {
+      h += '<div class="utr-row"><input class="utr-input" id="utr-' + hotel.id +
+        '" placeholder="UTR / reference (optional)" maxlength="22" autocomplete="off" ' +
+        'autocapitalize="characters" value="' + esc(bill.utr || "") +
+        '" aria-label="UTR or payment reference">' +
+        '<button class="btn btn-primary" onclick="TTUI.payIntent(\'' + hotel.id +
+        '\',\'upi\')">I have paid</button></div>' +
+        "<p>Paid in GPay? Tap <b>I have paid</b>. Adding the UTR / reference from GPay helps the hotel match your token faster. " +
+        "GPay pays the hotel directly — TokenTable never touches your money.</p>";
+    }
+    return h + "</div>";
+  }
+  var lastReceipt = null, dismissedReceiptRef = null;
   function myTokensCards() {
+    if (!lastReceipt || lastReceipt.customerId !== session.customerId)
+      lastReceipt = TT.latestReceiptFor(state, session.customerId);
+    if (lastReceipt && dismissedReceiptRef &&
+        (lastReceipt.tokenRef || lastReceipt.tokenNo) === dismissedReceiptRef)
+      lastReceipt = null;
     var receipt = lastReceipt && lastReceipt.customerId === session.customerId
       ? '<section class="card"><h2>Paid · Thank you!</h2><p class="sub">Receipt: <b>₹' +
         esc(lastReceipt.amount) + "</b> paid by " +
         (lastReceipt.method === "upi" ? "GPay (UPI)" : "Cash") + " at " +
         esc(lastReceipt.hotelName) + " · Token " + esc(lastReceipt.tokenNo) +
         " · Table " + esc(lastReceipt.tableNo) +
-        ".<br><b>Token released · Table free.</b></p>" +
+        (lastReceipt.utr ? " · UTR " + esc(lastReceipt.utr) : "") +
+        ".<br><b>Paid · Token released · Table free.</b></p>" +
         '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.dismissReceipt()">Done</button></div></section>'
       : "";
     return receipt + TT.tokensFor(state, session.customerId).map(myTokenCard).join("");
@@ -2413,30 +2878,7 @@ var TT = (function () {
     h += '<div class="perf"></div><div class="checkrow"><div><p><b>Check-in code</b><br>Show this at the hotel<br>Contact ' +
       esc(session.contactMasked || TT.maskMobile(session.mobile || session.customerId)) + "</p></div>" + codeBoxes(e.checkInCode) + "</div>";
     if (e.status === "seated") {
-      var bill = TT.billDetailsFor(hotel, e);
-      h += '<div class="scanbox"><b>Your bill</b>';
-      if (!bill.amount) {
-        h += "<p>Bill will appear here when the hotel sets it. Please ask at the counter if you are ready to pay.</p>";
-      } else if (bill.status === "paid") {
-        h += "<p><b>Paid · Token released · Table free.</b> Thank you!</p>";
-      } else if (bill.status === "pending-upi" || bill.status === "pending-cash") {
-        h += "<p>Bill <b>₹" + bill.amount + "</b> · <b>Payment pending</b> (" +
-          (bill.method === "upi" ? "GPay / UPI" : "Cash") +
-          "). Please show this at the counter — once the hotel confirms, your token is released and the table becomes free.</p>";
-      } else {
-        h += "<p>Bill due: <b style=\"font-size:20px\">₹" + bill.amount + "</b></p>" +
-          '<div class="btn-row">' +
-          (bill.upiLink
-            ? '<a class="btn btn-teal" style="text-decoration:none" href="' + esc(bill.upiLink) +
-              '" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">Pay with GPay (UPI)</a>'
-            : '<button class="btn btn-ghost" disabled>GPay not set by hotel</button>') +
-          '<button class="btn btn-gold" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'cash\')">Pay Cash at counter</button></div>' +
-          (bill.upiLink
-            ? '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">I have paid</button></div>' +
-              "<p>GPay opens your own UPI app to pay the hotel directly. TokenTable never touches your money.</p>"
-            : "");
-      }
-      h += "</div>";
+      h += billCardHtml(hotel, e);
       h += '<div class="scanbox"><b>Finished eating?</b>' +
         "<p>Free Table " + (e.tableNo || "—") + " so the next waiting token is called automatically. " +
         "You can confirm with the same table code.</p>" +
@@ -2536,7 +2978,7 @@ var TT = (function () {
   function myTokenView() {
     var found = TT.tokensFor(state, session.customerId);
     if (!found.length) {
-      return backBtn() + '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
+      return backBtn() + myTokensCards() + '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
         "<p style='margin-top:10px'><b>No active token.</b><br>Book a token from Home — from your office or anywhere.</p></div>" +
         '<button class="btn btn-primary" onclick="TTUI.goTab(\'home\')">See hotels</button></div>' + stepsCard() + footer();
     }
@@ -2728,12 +3170,24 @@ var TT = (function () {
             (bill.amount
               ? '<span class="chip-sm ' + (bill.status === "paid" ? "chip-mint" : "chip-amber") + '">' +
                 (bill.status === "due" ? "Bill due ₹" + bill.amount
-                  : bill.status === "pending-upi" ? "Payment pending · GPay ₹" + bill.amount
-                  : bill.status === "pending-cash" ? "Payment pending · Cash ₹" + bill.amount
+                  : bill.status === "pending-upi" ? "Payment pending verification · GPay ₹" + bill.amount
+                  : bill.status === "pending-cash" ? "Payment pending verification · Cash ₹" + bill.amount
                   : "Paid ₹" + bill.amount) + "</span>" +
-                '<button class="btn btn-teal btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'cash\')">Confirm Cash received</button>' +
-                '<button class="btn btn-primary btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'upi\')">Confirm UPI received</button>'
-              : '<span class="sub">Set the bill amount, customer pays, then confirm to release the table.</span>') +
+                (bill.status !== "paid"
+                  ? '<div class="paypending"><b>Payment for Token ' + esc(e.tokenNo) +
+                    " · Table " + (e.tableNo || "—") + "</b><br>Name: " + esc(e.name) +
+                    " · Phone " + esc(TT.paymentMaskedContact(e)) +
+                    "<br>Amount: <b>₹" + bill.amount + "</b> · Method: " +
+                    (bill.method === "upi" ? "GPay / UPI" : bill.method === "cash" ? "Cash" : "Not chosen yet") +
+                    (bill.utr ? "<br>UTR / reference: <b>" + esc(bill.utr) + "</b>" : "") +
+                    "<br>Payment reference: " + esc(TT.tokenRefFor(hotel, e)) +
+                    ". Check this token reference in your GPay / bank credit, then confirm — " +
+                    "or connect a payment gateway webhook for fully automatic release.</div>" +
+                    '<button class="btn btn-teal btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'cash\')">Confirm Cash received</button>' +
+                    '<button class="btn btn-primary btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'upi\')">Confirm UPI received</button>' +
+                    '<button class="btn btn-gold btn-sm" onclick="TTUI.simulateGpay(\'' + e.id + '\')">Simulate GPay success (demo)</button>'
+                  : "")
+              : '<span class="sub">Set the bill amount. Customer gets a payment QR with their token number; payment confirmation releases the table automatically.</span>') +
             "</div>";
         }
         return '<div class="qrow"><div class="qpos">' + (e.status === "seated" ? "✓" : "✕") + "</div>" +
@@ -2770,8 +3224,9 @@ var TT = (function () {
       ownerTablesCard(hotel) +
       ownerUpdatePanel(hotel) +
         '<div class="card"><h2>Payments — UPI ID</h2>' +
-        '<p class="sub">Customers pay your bill by GPay (UPI) straight to this UPI ID. ' +
-        "TokenTable never touches the money. Example: yourhotel@okhdfcbank</p>" +
+        '<p class="sub">Each seated customer gets a payment QR for your UPI ID with their ' +
+        "<b>token number and table number</b> inside the payment, so you can match the GPay credit " +
+        "to the right table. TokenTable never touches the money. Example: yourhotel@okhdfcbank</p>" +
         '<div style="height:10px"></div>' +
         '<div class="field"><label>Hotel UPI ID</label><input id="upiId" placeholder="Example: yourhotel@okhdfcbank" maxlength="60" value="' +
         esc(hotel.upiId || "") + '"></div>' +
@@ -3118,15 +3573,26 @@ var TT = (function () {
     },
     payIntent: function (hotelId, method) {
       touch();
-      var r = TT.customerPayIntent(state, session.customerId, hotelId, method, Date.now());
+      var utrInput = document.getElementById("utr-" + hotelId);
+      var r = TT.customerPayIntent(state, session.customerId, hotelId, method, Date.now(),
+        method === "upi" && utrInput ? utrInput.value : "");
       if (!r.ok) { save(); render(); return toast(r.error); }
       save(); render();
       toast(method === "upi"
-        ? "Payment pending. Show this at the counter — hotel will confirm."
+        ? "Payment pending verification. Hotel will match your token number and confirm."
         : "Cash payment pending. Please pay at the counter — hotel will confirm.");
       return true;
     },
-    dismissReceipt: function () { lastReceipt = null; render(); },
+    simulateGpay: function (entryId) {
+      touch();
+      var r = TT.simulateGpaySuccess(state, session.hotelId, entryId, Date.now());
+      if (!r.ok) return toast(r.error);
+      lastReceipt = r.receipt;
+      afterChange("Demo GPay success for Token " + r.entry.tokenNo +
+        ". Token released, Table " + r.tableNo + " is FREE automatically." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
+    },
+    dismissReceipt: function () { dismissedReceiptRef = lastReceipt ? (lastReceipt.tokenRef || lastReceipt.tokenNo) : null; lastReceipt = null; render(); },
     saveUpiId: function () {
       touch();
       var r = TT.setHotelUpiId(state, session.hotelId,

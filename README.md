@@ -1,4 +1,4 @@
-# TokenTable by WaitLess — v4.7.0
+# TokenTable by WaitLess — v4.8.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -109,17 +109,36 @@ protection in the Android app, and strong login/token security.
     changed.
 13. **Bill settlement releases the table (v4.5.0).** Seated customer →
     owner sets the **bill amount (₹)** and the hotel **UPI ID** in the
-    console → customer sees the bill card: **Pay with GPay (UPI)** opens
-    a real `upi://pay` link to the hotel's own UPI ID with the amount
-    (the app never touches money), then **I have paid**; or **Pay Cash
-    at counter**. Status moves **Bill due → Payment pending → Paid ·
-    Token released · Table free** with a small receipt. The token/table
-    release only after the **owner confirms** Cash/UPI received (or
-    settles directly at the counter) — then the table is **FREE
-    automatically** and the next token auto-calls. An unpaid bill blocks
-    "Finished — free my table". Owner override **Mark free (override,
-    no bill)** still exists, clearly labelled.
-14. **Indian festival header (v4.5.0, lively animation v4.6.0).** When an
+    console → customer sees the bill card and pays GPay (UPI) or **Pay
+    Cash at counter**. Status moves **Bill due → Payment pending
+    verification → Paid · Token released · Table free** with a receipt
+    (token number, table, amount, method, UTR if entered). An unpaid
+    bill blocks "Finished — free my table". Owner override **Mark free
+    (override, no bill)** still exists, clearly labelled.
+14. **GPay payment integrated with the token number (v4.8.0).** When the
+    bill is set, the customer's bill screen shows a **scannable payment
+    QR generated in the app** (inline QR encoder, no external service)
+    plus a **Pay with GPay** button. Both carry the same UPI payload:
+    `upi://pay?pa=<hotel UPI ID>&pn=<hotel name>&am=<bill>&cu=INR`
+    `&tn=Token <tokenNo> Table <n>&tr=<tokenRef>` — so the token number
+    and table number travel with the payment and the hotel app knows
+    exactly which table paid. The screen shows Amount, Token number,
+    Table number and Hotel UPI ID. The token already carries the
+    customer's name + phone from booking/seat scan; the owner
+    payment-pending card shows Token, Table, Name, Phone `••••1234`
+    (last 4 only), Amount, method and UTR if the customer entered one
+    after tapping **I have paid** (UTR optional, format-validated).
+    **Automatic release:** a verified payment-gateway webhook
+    (`POST /api/payment-webhook`, see Payment integration below) marks
+    the token paid, **releases the token, frees the table and
+    auto-calls the next token with its table alert — no owner tap**.
+    Until a gateway is connected, the owner matches the token reference
+    in their GPay/bank credit and taps **Confirm UPI received** (one
+    tap, same automatic release), or uses **Simulate GPay success
+    (demo)** in the console to test the exact webhook path on one
+    device. Cash is unchanged: owner confirms cash received → same
+    automatic release/free/call-next.
+15. **Indian festival header (v4.5.0, lively animation v4.6.0).** When an
     Indian festival is within one week (7 days before through the festival
     day) — and only then; otherwise the normal premium header shows with
     no festival elements — the top header gets a festival-tinted premium
@@ -139,7 +158,7 @@ protection in the Android app, and strong login/token security.
     **fades off after 2 minutes**; Profile has a discreet replay.
     Nearest upcoming festival within 7 days wins. **Theme/animation only — no festival name or days text is shown in the header (v4.7.0).**
 
-15. **Fully automatic token/table flow + table-number alert (v4.7.0).**
+16. **Fully automatic token/table flow + table-number alert (v4.7.0).**
     Example: Token 4 finishes and the bill is settled (GPay/Cash, owner
     confirms) → the table frees → **Token 5 is called automatically**
     (owner Call Next is only a manual backup) and a **specific table is
@@ -167,6 +186,19 @@ protection in the Android app, and strong login/token security.
     multi-phone server.
 
 ## Version notes
+
+- **v4.8.0:** **GPay/UPI payment integrated with the token number** —
+  in-app payment QR (inline encoder) + Pay with GPay button carrying
+  `tn=Token <tokenNo> Table <n>` and `tr=<tokenRef>`; bill screen shows
+  amount/token/table/UPI ID; optional UTR on "I have paid" (Payment
+  pending verification); owner payment-pending card with masked phone
+  (last 4); verified gateway webhook `POST /api/payment-webhook`
+  (shared-secret header, constant-time check, idempotent) automatically
+  releases the token, frees the table and auto-calls next; owner
+  **Simulate GPay success (demo)** runs the same settle path; receipt
+  shows UTR. Honest limit: a personal GPay QR alone cannot notify the
+  app — fully automatic credit detection needs a UPI payment
+  gateway/PSP webhook connected to this endpoint (see below).
 
 - **v4.7.0:** **automatic token/table flow** (bill settle → table free →
   next token auto-called + specific table reserved + alert with table
@@ -216,7 +248,7 @@ protection in the Android app, and strong login/token security.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.7.0)
+## Security (v4.8.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -287,7 +319,7 @@ protection in the Android app, and strong login/token security.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.7.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.8.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -340,13 +372,43 @@ hash check and check-in codes cannot drift between app and server.
 - Bill settlement: `POST /api/owner/upi` `{hotelId, pin, upiId}` (format
   validated, e.g. `yourhotel@okhdfcbank`), `POST /api/owner/bill`
   `{hotelId, pin, entryId, amount}`, `POST /api/pay-intent`
-  `{customerId|contact, hotelId, method: upi|cash}` (returns the
-  `upi://pay` link for UPI), `POST /api/owner/confirm-payment`
+  `{customerId|contact, hotelId, method: upi|cash, utr?}` (returns the
+  token-linked `upi://pay` link for UPI), `POST /api/owner/confirm-payment`
   `{hotelId, pin, entryId, method}` — releases the token, frees the
   table, auto-calls next, returns a receipt. `POST /api/my-tokens`
-  includes the customer's own `bill` (amount/status/UPI link); far/other
-  customers never receive bill or UPI ID fields. Unpaid
+  includes the customer's own `bill` (amount/status/token number/table/
+  tokenRef/UTR/UPI link); far/other customers never receive bill or UPI
+  ID fields. Owner queue also returns `seated` entries with bill,
+  tokenRef, UTR and masked payment contact. Unpaid
   `/api/finish-table` is rejected while a bill is due/pending.
+
+## Payment integration (v4.8.0)
+
+- **Customer pays:** scan the in-app QR or tap **Pay with GPay**. The UPI
+  payload is `upi://pay?pa=<hotel UPI ID>&pn=<hotel name>&am=<bill>`
+  `&cu=INR&tn=Token <tokenNo> Table <n>&tr=<tokenRef>`, so the credit
+  reaching the hotel carries the token/table identity. TokenTable never
+  touches the money and stores no card details.
+- **Automatic release (real):** connect a UPI payment gateway/PSP
+  (Razorpay, PhonePe Business, etc.) so its success webhook calls
+  `POST /api/payment-webhook` with header `X-Payment-Secret: <secret>`
+  and JSON `{tokenRef, amount, status: "SUCCESS", utr}`. The server
+  checks the secret in constant time (env `PAYMENT_WEBHOOK_SECRET`;
+  demo default `tokentable-demo-webhook-secret` — **change it before
+  connecting a real gateway**), matches tokenRef + exact bill amount,
+  then automatically marks paid, releases the token, frees the table
+  and auto-calls the next token with its table alert. Duplicate
+  webhooks are idempotent (`duplicate: true`, no double free/call).
+  Wrong secret → 401, unknown token → 404, wrong amount / no bill due →
+  409, non-SUCCESS status → 400; none of these release the token.
+- **Honest limit:** a personal GPay QR by itself **cannot notify the
+  app** when money is credited — no bank credit is detected without a
+  gateway/PSP webhook. Until one is connected, the owner sees the token
+  reference in the GPay/bank credit and taps **Confirm UPI received**
+  once (same automatic release), and **Simulate GPay success (demo)**
+  in the owner console exercises the exact webhook settle path for
+  one-device testing. It is labelled demo and must not be treated as
+  proof of payment in real use.
 
 ## Deploy notes
 
@@ -356,7 +418,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 9, versionName 4.5.0).
+  versionCode 12, versionName 4.8.0).
 
 ## Honest limits
 
@@ -370,9 +432,12 @@ hash check and check-in codes cannot drift between app and server.
 - GPS accuracy varies by device; the near-hotel gate uses the reported
   position. In the Android WebView, geolocation needs the location
   permission granted; the demo simulator works regardless.
-- No payment gateway and no push notifications — GPay opens the
-  customer's own UPI app to pay the hotel's UPI ID directly; TokenTable
-  never touches money and stores no card details. Hotels, ratings,
+- No payment gateway is connected yet and no push notifications — the
+  payment QR / GPay button pays the hotel's UPI ID directly with the
+  token number attached; TokenTable never touches money and stores no
+  card details. Fully automatic credit detection needs a gateway/PSP
+  webhook connected to `POST /api/payment-webhook` (see Payment
+  integration); a personal GPay QR alone cannot notify the app. Hotels, ratings,
   tables and queues are seeded demo data. Registered hotels get default
   Chennai-centre coordinates/cuisine/rating until real hotel setup
   (location, menu, hours) is built.
