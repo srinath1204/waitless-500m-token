@@ -24,6 +24,34 @@ header.top{position:relative;padding:26px 20px 30px;color:#fff;overflow:hidden;
     linear-gradient(135deg,#150C2B 0%,#271347 52%,#3A1B63 100%)}
 header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:190px;height:190px;border-radius:50%;
   border:1.5px solid rgba(232,201,138,.28);box-shadow:0 0 0 22px rgba(232,201,138,.06),0 0 0 48px rgba(232,201,138,.04)}
+/* festival header layer: decorative only, edges/background, never over text */
+#festLayer{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.4s ease}
+#festLayer.show{opacity:1}
+#festLayer.faded{opacity:0}
+.fest-el{position:absolute;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:festFloat 4.5s ease-in-out infinite alternate}
+.fest-el.fall{animation:festFall 7s linear infinite}
+.fest-el.twinkle{animation:festTwinkle 2.2s ease-in-out infinite alternate}
+.fest-el.sway{animation:festSway 3.6s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes festFloat{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+@keyframes festFall{0%{transform:translateY(-14px) rotate(0)}100%{transform:translateY(46px) rotate(120deg)}}
+@keyframes festTwinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+@keyframes festSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+#festLabel{display:none;margin-top:13px}
+#festLabel.show{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);
+  border:1px solid rgba(232,201,138,.55);color:#F6E7C6;font-size:12px;font-weight:800;
+  padding:6px 12px;border-radius:999px;transition:opacity 1.4s ease}
+#festLabel.faded{opacity:0}
+.roleseg{display:flex;background:linear-gradient(160deg,#EFE8F8,#E4D8F8);border:1px solid rgba(58,27,99,.10);
+  border-radius:17px;padding:4px;margin-bottom:16px;box-shadow:0 10px 22px rgba(58,27,99,.14),inset 0 1px 0 #fff}
+.roleseg button{flex:1;min-height:50px;border-radius:13px;font-weight:800;font-size:15px;color:#6D5A8C}
+.roleseg button.on{color:#FFF7E8;background:linear-gradient(150deg,#8B4FE0 0%,#5B2FA6 52%,#341763 100%);
+  box-shadow:0 12px 24px rgba(71,32,126,.42),inset 0 1px 0 rgba(255,255,255,.5)}
+.roleseg button.on.owner{color:#3A2703;background:linear-gradient(150deg,#F9E8BC 0%,#EBCB8E 45%,#D9A84E 100%);
+  box-shadow:0 12px 24px rgba(201,151,63,.45),inset 0 1px 0 rgba(255,255,255,.85)}
+.backbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 16px;margin-bottom:14px;
+  border-radius:14px;font-weight:800;font-size:14.5px;color:#FFF7E8;
+  background:linear-gradient(150deg,#8B4FE0 0%,#5B2FA6 55%,#341763 100%);
+  box-shadow:0 12px 24px rgba(71,32,126,.38),inset 0 1px 0 rgba(255,255,255,.5)}
 .top-inner{max-width:560px;margin:0 auto;position:relative;z-index:1}
 @media(min-width:820px){.top-inner{max-width:880px}}
 .brandrow{display:flex;align-items:center;gap:13px}
@@ -44,8 +72,14 @@ header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:19
   box-shadow:0 12px 28px rgba(39,19,71,.09);padding:16px;margin-bottom:16px}
 .card h2{font-size:17px;margin-bottom:6px}
 .sub{color:#7A6E8C;font-size:13.5px}
-.tile{width:44px;height:44px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
-  box-shadow:0 8px 16px rgba(39,19,71,.20),inset 0 1px 0 rgba(255,255,255,.45)}
+.tile{width:46px;height:46px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;
+  box-shadow:0 10px 20px rgba(39,19,71,.26),inset 0 1px 0 rgba(255,255,255,.55)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.42),rgba(255,255,255,0) 46%);pointer-events:none}
+.tile svg{position:relative;z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+.tile.sky{background:linear-gradient(150deg,#6ED3F7 0%,#2E9BE6 45%,#155E9E 100%);box-shadow:0 12px 24px rgba(46,155,230,.42),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(10,60,110,.35)}
+.tile.berry{background:linear-gradient(150deg,#F78FB8 0%,#E04A8A 48%,#9E1F5C 100%);box-shadow:0 12px 24px rgba(224,74,138,.42),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(110,15,60,.35)}
+.tile.amber{background:linear-gradient(150deg,#FFD98A 0%,#F5A623 48%,#C26A00 100%);box-shadow:0 12px 24px rgba(245,166,35,.45),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(130,70,0,.32)}
+.tile.mint{background:linear-gradient(150deg,#8FF0D2 0%,#2EC4A6 48%,#0B7A63 100%);box-shadow:0 12px 24px rgba(46,196,166,.42),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(6,80,64,.35)}
 .tile.plum{background:linear-gradient(150deg,#9A6BE8 0%,#6D3FC4 45%,#341763 100%);box-shadow:0 12px 24px rgba(58,27,99,.38),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(21,12,43,.35)}
 .tile.rose{background:linear-gradient(150deg,#FFB08A 0%,#FF7A59 45%,#E04A38 100%);box-shadow:0 12px 24px rgba(242,96,76,.38),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(150,40,25,.32)}
 .tile.sage{background:linear-gradient(150deg,#5FD8B2 0%,#22A87E 45%,#0F6E52 100%);box-shadow:0 12px 24px rgba(31,138,102,.36),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(8,70,50,.34)}
@@ -311,7 +345,7 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
 </style>
 </head>
 <body>
-<header class="top"><div class="top-inner">
+<header class="top"><div id="festLayer" aria-hidden="true"></div><div class="top-inner">
   <div class="brandrow">
     <div class="mark" aria-hidden="true">
       <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
@@ -328,11 +362,12 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.4.0</span>
+      <span class="ver">v4.5.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
   <p class="hellosub" id="helloSub">Book your table token. No standing in line.</p>
+  <p id="festLabel"></p>
 </div></header>
 <main class="wrap" id="app"></main>
 <nav class="bottom" id="bottomNav" aria-label="Main"></nav>
@@ -497,7 +532,8 @@ var TT = (function () {
   function publicCustomer(acct) {
     if (!acct) return null;
     return { id: acct.id, name: acct.name, contactType: acct.contactType,
-             contactMasked: acct.contactMasked, needsPin: !acct.pinHash };
+             contactMasked: acct.contactMasked, hasPin: !!acct.pinHash,
+             needsPin: false, pinOptional: true };
   }
   function newPinSalt(seed) {
     return "tt44-" + sha256Hex(String(seed) + ":" + Date.now() + ":" +
@@ -526,11 +562,17 @@ var TT = (function () {
     if (!acct || !acct.pinHash || !acct.pinSalt) return false;
     return safeEqual(hashPin(acct.pinSalt, String(pin || "")), acct.pinHash);
   }
-  /* Customer entry: Email ID or phone number + name + PIN.
-     - New customer: name required, Set PIN + Confirm PIN must match.
-     - Returning customer: PIN verified against the salted hash.
-     - Migrated pre-v4.4 user (account stub without PIN): sets a PIN now,
-       existing tokens stay attached to the same customer id.
+  function removeCustomerPin(state, customerId) {
+    var acct = customerAccount(state, customerId);
+    if (!acct) return { ok: false, error: "Account not found." };
+    acct.pinSalt = null; acct.pinHash = null;
+    return { ok: true, customer: publicCustomer(acct) };
+  }
+  /* Customer entry: Email ID or phone number + name. PIN is OPTIONAL
+     (v4.5.0): set it only if you want extra safety.
+     - New customer: name required; PIN + Confirm only if a PIN is typed.
+     - Returning with a PIN set: PIN verified against the salted hash.
+     - Returning without a PIN: Email ID / phone alone is enough.
      PINs are stored only as salted SHA-256 hashes, never in plain text. */
   function customerAuth(state, input, now) {
     input = input || {}; now = now || Date.now();
@@ -548,6 +590,7 @@ var TT = (function () {
           error: "Wrong PIN for this Email ID / phone number. Please try again." };
       return { ok: true, isNew: false, customer: publicCustomer(acct) };
     }
+    var existedBefore = !!acct;
     var name = String(input.name || (acct && acct.name) || "").trim().replace(/\s+/g, " ");
     if (!validName(name))
       return { ok: false, code: "invalid-name", error: "Please enter your name (letters only)." };
@@ -558,9 +601,259 @@ var TT = (function () {
     } else {
       acct.name = name; acct.contactType = parsed.type; acct.contactMasked = parsed.masked;
     }
-    var set = setCustomerPin(state, parsed.id, input.pin, input.confirmPin, null, now);
-    if (!set.ok) return set;
-    return { ok: true, isNew: true, migrated: true, customer: publicCustomer(acct) };
+    var pin = String(input.pin || "").trim();
+    if (pin) {
+      var set = setCustomerPin(state, parsed.id, pin, input.confirmPin, null, now);
+      if (!set.ok) return set;
+    }
+    return { ok: true, isNew: !existedBefore, migrated: existedBefore, customer: publicCustomer(acct) };
+  }
+
+  /* ---- Indian festival header (v4.5.0) ----
+     When a festival is within 7 days (7 days before through the festival
+     day), the top header shows that festival's elements, then fades off
+     after 2 minutes. Lunar/moon-sighting dates are best-known and can
+     shift by a day by region. */
+  var FESTIVAL_WINDOW_DAYS = 7;
+  var FESTIVAL_FADE_MS = 2 * 60 * 1000;
+  var FESTIVALS = [
+    { id: "newyear", name: "New Year", theme: "newyear", dates: ["2026-01-01","2027-01-01","2028-01-01"] },
+    { id: "pongal", name: "Pongal", theme: "pongal", dates: ["2026-01-14","2027-01-14","2028-01-14"] },
+    { id: "shivaratri", name: "Maha Shivaratri", theme: "shivaratri", approx: true, dates: ["2026-02-15","2027-03-06","2028-02-23"] },
+    { id: "holi", name: "Holi", theme: "holi", approx: true, dates: ["2026-03-04","2027-03-22","2028-03-11"] },
+    { id: "eid-fitr", name: "Eid al-Fitr", theme: "eid", approx: true, dates: ["2026-03-21","2027-03-10","2028-02-26"] },
+    { id: "tamil-new-year", name: "Tamil New Year", theme: "tamilnewyear", dates: ["2026-04-14","2027-04-14","2028-04-14"] },
+    { id: "eid-adha", name: "Eid al-Adha", theme: "eid", approx: true, dates: ["2026-05-27","2027-05-17","2028-05-05"] },
+    { id: "rakhi", name: "Raksha Bandhan", theme: "rakhi", approx: true, dates: ["2026-08-28","2027-08-17","2028-08-05"] },
+    { id: "onam", name: "Onam", theme: "onam", approx: true, dates: ["2026-08-26","2027-09-12","2028-09-01"] },
+    { id: "janmashtami", name: "Janmashtami", theme: "janmashtami", approx: true, dates: ["2026-09-04","2027-08-25","2028-08-13"] },
+    { id: "ganesh", name: "Ganesh Chaturthi", theme: "ganesh", approx: true, dates: ["2026-09-14","2027-09-04","2028-08-23"] },
+    { id: "navratri", name: "Navratri", theme: "navratri", approx: true, dates: ["2026-10-11","2027-09-30","2028-09-19"] },
+    { id: "dussehra", name: "Dussehra", theme: "navratri", approx: true, dates: ["2026-10-20","2027-10-09","2028-09-27"] },
+    { id: "diwali", name: "Diwali", theme: "diwali", approx: true, dates: ["2026-11-08","2027-10-29","2028-10-17"] },
+    { id: "christmas", name: "Christmas", theme: "christmas", dates: ["2026-12-25","2027-12-25","2028-12-25"] }
+  ];
+  function festivalById(id) {
+    for (var i = 0; i < FESTIVALS.length; i++)
+      if (FESTIVALS[i].id === id) return FESTIVALS[i];
+    return null;
+  }
+  function dayStartMs(y, m, d) { return new Date(y, m - 1, d).getTime(); }
+  // Nearest festival whose date is today or within the next 7 days.
+  function festivalForDate(nowMs) {
+    var now = new Date(nowMs || Date.now());
+    var today = dayStartMs(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    var best = null;
+    FESTIVALS.forEach(function (f) {
+      f.dates.forEach(function (ds) {
+        var parts = ds.split("-");
+        var when = dayStartMs(+parts[0], +parts[1], +parts[2]);
+        var days = Math.round((when - today) / 86400000);
+        if (days >= 0 && days <= FESTIVAL_WINDOW_DAYS &&
+            (!best || days < best.daysAway))
+          best = { id: f.id, name: f.name, theme: f.theme, date: ds,
+                   daysAway: days, approx: !!f.approx };
+      });
+    });
+    return best;
+  }
+  // Header shows on login/open, fades off after 2 minutes.
+  function festivalFadeState(shownAtMs, nowMs) {
+    if (!shownAtMs) return { visible: false, faded: true, remainingMs: 0, opacity: 0 };
+    var elapsed = (nowMs || Date.now()) - shownAtMs;
+    var remaining = FESTIVAL_FADE_MS - elapsed;
+    if (remaining <= 0) return { visible: false, faded: true, remainingMs: 0, opacity: 0 };
+    var opacity = remaining < 6000 ? Math.max(0, remaining / 6000) : 1;
+    return { visible: true, faded: false, remainingMs: remaining, opacity: opacity };
+  }
+
+  /* ---- owner PIN flow (v4.5.0) ----
+     Where does the owner PIN come from? The OWNER creates it when
+     registering the hotel (set their own, or tap "Generate PIN for me"
+     and save the PIN shown once). Only a salted hash is stored. Demo
+     hotels keep their demo PINs until the owner changes them. */
+  function generateOwnerPin(rand) {
+    var r = typeof rand === "number" ? rand : Math.random();
+    return String(1000 + Math.floor(Math.abs(r % 1) * 9000));
+  }
+  function setOwnerPinHash(hotel, pin) {
+    hotel.ownerPinSalt = newPinSalt(hotel.id + ":owner");
+    hotel.ownerPinHash = hashPin(hotel.ownerPinSalt, pin);
+  }
+  function registerHotel(state, input, now) {
+    input = input || {}; now = now || Date.now();
+    var name = String(input.name || "").trim().replace(/\s+/g, " ");
+    var area = String(input.area || "").trim().replace(/\s+/g, " ");
+    if (name.length < 3 || name.length > 60)
+      return { ok: false, error: "Please enter your hotel name." };
+    if (area.length < 2 || area.length > 60)
+      return { ok: false, error: "Please enter your hotel area (example: T. Nagar, Chennai)." };
+    var parsed = parseContact(input.contact);
+    if (!parsed)
+      return { ok: false, error: "Please enter owner mobile number or Email ID." };
+    var dup = state.hotels.some(function (h) {
+      return h.name.toLowerCase() === name.toLowerCase();
+    });
+    if (dup) return { ok: false, code: "duplicate-hotel",
+      error: "A hotel with this name is already registered. Please log in as its owner, or use a slightly different name." };
+    var pin = String(input.pin || "").trim(), generatedPin = null;
+    if (input.generatePin) {
+      generatedPin = generateOwnerPin(input.rand);
+      pin = generatedPin;
+    } else {
+      if (!validPin(pin))
+        return { ok: false, error: "Set your owner PIN (4 to 6 digits), or tap Generate PIN for me." };
+      if (pin !== String(input.confirmPin || "").trim())
+        return { ok: false, error: "PIN and confirm PIN do not match. Please type the same PIN twice." };
+    }
+    var maxNo = 0;
+    state.hotels.forEach(function (h) {
+      var m = /^h(\d+)$/.exec(h.id); if (m) maxNo = Math.max(maxNo, +m[1]);
+    });
+    var words = name.replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean);
+    var prefix = ((words[0] || "H").charAt(0) +
+      (words[1] ? words[1].charAt(0) : (words[0] || "H").charAt(1) || "T")).toUpperCase();
+    var hotel = { id: "h" + (maxNo + 1), name: name, area: area,
+      cuisine: String(input.cuisine || "Restaurant").trim().slice(0, 40) || "Restaurant",
+      rating: 4.5, priceForTwo: 500, hours: "9 AM – 10 PM",
+      lat: 13.0827, lon: 80.2707, prefix: prefix, avgServeMins: 4,
+      tablesFree: 8, tables: [], ownerPinSalt: null, ownerPinHash: null,
+      ownerContactId: parsed.id, ownerContactType: parsed.type,
+      ownerContactMasked: parsed.masked, registeredAt: now,
+      ownerUpdate: { kitchenMinsPerToken: 4, autoCall: true, kitchenDelayMins: 0,
+        note: "", bookingStatus: "open", updatedAt: now },
+      nextToken: 1, seatedToday: 0, noShowToday: 0, rescheduledToday: 0, queue: [] };
+    setOwnerPinHash(hotel, pin);
+    seedTables(hotel, 8, 8, now, null);
+    state.hotels.push(hotel);
+    return { ok: true, hotel: hotel, generatedPin: generatedPin };
+  }
+  function changeOwnerPin(state, hotelId, currentPin, newPin, confirmPin) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    if (!verifyOwnerPin(hotel, String(currentPin || "").trim()))
+      return { ok: false, code: "wrong-pin", error: "Current PIN is wrong. Please try again." };
+    if (!validPin(newPin))
+      return { ok: false, error: "Set a new PIN of 4 to 6 digits." };
+    if (String(newPin) !== String(confirmPin || "").trim())
+      return { ok: false, error: "New PIN and confirm PIN do not match." };
+    setOwnerPinHash(hotel, String(newPin).trim());
+    return { ok: true, hotel: hotel };
+  }
+  // Demo forgot-PIN: registered owner proves the registered mobile/email,
+  // a new PIN is generated and shown once. Real version sends a code to
+  // that mobile/email first (see README).
+  function resetOwnerPinDemo(state, hotelId, contact, rand) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    if (!hotel.ownerContactId)
+      return { ok: false, code: "demo-hotel",
+        error: "This is a demo hotel. Its demo PIN was given by the TokenTable team — please use that PIN, or register your own hotel to set your own PIN." };
+    var parsed = parseContact(contact);
+    if (!parsed || parsed.id !== hotel.ownerContactId)
+      return { ok: false, code: "contact-mismatch",
+        error: "This mobile / Email ID does not match the registered owner contact for this hotel." };
+    var pin = generateOwnerPin(rand);
+    setOwnerPinHash(hotel, pin);
+    return { ok: true, hotel: hotel, generatedPin: pin, demo: true };
+  }
+
+  /* ---- bill settlement (v4.5.0) ----
+     Seated -> owner sets bill -> customer pays GPay (UPI intent to the
+     hotel's own UPI ID; the app never touches money) or cash at counter
+     -> payment pending -> owner confirms received -> token released,
+     table FREE automatically, next token auto-calls. */
+  function validUpiId(id) {
+    return /^[A-Za-z0-9.\-_]{2,}@[A-Za-z][A-Za-z0-9]{1,}$/.test(String(id || "").trim());
+  }
+  function billOf(entry) {
+    if (!entry.bill) entry.bill = { amount: null, status: "none", method: null,
+      setAt: null, paidAt: null };
+    return entry.bill;
+  }
+  function upiPayLink(hotel, amount) {
+    if (!hotel || !validUpiId(hotel.upiId) || !(amount > 0)) return null;
+    return "upi://pay?pa=" + encodeURIComponent(hotel.upiId) +
+      "&pn=" + encodeURIComponent(hotel.name) +
+      "&am=" + encodeURIComponent(Number(amount).toFixed(2)) +
+      "&cu=INR&tn=" + encodeURIComponent("TokenTable bill at " + hotel.name);
+  }
+  function setHotelUpiId(state, hotelId, upiId) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var id = String(upiId || "").trim();
+    if (id && !validUpiId(id))
+      return { ok: false, error: "Please enter a valid UPI ID (example: yourhotel@okhdfcbank)." };
+    hotel.upiId = id || null;
+    return { ok: true, hotel: hotel, upiId: hotel.upiId };
+  }
+  function seatedEntryById(hotel, entryId) {
+    for (var i = 0; i < hotel.queue.length; i++)
+      if (hotel.queue[i].id === entryId && hotel.queue[i].status === "seated")
+        return hotel.queue[i];
+    return null;
+  }
+  function setBill(state, hotelId, entryId, amount, now) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var entry = seatedEntryById(hotel, entryId);
+    if (!entry) return { ok: false, error: "Seated token not found." };
+    var amt = Math.round(Number(amount) * 100) / 100;
+    if (!isFinite(amt) || amt <= 0 || amt > 100000)
+      return { ok: false, error: "Please enter the bill amount in rupees (example: 450)." };
+    var bill = billOf(entry);
+    if (bill.status === "paid") return { ok: false, error: "Bill already paid." };
+    bill.amount = amt; bill.status = "due"; bill.method = null;
+    bill.setAt = now || Date.now();
+    return { ok: true, hotel: hotel, entry: entry, bill: bill };
+  }
+  function customerPayIntent(state, customerId, hotelId, method, now) {
+    var found = tokenForHotel(state, customerId, hotelId);
+    if (!found || found.entry.status !== "seated")
+      return { ok: false, error: "You are not seated at this hotel." };
+    var bill = billOf(found.entry);
+    if (!bill.amount || bill.status === "none")
+      return { ok: false, error: "Bill is not ready yet. Please ask at the counter." };
+    if (bill.status === "paid") return { ok: false, error: "Bill already paid." };
+    if (method !== "upi" && method !== "cash")
+      return { ok: false, error: "Please choose GPay (UPI) or Cash." };
+    if (method === "upi" && !validUpiId(found.hotel.upiId))
+      return { ok: false, error: "This hotel has not set a UPI ID yet. Please pay cash at the counter." };
+    bill.status = method === "upi" ? "pending-upi" : "pending-cash";
+    bill.method = method; bill.intentAt = now || Date.now();
+    return { ok: true, hotel: found.hotel, entry: found.entry, bill: bill,
+             upiLink: method === "upi" ? upiPayLink(found.hotel, bill.amount) : null };
+  }
+  function confirmPayment(state, hotelId, entryId, method, now) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var entry = seatedEntryById(hotel, entryId);
+    if (!entry) return { ok: false, error: "Seated token not found." };
+    now = now || Date.now();
+    var bill = billOf(entry);
+    if (!bill.amount || bill.status === "none")
+      return { ok: false, error: "Set the bill amount first, then confirm payment." };
+    if (bill.status === "paid") return { ok: false, error: "Bill already paid." };
+    bill.status = "paid";
+    bill.method = method === "upi" || method === "cash" ? method : (bill.method || "cash");
+    bill.paidAt = now;
+    var table = entry.tableId ? tableById(hotel, entry.tableId) : null;
+    var tableNo = table ? table.no : entry.tableNo;
+    if (table) freeTable(hotel, table);
+    entry.status = "done"; entry.finishedAt = now;
+    var autoCalled = maybeAutoCall(state, hotel, now);
+    return { ok: true, hotel: hotel, entry: entry, bill: bill, tableNo: tableNo,
+      receipt: { hotelName: hotel.name, tokenNo: entry.tokenNo, tableNo: tableNo,
+        amount: bill.amount, method: bill.method, paidAt: now },
+      autoCalled: autoCalled ? autoCalled.tokenNo : null,
+      crowd: effectiveCrowd(hotel).label,
+      tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
+  }
+  function billDetailsFor(hotel, entry) {
+    var bill = billOf(entry);
+    return { amount: bill.amount, status: bill.status, method: bill.method,
+      upiIdSet: validUpiId(hotel && hotel.upiId),
+      upiLink: bill.amount ? upiPayLink(hotel, bill.amount) : null };
   }
 
   function haversineM(lat1, lon1, lat2, lon2) {
@@ -1089,6 +1382,12 @@ var TT = (function () {
     var table = entry.tableId ? tableById(hotel, entry.tableId) : null;
     if (code && table && normalizeTableCode(code) !== table.code)
       return { ok: false, error: "That code does not match your table. Check the table code." };
+    var bill = billOf(entry);
+    if (bill.amount && bill.status !== "paid")
+      return { ok: false, code: "bill-pending",
+        error: "Bill of ₹" + bill.amount + " is " +
+          (bill.status === "due" ? "due" : "payment pending") +
+          ". Please settle the bill — the table frees automatically after the hotel confirms payment." };
     if (table) freeTable(hotel, table);
     entry.status = "done"; entry.finishedAt = now;
     var autoCalled = maybeAutoCall(state, hotel, now);
@@ -1301,13 +1600,14 @@ var TT = (function () {
       { kitchenDelayMins: 0, note: "Filter coffee counter is free",
         bookingStatus: "open", updatedMinsAgo: 22 }
     ];
-    var state = { version: 44, seq: 0, hotels: [], customers: {} };
+    var state = { version: 45, seq: 0, hotels: [], customers: {} };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
       var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
         priceForTwo: h.priceForTwo, hours: h.hours, lat: h.lat, lon: h.lon, prefix: h.prefix,
         avgServeMins: h.avgServeMins, tablesFree: h.seedFree, tables: [],
         ownerPinSalt: h.ownerPinSalt, ownerPinHash: h.ownerPinHash,
+        upiId: h.upiId || null,
         ownerUpdate: { kitchenMinsPerToken: h.avgServeMins, autoCall: true,
           kitchenDelayMins: seedUpdates[hi].kitchenDelayMins,
           note: seedUpdates[hi].note, bookingStatus: seedUpdates[hi].bookingStatus,
@@ -1341,7 +1641,7 @@ var TT = (function () {
     state.hotels.forEach(function (hotel) {
       var seed = hotelById(fresh, hotel.id);
       delete hotel.ownerPin;
-      if (seed) { hotel.ownerPinSalt = seed.ownerPinSalt; hotel.ownerPinHash = seed.ownerPinHash; }
+      if (seed && !hotel.ownerPinHash) { hotel.ownerPinSalt = seed.ownerPinSalt; hotel.ownerPinHash = seed.ownerPinHash; }
       // v4.3.0: crowd override dropped (crowd is automatic from tables),
       // tables seeded if missing, tablesFree derived from the grid.
       if (hotel.ownerUpdate) delete hotel.ownerUpdate.crowdOverride;
@@ -1362,8 +1662,8 @@ var TT = (function () {
         seedTables(hotel, total, Math.max(0, Math.min(total - 1, free)), now, calledEntry(hotel));
       } else normalizeTables(hotel);
     });
-    // v4.4.0: pre-PIN customers keep their tokens; an account stub without
-    // a PIN prompts them to set one on next entry.
+    // v4.4.0/v4.5.0: pre-PIN customers keep their tokens; PIN is optional,
+    // so an account stub without a PIN is never forced to set one.
     state.hotels.forEach(function (hotel) {
       (hotel.queue || []).forEach(function (e) {
         if (e.customerId && e.customerId.indexOf("cust-") === 0 &&
@@ -1376,7 +1676,7 @@ var TT = (function () {
         }
       });
     });
-    state.version = 44;
+    state.version = 45;
     return state;
   }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
@@ -1390,6 +1690,16 @@ var TT = (function () {
     maskContact: maskContact, customerAccount: customerAccount,
     publicCustomer: publicCustomer, setCustomerPin: setCustomerPin,
     verifyCustomerPin: verifyCustomerPin, customerAuth: customerAuth,
+    removeCustomerPin: removeCustomerPin,
+    generateOwnerPin: generateOwnerPin, registerHotel: registerHotel,
+    changeOwnerPin: changeOwnerPin, resetOwnerPinDemo: resetOwnerPinDemo,
+    validUpiId: validUpiId, billOf: billOf, upiPayLink: upiPayLink,
+    setHotelUpiId: setHotelUpiId, setBill: setBill,
+    customerPayIntent: customerPayIntent, confirmPayment: confirmPayment,
+    billDetailsFor: billDetailsFor,
+    FESTIVALS: FESTIVALS, FESTIVAL_WINDOW_DAYS: FESTIVAL_WINDOW_DAYS,
+    FESTIVAL_FADE_MS: FESTIVAL_FADE_MS, festivalById: festivalById,
+    festivalForDate: festivalForDate, festivalFadeState: festivalFadeState,
     tokensFor: tokensFor, tokenForHotel: tokenForHotel,
     haversineM: haversineM, isWithin: isWithin, crowdLevel: crowdLevel, crowdScore: crowdScore,
     normalizeTables: normalizeTables, tablesTotal: tablesTotal,
@@ -1420,32 +1730,64 @@ var TT = (function () {
 /* ============================ UI layer ============================ */
 (function () {
   var LS_KEY = "tokentable-v4-state", LS_SESSION = "tokentable-v4-session",
+      LS_SESSIONS = "tokentable-v45-sessions",
       LS_LOC = "tokentable-v4-loc", LS_PINLOCK = "tokentable-v41-pinlock";
   var app = document.getElementById("app");
   var state, session = null;
+  // Customer and Hotel Owner sessions are kept separately (v4.5.0):
+  // switching segments never asks login again until that side logs out
+  // or auto-locks. `session` is the active side.
+  var sessions = { customer: null, owner: null };
   var loc = { mode: "demo", demoDistM: 2000, gps: null, gpsError: "" };
   var loginTab = "customer", partyChoice = {}, lastCalledIds = {}, walkInPartyChoice = 2, newTableSeatChoice = 4;
   var customerTab = "home"; // home | token | profile
+  var navStack = []; // [{tab, scrollY}] for Back button / swipe-back / browser back
+  var festCurrent = null, festShownAt = 0, festTimer = null;
+  var ownerMode = "login"; // login | register | forgot
+  var pinShownOnce = null; // {pin, hotelName, kind} shown one time only
   var lastActivitySave = 0;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function save() { lsSet(LS_KEY, JSON.stringify(state)); }
-  function saveSession() { lsSet(LS_SESSION, JSON.stringify(session)); }
+  function saveSession() {
+    if (session && session.role) sessions[session.role] = session;
+    lsSet(LS_SESSIONS, JSON.stringify(sessions));
+    lsSet(LS_SESSION, JSON.stringify(session));
+  }
+  function roleSeg(active) {
+    return '<div class="roleseg" role="tablist" aria-label="Customer or Hotel Owner">' +
+      '<button class="' + (active === "customer" ? "on" : "") +
+      '" onclick="TTUI.switchRole(\'customer\')">Customer</button>' +
+      '<button class="' + (active === "owner" ? "on owner" : "") +
+      '" onclick="TTUI.switchRole(\'owner\')">Hotel Owner</button></div>';
+  }
   function saveLoc() { lsSet(LS_LOC, JSON.stringify({ mode: loc.mode, demoDistM: loc.demoDistM })); }
   function pinLocks() { try { return JSON.parse(lsGet(LS_PINLOCK)) || {}; } catch (e) { return {}; } }
   function savePinLocks(m) { lsSet(LS_PINLOCK, JSON.stringify(m)); }
   function load() {
     try { state = JSON.parse(lsGet(LS_KEY)); } catch (e) { state = null; }
     state = TT.migrateState(state, Date.now()); save();
-    try { session = JSON.parse(lsGet(LS_SESSION)); } catch (e) { session = null; }
-    if (session && !session.lastActive) session.lastActive = Date.now();
-    if (session && session.role === "customer") {
-      var acct = TT.customerAccount(state, session.customerId);
-      if (!session.contactMasked)
-        session.contactMasked = acct ? acct.contactMasked
-          : TT.maskMobile(session.mobile || session.customerId);
-      if (!acct || !acct.pinHash) { session.needsPinSetup = true; session.locked = true; }
+    try { sessions = JSON.parse(lsGet(LS_SESSIONS)) || sessions; } catch (e) {}
+    if (!sessions.customer && !sessions.owner) {
+      try {
+        var oldSession = JSON.parse(lsGet(LS_SESSION));
+        if (oldSession && oldSession.role) sessions[oldSession.role] = oldSession;
+      } catch (e) {}
+    }
+    session = sessions.customer || sessions.owner || null;
+    if (session && session.role === "owner" && sessions.customer) session = sessions.customer;
+    [sessions.customer, sessions.owner].forEach(function (sess) {
+      if (sess && !sess.lastActive) sess.lastActive = Date.now();
+    });
+    if (sessions.customer) {
+      var acct = TT.customerAccount(state, sessions.customer.customerId);
+      if (!sessions.customer.contactMasked)
+        sessions.customer.contactMasked = acct ? acct.contactMasked
+          : TT.maskMobile(sessions.customer.mobile || sessions.customer.customerId);
+      sessions.customer.hasPin = !!(acct && acct.pinHash);
+      sessions.customer.needsPinSetup = false; // PIN is optional (v4.5.0)
+      if (!sessions.customer.hasPin) sessions.customer.locked = false;
     }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
@@ -1475,23 +1817,151 @@ var TT = (function () {
     cloche: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 17c.9-4.4 4-7 8-7s7.1 2.6 8 7H4Z" fill="#fff"/><line x1="3" y1="20" x2="21" y2="20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.7" fill="#fff"/></svg>',
     cutlery: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 4v7a2.5 2.5 0 0 0 5 0V4M7.5 4v16M17 4c-1.8 1.6-2.6 4-2.6 6.4 0 2 .9 3.1 2.6 3.1V20" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     ticketGold: '<svg width="20" height="20" viewBox="0 0 48 48" fill="none"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="#E8C98A"/><line x1="31" y1="13" x2="31" y2="37" stroke="#341763" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5"/></svg>',
-    crowd: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="3.2" fill="#6D3FC4"/><path d="M3.5 19.5c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5" fill="#6D3FC4"/><circle cx="17" cy="9.5" r="2.6" fill="#C9A8F2"/><path d="M15.8 15.2c2.3.2 4 1.6 4.7 4.3h-4.2" fill="#C9A8F2"/></svg>',
+    crowd: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="8.5" cy="8" r="3.4" fill="#7A44D6"/><path d="M2.8 20c.7-3.4 2.9-5 5.7-5s5 1.6 5.7 5" fill="#47207E"/><circle cx="17" cy="9" r="2.8" fill="#FF9A6B"/><path d="M15.4 20c.5-2.7 2-4.2 4.3-4.6 1.2 1 1.9 2.6 2.1 4.6" fill="#F2604C"/><circle cx="13" cy="6.4" r="2" fill="#2EC4A6"/></svg>',
     ticketCoral: '<svg width="21" height="21" viewBox="0 0 48 48" fill="none"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="#F2604C"/><line x1="31" y1="13" x2="31" y2="37" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 6"/><circle cx="18" cy="25" r="4.5" fill="#fff"/></svg>',
-    clock: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#1F8A66" stroke-width="2.4"/><path d="M12 7.5V12l3.2 2" stroke="#1F8A66" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    clock: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#E2F4EC"/><circle cx="12" cy="12" r="8.5" stroke="#159A7C" stroke-width="2.4"/><path d="M12 7.5V12l3.4 2.1" stroke="#E04A8A" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#F5A623"/></svg>',
     home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 11.2 12 4l8 7.2V20a1.6 1.6 0 0 1-1.6 1.6h-4.2v-6h-4.4v6H5.6A1.6 1.6 0 0 1 4 20v-8.8Z" fill="currentColor"/></svg>',
     ticketNav: '<svg width="23" height="23" viewBox="0 0 48 48" fill="none"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5Z" fill="currentColor"/><line x1="31" y1="13" x2="31" y2="37" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 6"/></svg>',
     profile: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.2" r="3.8" fill="currentColor"/><path d="M4.8 20.4c1-3.8 3.8-5.7 7.2-5.7s6.2 1.9 7.2 5.7" fill="currentColor"/></svg>',
     mega: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 10.5v3l11 5V5.5l-11 5Z" fill="#C9973F"/><path d="M15 8.2a4.4 4.4 0 0 1 0 7.6M6.5 13.8l1.4 5.2a1.8 1.8 0 0 0 3.5-.7l-.8-3.4" stroke="#C9973F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  var HOTEL_TILES = ["gold", "rose", "plum", "sage"];
-  var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery"];
+  var HOTEL_TILES = ["gold", "rose", "sky", "sage", "berry", "amber", "mint", "plum"];
+  var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
+
+
+  /* ---------------- festival header (Indian festivals) ----------------
+     Decorative SVG elements live only in the header background/edges
+     (z-index 0, pointer-events none); header text sits above (z-index 1)
+     so nothing ever overlaps text or buttons. Shows on login/open when a
+     festival is within 7 days, fades off after 2 minutes. */
+  function festSvg(kind, size) {
+    var w = size || 26;
+    var shapes = {
+      snow: '<path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3" stroke="#DFF3FF" stroke-width="2" stroke-linecap="round"/>',
+      star: '<path d="M12 2l2.6 6.2L21 9.3l-4.8 4.4 1.3 6.6L12 17l-5.5 3.3 1.3-6.6L3 9.3l6.4-1.1L12 2Z" fill="#FFD98A"/>',
+      santa: '<circle cx="12" cy="13" r="6.5" fill="#FFD9C2"/><path d="M5.5 11a6.5 6.5 0 0 1 13 0l-2.5 1.2a4.6 4.6 0 0 0-8 0L5.5 11Z" fill="#D63E2B"/><circle cx="18.6" cy="6.4" r="2.4" fill="#FFF7E8"/><path d="M6 15.5c1 4 3.4 6.5 6 6.5s5-2.5 6-6.5c-1.8 1.2-3.9 1.8-6 1.8s-4.2-.6-6-1.8Z" fill="#FFF7E8"/><circle cx="9.6" cy="13" r="1" fill="#2A1745"/><circle cx="14.4" cy="13" r="1" fill="#2A1745"/>',
+      diya: '<path d="M3 15h18c-.8 3.6-4.2 6-9 6s-8.2-2.4-9-6Z" fill="#B95E2E"/><path d="M12 4c2.2 2.6 3.2 4.6 3.2 6.4A3.2 3.2 0 0 1 12 13.6a3.2 3.2 0 0 1-3.2-3.2C8.8 8.6 9.8 6.6 12 4Z" fill="#FFB43A"/><circle cx="12" cy="10.6" r="1.5" fill="#FFE9A8"/>',
+      spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.8 4.8l3.5 3.5M15.7 15.7l3.5 3.5M19.2 4.8l-3.5 3.5M8.3 15.7l-3.5 3.5" stroke="#FFD98A" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#FF9A6B"/>',
+      pot: '<path d="M6 10h12l-1.2 8.2A3.4 3.4 0 0 1 13.4 21h-2.8a3.4 3.4 0 0 1-3.4-2.8L6 10Z" fill="#B95E2E"/><path d="M5 10c2-2.4 4.6-3.6 7-3.6S17 7.6 19 10c-2.2 1-4.6 1.5-7 1.5S7.2 11 5 10Z" fill="#FFF3D6"/><path d="M9 5.4c1-1.8 2-2.6 3-2.6s2 .8 3 2.6" stroke="#2EC4A6" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      cane: '<path d="M9 22V6M15 22V4" stroke="#7BC96F" stroke-width="3.4" stroke-linecap="round"/><path d="M9 9c-3-1-4.6-3-5-6 2.8.4 4.6 2 5 4.6M15 7c2.6-1.2 4-3.2 4.4-6-2.8.6-4.2 2.4-4.4 5" fill="#2EC4A6"/>',
+      sun: '<circle cx="12" cy="12" r="5" fill="#FFC94D"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="#FF9A3A" stroke-width="2.2" stroke-linecap="round"/>',
+      splash: '<circle cx="8" cy="9" r="4.6" fill="#F2604C" opacity=".9"/><circle cx="16" cy="8" r="4" fill="#F5A623" opacity=".9"/><circle cx="12" cy="16" r="4.6" fill="#2EC4A6" opacity=".9"/><circle cx="18" cy="16" r="2.6" fill="#E04A8A"/><circle cx="5.5" cy="16.5" r="2.2" fill="#2E9BE6"/>',
+      crescent: '<path d="M19 15.5A8.5 8.5 0 1 1 8.5 5a7 7 0 1 0 10.5 10.5Z" fill="#FFD98A"/><path d="M18 3l.9 2.2L21 6l-2.1.8L18 9l-.9-2.2L15 6l2.1-.8L18 3Z" fill="#FFF3D6"/>',
+      lantern: '<path d="M12 2v3M8 5h8l1.4 4v7L15 20h-6L6.6 16V9L8 5Z" fill="#F5A623"/><rect x="9.4" y="9" width="5.2" height="7" rx="2.4" fill="#FFE9A8"/><path d="M9 20h6l-.8 2.4H9.8L9 20Z" fill="#B9822E"/>',
+      modak: '<path d="M12 3c3.4 3.8 5.6 7.4 5.6 11a5.6 5.6 0 1 1-11.2 0C6.4 10.4 8.6 6.8 12 3Z" fill="#FFF3D6"/><path d="M12 3v18M8.2 8.5c1.2 3.4 1.6 7 1.2 11M15.8 8.5c-1.2 3.4-1.6 7-1.2 11" stroke="#E3B96E" stroke-width="1.7" fill="none"/>',
+      flower: '<circle cx="12" cy="7" r="3.6" fill="#FF9A3A"/><circle cx="6.8" cy="12" r="3.6" fill="#F5C542"/><circle cx="17.2" cy="12" r="3.6" fill="#FF7A59"/><circle cx="12" cy="16.6" r="3.6" fill="#E04A8A"/><circle cx="12" cy="12" r="2.6" fill="#FFF3D6"/>',
+      boat: '<path d="M3 15c3 3.4 6 5 9 5s6-1.6 9-5l-2.4 5H6.4L3 15Z" fill="#B95E2E"/><path d="M12 4v10M12 4l6 8h-6M12 6L7 12h5" stroke="#FFF3D6" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+      garba: '<path d="M6 21L17 4M18 21L7 4" stroke="#E04A8A" stroke-width="3" stroke-linecap="round"/><circle cx="17.4" cy="3.6" r="2.2" fill="#FFD98A"/><circle cx="6.6" cy="3.6" r="2.2" fill="#2EC4A6"/>',
+      rakhi: '<circle cx="12" cy="12" r="4.4" fill="#F2604C"/><circle cx="12" cy="12" r="2" fill="#FFD98A"/><path d="M2 8c6 3 14 3 20 0M2 16c6-3 14-3 20 0" stroke="#E3B96E" stroke-width="2" fill="none"/>',
+      flute: '<path d="M3 17L18 5l2.4 2.6L6 20.4 3 17Z" fill="#D9A84E"/><circle cx="9" cy="14.6" r="1.3" fill="#7A4A14"/><circle cx="12.4" cy="11.8" r="1.3" fill="#7A4A14"/><circle cx="15.8" cy="9" r="1.3" fill="#7A4A14"/>',
+      feather: '<path d="M17 3C10 5 6 11 6.4 19L4 21l1-2.6C13 18 19 12 17 3Z" fill="#159A7C"/><ellipse cx="13.4" cy="9.6" rx="3" ry="4.2" fill="#2E9BE6" transform="rotate(28 13.4 9.6)"/><ellipse cx="13.4" cy="9.6" rx="1.5" ry="2.2" fill="#F5A623" transform="rotate(28 13.4 9.6)"/>',
+      leaf: '<path d="M12 22V9M12 12C8 12 5.4 9.4 5 5c4.4.4 7 3 7 7Zm0 0c4 0 6.6-2.6 7-7-4.4.4-7 3-7 7Z" fill="#2E9E5B"/>',
+      kolam: '<circle cx="12" cy="12" r="3" fill="none" stroke="#FFF3D6" stroke-width="1.8"/><circle cx="12" cy="4.6" r="2.2" fill="none" stroke="#FFD98A" stroke-width="1.7"/><circle cx="12" cy="19.4" r="2.2" fill="none" stroke="#FFD98A" stroke-width="1.7"/><circle cx="4.6" cy="12" r="2.2" fill="none" stroke="#FF9A6B" stroke-width="1.7"/><circle cx="19.4" cy="12" r="2.2" fill="none" stroke="#FF9A6B" stroke-width="1.7"/>',
+      trishul: '<path d="M12 22V9M5 4v5a7 7 0 0 0 14 0V4M5 4l-1.6-2M5 4l1.8-1.6M19 4l1.6-2M19 4l-1.8-1.6M12 9V2.4M10.2 4.6 12 2.4l1.8 2.2" stroke="#E8C98A" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    };
+    return '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      (shapes[kind] || shapes.star) + "</svg>";
+  }
+  var FEST_THEMES = {
+    christmas: ["santa", "snow", "star", "snow", "star"],
+    diwali: ["diya", "spark", "diya", "star", "spark"],
+    pongal: ["pot", "cane", "sun", "cane", "star"],
+    newyear: ["spark", "star", "spark", "star", "spark"],
+    holi: ["splash", "splash", "star", "splash"],
+    eid: ["crescent", "lantern", "star", "lantern"],
+    ganesh: ["modak", "diya", "flower", "star"],
+    onam: ["flower", "boat", "flower", "leaf"],
+    navratri: ["diya", "garba", "flower", "spark"],
+    rakhi: ["rakhi", "flower", "star", "rakhi"],
+    janmashtami: ["flute", "feather", "star", "diya"],
+    tamilnewyear: ["leaf", "kolam", "flower", "sun"],
+    shivaratri: ["trishul", "diya", "crescent", "star"]
+  };
+  // Edge positions only — centre stays clear for brand/greeting text.
+  // Right-edge cluster only: brand/greeting/label occupy the left and
+  // centre, Protected chip the top-right — elements never sit on text.
+  var FEST_SPOTS = [
+    { left: "92%", top: "34%", size: 27, cls: "sway" },
+    { left: "86%", top: "56%", size: 23, cls: "twinkle" },
+    { left: "93%", top: "74%", size: 21, cls: "fall" },
+    { left: "79%", top: "84%", size: 19, cls: "twinkle" },
+    { left: "64%", top: "4%", size: 17, cls: "twinkle" },
+    { left: "70%", top: "88%", size: 16, cls: "" }
+  ];
+  function festOverride() {
+    try {
+      var q = new URLSearchParams(location.search);
+      return q.get("festival") || lsGet("tt-festival-override") || null;
+    } catch (e) { return null; }
+  }
+  function showFestival() {
+    var layer = document.getElementById("festLayer");
+    var label = document.getElementById("festLabel");
+    if (!layer) return;
+    var override = festOverride();
+    var fest = override ? TT.festivalById(override) : null;
+    festCurrent = fest
+      ? { id: fest.id, name: fest.name, theme: fest.theme, daysAway: null }
+      : TT.festivalForDate(Date.now());
+    if (!festCurrent) {
+      layer.className = ""; layer.innerHTML = "";
+      if (label) { label.className = ""; label.textContent = ""; }
+      festShownAt = 0; return;
+    }
+    var kinds = FEST_THEMES[festCurrent.theme] || FEST_THEMES.newyear;
+    layer.innerHTML = FEST_SPOTS.map(function (spot, i) {
+      return '<span class="fest-el ' + spot.cls + '" style="left:' + spot.left +
+        ";top:" + spot.top + ";animation-delay:" + (i * 0.55) + 's">' +
+        festSvg(kinds[i % kinds.length], spot.size) + "</span>";
+    }).join("");
+    layer.className = "show";
+    if (label) {
+      label.textContent = festCurrent.daysAway === 0
+        ? "Happy " + festCurrent.name
+        : festCurrent.daysAway === 1
+          ? festCurrent.name + " tomorrow"
+          : festCurrent.daysAway != null
+            ? festCurrent.name + " in " + festCurrent.daysAway + " days"
+            : "Happy " + festCurrent.name;
+      label.className = "show";
+    }
+    festShownAt = Date.now();
+    clearTimeout(festTimer);
+    festTimer = setTimeout(fadeFestival, TT.FESTIVAL_FADE_MS);
+  }
+  function fadeFestival() {
+    var layer = document.getElementById("festLayer");
+    var label = document.getElementById("festLabel");
+    if (layer) layer.className = "show faded";
+    if (label) label.className = "show faded";
+  }
+  function festTick() {
+    if (festCurrent && festShownAt &&
+        !TT.festivalFadeState(festShownAt, Date.now()).visible) fadeFestival();
+  }
 
   /* ------------------------------ render ------------------------------ */
   function sessionLocked() {
-    return !!(session && (session.locked ||
-      (session.lastActive && Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS)));
+    if (!session) return false;
+    // Auto-lock asks PIN only when one is set (owner always has a PIN).
+    if (session.role === "customer") {
+      var acct = TT.customerAccount(state, session.customerId);
+      if (!acct || !acct.pinHash) { session.locked = false; return false; }
+    }
+    return !!(session.locked ||
+      (session.lastActive && Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS));
   }
-  function render() {
+  function render(opts) {
+    opts = opts || {};
+    // Preserve scroll + focus across in-place re-renders (party +/-, tick,
+    // owner steppers): the screen must stay exactly where the user is.
+    var keepY = opts.scrollY != null ? opts.scrollY
+      : (opts.scrollTop ? 0 : (window.scrollY || window.pageYOffset || 0));
+    var ae = document.activeElement, focusId = null, focusVal = null, selStart = null;
+    if (ae && ae.id && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
+      focusId = ae.id; focusVal = ae.value;
+      try { selStart = ae.selectionStart; } catch (e) {}
+    }
     var hello = document.getElementById("helloLine"), sub = document.getElementById("helloSub");
     var nav = document.getElementById("bottomNav");
     if (!session) {
@@ -1510,7 +1980,7 @@ var TT = (function () {
       hello.innerHTML = hotel ? esc(hotel.name) : "Owner console";
       sub.textContent = hotel ? "Owner console · " + hotel.area : "";
       nav.className = "bottom"; nav.innerHTML = "";
-      app.innerHTML = ownerView();
+      app.innerHTML = roleSeg("owner") + backBtn() + ownerView();
     } else {
       hello.innerHTML = 'Hello, <span class="slot">' + esc(session.name) + "</span>";
       sub.textContent = "Book your table token. No standing in line.";
@@ -1518,17 +1988,30 @@ var TT = (function () {
       nav.innerHTML = '<div class="nav-inner">' +
         navBtn("home", ICON.home, "Home") + navBtn("token", ICON.ticketNav, "My Tokens") +
         navBtn("profile", ICON.profile, "Profile") + "</div>";
-      app.innerHTML = customerTab === "token" ? myTokenView()
-        : customerTab === "profile" ? profileView() : customerView();
+      app.innerHTML = roleSeg("customer") + (customerTab === "token" ? myTokenView()
+        : customerTab === "profile" ? profileView() : customerView());
     }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, keepY);
+    if (focusId && !opts.scrollTop) {
+      var el = document.getElementById(focusId);
+      if (el && document.activeElement !== el) {
+        el.focus({ preventScroll: true });
+        if (focusVal != null && el.value !== focusVal) el.value = focusVal;
+        try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch (e) {}
+        window.scrollTo(0, keepY);
+      }
+    }
+  }
+  function backBtn() {
+    return '<button class="backbtn" onclick="TTUI.goBack()" aria-label="Back to previous screen">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#F6E7C6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>';
   }
   function navBtn(tab, icon, label) {
     return '<button class="' + (customerTab === tab ? "on" : "") + '" onclick="TTUI.goTab(\'' + tab + '\')">' +
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.4.0<br>" +
+    return "<footer>TokenTable by WaitLess · v4.5.0<br>" +
       "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
   function stepsCard() {
@@ -1554,18 +2037,54 @@ var TT = (function () {
     if (cust) {
       h += '<div class="field"><label>Your name</label><input id="cName" placeholder="Example name" autocomplete="name" maxlength="40"></div>' +
         '<div class="field"><label>Email ID or phone number</label><input id="cContact" placeholder="Example: name@gmail.com or 98XXXXXXXX" autocomplete="username" maxlength="60"></div>' +
-        '<div class="field"><label>PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="current-password"></div>' +
-        '<div class="field"><label>Confirm PIN (new customers)</label><input id="cPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
-        '<p class="sub" style="margin-bottom:12px">First time? Set your PIN and confirm it. Already joined? Enter your Email ID / phone and PIN — leave Confirm PIN empty.</p>' +
+        '<div class="field"><label>Set PIN (optional)</label><input id="cPin" type="password" inputmode="numeric" placeholder="Only if you want a PIN" maxlength="6" autocomplete="new-password"></div>' +
+        '<div class="field"><label>Confirm PIN (only if you set one)</label><input id="cPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
+        '<p class="sub" style="margin-bottom:12px"><b>PIN is optional.</b> Set it only if you want extra safety. ' +
+        'No PIN? Just continue — Email ID / phone is enough. Already set a PIN before? Enter it above.</p>' +
         '<button class="btn btn-primary" onclick="TTUI.customerLogin()">Continue as Customer</button>' +
-        secureNote("<b>Protected login.</b> Your Email ID / phone is always shown masked and your PIN is stored only as a secure hash. " +
-          "Wrong PINs lock login for 5 minutes. The app auto-locks after 10 minutes. One token per hotel — book many hotels.");
+        '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.customerLoginSkipPin()">Skip PIN — continue without PIN</button></div>' +
+        secureNote("<b>Protected login.</b> Your Email ID / phone is always shown masked. If you set a PIN it is stored only as a secure hash, " +
+          "wrong PINs lock login for 5 minutes, and the app auto-locks after 10 minutes. One token per hotel — book many hotels.");
+    } else if (ownerMode === "register") {
+      h += '<p class="sub" style="margin-bottom:12px"><b>Register your hotel.</b> ' +
+        "You create your owner PIN here — set your own PIN, or tap <b>Generate PIN for me</b> " +
+        "and save the PIN shown once. That PIN opens your owner console.</p>" +
+        '<div class="field"><label>Hotel name</label><input id="rName" placeholder="Example: Sri Sai Hotel" maxlength="60"></div>' +
+        '<div class="field"><label>Area</label><input id="rArea" placeholder="Example: T. Nagar, Chennai" maxlength="60"></div>' +
+        '<div class="field"><label>Owner mobile or Email ID</label><input id="rContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" maxlength="60"></div>' +
+        '<div class="field"><label>Set your owner PIN</label><input id="rPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
+        '<div class="field"><label>Confirm PIN</label><input id="rPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
+        '<button class="btn btn-gold" onclick="TTUI.registerHotel(false)">Register &amp; open my console</button>' +
+        '<div class="btn-row"><button class="btn btn-primary" onclick="TTUI.registerHotel(true)">Generate PIN for me</button>' +
+        '<button class="btn btn-ghost" onclick="TTUI.ownerMode(\'login\')">Back to owner login</button></div>' +
+        secureNote("<b>Your PIN, your hotel.</b> The PIN is stored only as a secure hash and is never shown again. " +
+          "Your hotel is added to the customer list with 8 tables and table codes ready.");
+    } else if (ownerMode === "forgot") {
+      h += '<p class="sub" style="margin-bottom:12px"><b>Forgot owner PIN?</b> ' +
+        "Enter the mobile / Email ID you registered with. A new PIN will be generated and shown once. " +
+        "(Demo: in the real version a code is sent to that mobile / email first.)</p>" +
+        '<div class="field"><label>Your hotel</label><select id="oHotel">' +
+        state.hotels.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + " — " + esc(x.area) + "</option>"; }).join("") +
+        "</select></div>" +
+        '<div class="field"><label>Registered owner mobile or Email ID</label><input id="fContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" maxlength="60"></div>' +
+        (pinShownOnce && pinShownOnce.kind === "reset"
+          ? '<div class="upd-note" style="font-size:15px">Your new owner PIN for <b>' + esc(pinShownOnce.hotelName) +
+            '</b> is <b style="font-size:22px;letter-spacing:3px">' + esc(pinShownOnce.pin) +
+            "</b><br>Save this PIN now. It will not be shown again.</div>"
+          : "") +
+        '<button class="btn btn-gold" onclick="TTUI.forgotOwnerPin()">Generate new PIN</button>' +
+        '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.ownerMode(\'login\')">Back to owner login</button></div>';
     } else {
-      h += '<div class="field"><label>Your hotel</label><select id="oHotel">' +
+      h += '<p class="sub" style="margin-bottom:12px"><b>Where does the owner PIN come from?</b> ' +
+        "When you register your hotel here, <b>you set your own PIN</b> (or we generate one for you to save). " +
+        "That PIN opens your owner console. Demo hotels use the demo PIN given by the TokenTable team.</p>" +
+        '<div class="field"><label>Your hotel</label><select id="oHotel">' +
         state.hotels.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + " — " + esc(x.area) + "</option>"; }).join("") +
         "</select></div>" +
         '<div class="field"><label>Owner PIN</label><input id="oPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6" autocomplete="current-password"></div>' +
         '<button class="btn btn-gold" onclick="TTUI.ownerLogin()">Open Owner Console</button>' +
+        '<div class="btn-row"><button class="btn btn-primary" onclick="TTUI.ownerMode(\'register\')">Register your hotel</button>' +
+        '<button class="btn btn-ghost" onclick="TTUI.ownerMode(\'forgot\')">Forgot PIN?</button></div>' +
         secureNote("<b>Owner security.</b> PINs are stored only as secure hashes and are never shown in the app. " +
           "Repeated wrong PINs lock owner login for 5 minutes.");
     }
@@ -1577,19 +2096,13 @@ var TT = (function () {
     return '<div class="card"><p class="hero-line">App locked</p>' +
       '<p class="sub">' + (owner
         ? "Enter your owner PIN to open the console again."
-        : session.needsPinSetup
-          ? "Welcome back, " + esc(session.name) + ". Set a PIN to protect your account — your tokens stay safe."
-          : "Enter your PIN to continue as " + esc(session.name) + " (" +
+        : "Enter your PIN to continue as " + esc(session.name) + " (" +
             esc(session.contactMasked || "") + ").") + "</p>" +
       '<div style="height:14px"></div><div class="err" id="loginErr"></div>' +
       (owner
         ? '<div class="field"><label>Owner PIN</label><input id="oPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6"></div>' +
           '<button class="btn btn-gold" onclick="TTUI.unlock()">Unlock</button>'
-        : session.needsPinSetup
-          ? '<div class="field"><label>Set PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
-            '<div class="field"><label>Confirm PIN</label><input id="cPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
-            '<button class="btn btn-primary" onclick="TTUI.unlock()">Set PIN &amp; continue</button>'
-          : '<div class="field"><label>Your PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6" autocomplete="current-password"></div>' +
+        : '<div class="field"><label>Your PIN</label><input id="cPin" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="6" autocomplete="current-password"></div>' +
             '<button class="btn btn-primary" onclick="TTUI.unlock()">Unlock</button>') +
       '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.logout()">Log out instead</button></div>' +
       secureNote("<b>Auto-lock.</b> TokenTable locks itself after 10 minutes without use, so nobody else can use your token.") +
@@ -1667,8 +2180,18 @@ var TT = (function () {
         "Token booking is closed at this hotel right now.</div>";
     return "";
   }
+  var lastReceipt = null;
   function myTokensCards() {
-    return TT.tokensFor(state, session.customerId).map(myTokenCard).join("");
+    var receipt = lastReceipt
+      ? '<section class="card"><h2>Paid · Thank you!</h2><p class="sub">Receipt: <b>₹' +
+        esc(lastReceipt.amount) + "</b> paid by " +
+        (lastReceipt.method === "upi" ? "GPay (UPI)" : "Cash") + " at " +
+        esc(lastReceipt.hotelName) + " · Token " + esc(lastReceipt.tokenNo) +
+        " · Table " + esc(lastReceipt.tableNo) +
+        ".<br><b>Token released · Table free.</b></p>" +
+        '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.dismissReceipt()">Done</button></div></section>'
+      : "";
+    return receipt + TT.tokensFor(state, session.customerId).map(myTokenCard).join("");
   }
   function myTokenCard(found) {
     if (!found) return "";
@@ -1720,6 +2243,30 @@ var TT = (function () {
     h += '<div class="perf"></div><div class="checkrow"><div><p><b>Check-in code</b><br>Show this at the hotel<br>Contact ' +
       esc(session.contactMasked || TT.maskMobile(session.mobile || session.customerId)) + "</p></div>" + codeBoxes(e.checkInCode) + "</div>";
     if (e.status === "seated") {
+      var bill = TT.billDetailsFor(hotel, e);
+      h += '<div class="scanbox"><b>Your bill</b>';
+      if (!bill.amount) {
+        h += "<p>Bill will appear here when the hotel sets it. Please ask at the counter if you are ready to pay.</p>";
+      } else if (bill.status === "paid") {
+        h += "<p><b>Paid · Token released · Table free.</b> Thank you!</p>";
+      } else if (bill.status === "pending-upi" || bill.status === "pending-cash") {
+        h += "<p>Bill <b>₹" + bill.amount + "</b> · <b>Payment pending</b> (" +
+          (bill.method === "upi" ? "GPay / UPI" : "Cash") +
+          "). Please show this at the counter — once the hotel confirms, your token is released and the table becomes free.</p>";
+      } else {
+        h += "<p>Bill due: <b style=\"font-size:20px\">₹" + bill.amount + "</b></p>" +
+          '<div class="btn-row">' +
+          (bill.upiLink
+            ? '<a class="btn btn-teal" style="text-decoration:none" href="' + esc(bill.upiLink) +
+              '" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">Pay with GPay (UPI)</a>'
+            : '<button class="btn btn-ghost" disabled>GPay not set by hotel</button>') +
+          '<button class="btn btn-gold" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'cash\')">Pay Cash at counter</button></div>' +
+          (bill.upiLink
+            ? '<div class="btn-row"><button class="btn btn-ghost" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">I have paid</button></div>' +
+              "<p>GPay opens your own UPI app to pay the hotel directly. TokenTable never touches your money.</p>"
+            : "");
+      }
+      h += "</div>";
       h += '<div class="scanbox"><b>Finished eating?</b>' +
         "<p>Free Table " + (e.tableNo || "—") + " so the next waiting token is called automatically. " +
         "You can confirm with the same table code.</p>" +
@@ -1767,7 +2314,7 @@ var TT = (function () {
     var mine = !!myFound;
     var party = partyChoice[hotel.id] || 2;
     var h = '<section class="card"><div class="hotelhead">' +
-      '<div class="tile ' + HOTEL_TILES[idx % 4] + '">' + ICON[HOTEL_ICONS[idx % 4]] + "</div><div>" +
+      '<div class="tile ' + HOTEL_TILES[idx % HOTEL_TILES.length] + '">' + ICON[HOTEL_ICONS[idx % HOTEL_ICONS.length]] + "</div><div>" +
       "<h3>" + esc(hotel.name) + '</h3><p class="meta">' + esc(hotel.area) + " · " + esc(hotel.cuisine) +
       '<br><span class="star">★ ' + hotel.rating + "</span> · " + esc(hotel.hours) +
       " · ₹" + hotel.priceForTwo + " for two</p></div>" +
@@ -1816,17 +2363,19 @@ var TT = (function () {
   function myTokenView() {
     var found = TT.tokensFor(state, session.customerId);
     if (!found.length) {
-      return '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
+      return backBtn() + '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
         "<p style='margin-top:10px'><b>No active token.</b><br>Book a token from Home — from your office or anywhere.</p></div>" +
         '<button class="btn btn-primary" onclick="TTUI.goTab(\'home\')">See hotels</button></div>' + stepsCard() + footer();
     }
-    return locationCard() + myTokensCards() +
+    return backBtn() + locationCard() + myTokensCards() +
       secureNote("<b>Your check-in codes are private.</b> Show each code only at that hotel counter. " +
         "One token per hotel — you can hold tokens at many hotels together.") + footer();
   }
   function profileView() {
     var initial = esc((session.name || "T").trim().charAt(0).toUpperCase());
-    return '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
+    var acct = TT.customerAccount(state, session.customerId);
+    var hasPin = !!(acct && acct.pinHash);
+    return backBtn() + '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
       "<h2 style='margin:0'>" + esc(session.name) + '</h2><p class="sub">' +
       esc(session.contactType === "email" ? "Email " : "Phone ") +
       esc(session.contactMasked || TT.maskMobile(session.mobile || session.customerId)) +
@@ -1835,8 +2384,24 @@ var TT = (function () {
       "<li>" + ICON.shield + "<div><b>Screenshot protection</b><br><span class='sub'>In the Android app, screenshots, screen recording and recents preview are blocked. On web/iPhone the content hides when you switch away.</span></div></li>" +
       "<li>" + ICON.shield + "<div><b>Auto-lock</b><br><span class='sub'>The app locks after 10 minutes without use.</span></div></li>" +
       "<li>" + ICON.shield + "<div><b>Private check-in code</b><br><span class='sub'>Only you see your code. The owner must verify it to seat you.</span></div></li>" +
-      "<li>" + ICON.shield + "<div><b>Masked Email ID / phone + PIN login</b><br><span class='sub'>Your full contact is never shown and your PIN is stored only as a secure hash.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Masked Email ID / phone login</b><br><span class='sub'>Your full contact is never shown. PIN is optional — set it only if you want extra safety.</span></div></li>" +
       "</ul></div>" +
+      '<div class="card"><h2>Login PIN (optional)</h2>' +
+      '<p class="sub">' + (hasPin
+        ? "A PIN is set for your account. Enter it when you log in again."
+        : "No PIN is set. You can log in with Email ID / phone only. Set a PIN only if you want extra safety.") + "</p>" +
+      '<div style="height:12px"></div>' +
+      '<div class="field"><label>' + (hasPin ? "New PIN" : "Set PIN (optional)") + '</label><input id="pPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
+      '<div class="field"><label>Confirm PIN</label><input id="pPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
+      '<div class="btn-row"><button class="btn btn-primary" onclick="TTUI.profileSetPin()">' +
+      (hasPin ? "Change PIN" : "Set PIN") + "</button>" +
+      (hasPin ? '<button class="btn btn-danger" onclick="TTUI.profileRemovePin()">Remove PIN</button>' : "") +
+      "</div></div>" +
+      (festCurrent
+        ? '<div class="card"><h2>Festival header</h2><p class="sub">' + esc(festCurrent.name) +
+          ' is near, so the top header celebrates it for 2 minutes after login, then fades.</p>' +
+          '<div class="owner-tools"><button class="btn btn-gold btn-sm" onclick="TTUI.replayFestival()">Replay festival header</button></div></div>'
+        : "") +
       '<div class="card"><h2>Demo controls</h2><p class="sub">Reset restores the seeded demo queues on this device.</p>' +
       '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button></div></div>' +
       '<button class="btn btn-danger" onclick="TTUI.logout()">Log out</button>' + footer();
@@ -1904,7 +2469,7 @@ var TT = (function () {
           : "Ready for the next party";
       var actions = "";
       if (t.status !== "free")
-        actions += '<button class="btn btn-teal" onclick="TTUI.ownerTable(\'' + t.id + '\',\'free\')">Mark free</button>';
+        actions += '<button class="btn btn-teal" onclick="TTUI.ownerTable(\'' + t.id + '\',\'free\')">Mark free (override, no bill)</button>';
       if (t.status === "free")
         actions += '<button class="btn btn-warm" onclick="TTUI.ownerTable(\'' + t.id + '\',\'occupied\')">Mark occupied</button>' +
           '<button class="btn btn-ghost" onclick="TTUI.ownerTable(\'' + t.id + '\',\'reserved\')">Keep</button>' +
@@ -1935,7 +2500,7 @@ var TT = (function () {
   }
   function ownerView() {
     var hotel = TT.hotelById(state, session.hotelId);
-    if (!hotel) { session = null; saveSession(); return loginView(); }
+    if (!hotel) { sessions.owner = null; session = sessions.customer; saveSession(); loginTab = "customer"; return loginView(); }
     var waiting = TT.waitingQueue(hotel).length, called = TT.calledEntry(hotel);
     var avgWait = Math.max(0, (waiting + (called ? 1 : 0)) * TT.effectiveServeMins(hotel)) +
       TT.kitchenDelayMins(hotel);
@@ -1978,11 +2543,31 @@ var TT = (function () {
         '<div class="qactions">' + actions + "</div></div>";
     }).join("");
     var recent = hotel.queue.filter(function (e) { return e.status === "seated" || e.status === "cancelled"; })
-      .slice(-5).reverse().map(function (e) {
+      .slice(-8).reverse().map(function (e) {
+        var bill = e.status === "seated" ? TT.billOf(e) : null;
+        var billHtml = "";
+        if (bill) {
+          billHtml = '<div class="qactions">' +
+            '<input class="code-input" style="width:130px;letter-spacing:0" id="bill-' + e.id +
+            '" type="number" inputmode="decimal" min="1" placeholder="Bill ₹" value="' +
+            (bill.amount || "") + '" aria-label="Bill amount for ' + esc(e.tokenNo) + '">' +
+            '<button class="btn btn-gold btn-sm" onclick="TTUI.setBill(\'' + e.id + '\')">Set bill</button>' +
+            (bill.amount
+              ? '<span class="chip-sm ' + (bill.status === "paid" ? "chip-mint" : "chip-amber") + '">' +
+                (bill.status === "due" ? "Bill due ₹" + bill.amount
+                  : bill.status === "pending-upi" ? "Payment pending · GPay ₹" + bill.amount
+                  : bill.status === "pending-cash" ? "Payment pending · Cash ₹" + bill.amount
+                  : "Paid ₹" + bill.amount) + "</span>" +
+                '<button class="btn btn-teal btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'cash\')">Confirm Cash received</button>' +
+                '<button class="btn btn-primary btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'upi\')">Confirm UPI received</button>'
+              : '<span class="sub">Set the bill amount, customer pays, then confirm to release the table.</span>') +
+            "</div>";
+        }
         return '<div class="qrow"><div class="qpos">' + (e.status === "seated" ? "✓" : "✕") + "</div>" +
-          '<div class="qmain"><b>' + esc(e.tokenNo) + " · " + esc(e.name) + "</b><p>Party of " + e.partySize + "</p></div>" +
+          '<div class="qmain"><b>' + esc(e.tokenNo) + " · " + esc(e.name) + "</b><p>Party of " + e.partySize +
+          (e.status === "seated" ? " · Table " + (e.tableNo || "—") : "") + "</p></div>" +
           '<span class="chip-sm ' + (e.status === "seated" ? "chip-mint" : "chip-coral") + '">' +
-          (e.status === "seated" ? "Seated" : "Cancelled") + "</span></div>";
+          (e.status === "seated" ? "Seated" : "Cancelled") + "</span>" + billHtml + "</div>";
       }).join("");
     return '<div class="card"><h2>Today at a glance</h2><p class="sub">Crowd now: <b>' +
       esc(TT.effectiveCrowd(hotel).label) + "</b> (auto from tables) · Tables free: <b>" +
@@ -2000,8 +2585,31 @@ var TT = (function () {
       '<button class="btn btn-danger btn-sm" onclick="TTUI.logout()">Log out</button></div>' +
       '<p class="sub" style="margin-top:11px">Seat a customer by table-code scan, or verify the check-in code and choose a table. ' +
       "Customers seat themselves by scanning the table code. No-show reschedules behind two waiting parties; a second missed call cancels.</p></div>" +
+      (pinShownOnce && pinShownOnce.kind === "register"
+        ? '<div class="card"><h2>Save your owner PIN</h2>' +
+          '<p class="sub">Your owner PIN for <b>' + esc(pinShownOnce.hotelName) + "</b> is</p>" +
+          '<p style="font-size:34px;font-weight:800;letter-spacing:6px;color:#341763;margin:10px 0">' +
+          esc(pinShownOnce.pin) + "</p>" +
+          '<p class="sub"><b>Save this PIN now. It will not be shown again.</b> ' +
+          "Use it to open your owner console.</p>" +
+          '<div class="owner-tools"><button class="btn btn-primary btn-sm" onclick="TTUI.dismissPinOnce()">I saved my PIN</button></div></div>'
+        : "") +
       ownerTablesCard(hotel) +
       ownerUpdatePanel(hotel) +
+        '<div class="card"><h2>Payments — UPI ID</h2>' +
+        '<p class="sub">Customers pay your bill by GPay (UPI) straight to this UPI ID. ' +
+        "TokenTable never touches the money. Example: yourhotel@okhdfcbank</p>" +
+        '<div style="height:10px"></div>' +
+        '<div class="field"><label>Hotel UPI ID</label><input id="upiId" placeholder="Example: yourhotel@okhdfcbank" maxlength="60" value="' +
+        esc(hotel.upiId || "") + '"></div>' +
+        '<button class="btn btn-teal" onclick="TTUI.saveUpiId()">Save UPI ID</button></div>' +
+      '<div class="card"><h2>Change owner PIN</h2>' +
+      '<p class="sub">Enter your current PIN, then set a new one. Old PIN will stop working.</p>' +
+      '<div style="height:10px"></div>' +
+      '<div class="field"><label>Current PIN</label><input id="ocPin" type="password" inputmode="numeric" maxlength="6" placeholder="Current PIN"></div>' +
+      '<div class="field"><label>New PIN</label><input id="onPin" type="password" inputmode="numeric" maxlength="6" placeholder="4 to 6 digit PIN"></div>' +
+      '<div class="field"><label>Confirm new PIN</label><input id="onPin2" type="password" inputmode="numeric" maxlength="6" placeholder="Type the same PIN again"></div>' +
+      '<button class="btn btn-primary" onclick="TTUI.changeOwnerPin()">Change PIN</button></div>' +
       '<div class="card"><h2>Live queue</h2>' + (rows || '<p class="empty">Queue is empty. New tokens will appear here.</p>') + "</div>" +
       (recent ? '<div class="card"><h2>Recent</h2>' + recent + "</div>" : "") +
       secureNote("<b>Owner security.</b> Customer mobile numbers are masked, check-in codes are never shown here, " +
@@ -2078,8 +2686,74 @@ var TT = (function () {
   }
 
   window.TTUI = {
-    tab: function (t) { loginTab = t; render(); },
-    goTab: function (t) { customerTab = t; touch(); render(); },
+    tab: function (t) { if (sessions[t]) return TTUI.switchRole(t); loginTab = t; render(); },
+    goTab: function (t) {
+      if (t === customerTab) { window.scrollTo(0, 0); return; }
+      navStack.push({ tab: customerTab, scrollY: window.scrollY || 0 });
+      customerTab = t; touch();
+      try { history.pushState({ ttTab: t }, "", location.href); } catch (e) {}
+      render({ scrollTop: true });
+    },
+    switchRole: function (role) {
+      touch();
+      if (session && session.role === role && !sessionLocked()) return;
+      var target = sessions[role];
+      if (target) {
+        session = target; session.lastActive = Date.now();
+        if (role === "customer") customerTab = customerTab || "home";
+        saveSession(); render({ scrollTop: true }); showFestival();
+        toast(role === "owner" ? "Hotel Owner console" : "Customer page — welcome back, " + session.name);
+        return;
+      }
+      // Not logged in on that side yet: show its login (segment stays clear).
+      session = null; loginTab = role; saveSession();
+      render({ scrollTop: true }); showFestival();
+    },
+    goBack: function () {
+      if (session && session.role === "owner") { TTUI.switchRole("customer"); return true; }
+      if (!session) {
+        if (loginTab === "owner") { loginTab = "customer"; render({ scrollTop: true }); return true; }
+        return false;
+      }
+      if (session.role !== "customer") return false;
+      var prev = navStack.pop();
+      if (prev) {
+        customerTab = prev.tab; touch();
+        render({ scrollY: prev.scrollY || 0 });
+        return true;
+      }
+      if (customerTab !== "home") {
+        customerTab = "home"; touch(); render({ scrollTop: true });
+        return true;
+      }
+      return false; // root home: Android/browser may exit
+    },
+    handleAndroidBack: function () { return TTUI.goBack(); },
+    profileSetPin: function () {
+      touch();
+      var pin = document.getElementById("pPin").value.trim();
+      var pin2 = document.getElementById("pPin2").value.trim();
+      var set = TT.setCustomerPin(state, session.customerId, pin, pin2,
+        { name: session.name, contactType: session.contactType,
+          contactMasked: session.contactMasked }, Date.now());
+      if (!set.ok) return toast(set.error);
+      save(); session.hasPin = true; saveSession(); render();
+      toast("PIN set. Use it next time you log in.");
+    },
+    profileRemovePin: function () {
+      touch();
+      var r = TT.removeCustomerPin(state, session.customerId);
+      if (!r.ok) return toast(r.error);
+      save(); session.hasPin = false; session.locked = false; saveSession(); render();
+      toast("PIN removed. Log in with Email ID / phone only.");
+    },
+    replayFestival: function () { touch(); showFestival(); window.scrollTo(0, 0);
+      toast(festCurrent ? festCurrent.name + " header replaying for 2 minutes." : "No festival this week."); },
+    customerLoginSkipPin: function () {
+      var p = document.getElementById("cPin"), p2 = document.getElementById("cPin2");
+      if (p) p.value = ""; if (p2) p2.value = "";
+      TTUI.customerLogin();
+    },
     customerLogin: function () {
       var name = document.getElementById("cName").value.trim().replace(/\s+/g, " ");
       var contact = document.getElementById("cContact").value.trim();
@@ -2102,13 +2776,54 @@ var TT = (function () {
         if (!r.ok) return loginError(r.error);
         save();
       }
-      session = { role: "customer", name: r.customer.name,
+      sessions.customer = session = { role: "customer", name: r.customer.name,
         customerId: r.customer.id, contactType: r.customer.contactType,
-        contactMasked: r.customer.contactMasked,
+        contactMasked: r.customer.contactMasked, hasPin: !!r.customer.hasPin,
         mobile: parsed.type === "phone" ? parsed.value : "",
         lastActive: Date.now(), locked: false, needsPinSetup: false };
-      customerTab = "home"; saveSession(); maybeReactivate(true); render();
+      customerTab = "home"; navStack = []; saveSession(); maybeReactivate(true);
+      render({ scrollTop: true }); showFestival();
       toast("Welcome, " + session.name + ". Book a token from anywhere.");
+    },
+    ownerMode: function (m) { ownerMode = m; if (m !== "forgot") pinShownOnce = null; render(); },
+    dismissPinOnce: function () { pinShownOnce = null; render(); },
+    registerHotel: function (generate) {
+      var r = TT.registerHotel(state, {
+        name: document.getElementById("rName").value,
+        area: document.getElementById("rArea").value,
+        contact: document.getElementById("rContact").value,
+        pin: document.getElementById("rPin").value,
+        confirmPin: document.getElementById("rPin2").value,
+        generatePin: !!generate
+      }, Date.now());
+      if (!r.ok) return loginError(r.error);
+      save();
+      pinShownOnce = r.generatedPin
+        ? { pin: r.generatedPin, hotelName: r.hotel.name, kind: "register" } : null;
+      sessions.owner = session = { role: "owner", hotelId: r.hotel.id,
+        lastActive: Date.now(), locked: false };
+      ownerMode = "login"; saveSession(); render({ scrollTop: true }); showFestival();
+      toast(r.hotel.name + " registered. Welcome to your owner console.");
+    },
+    forgotOwnerPin: function () {
+      var hotelId = document.getElementById("oHotel").value;
+      var contact = document.getElementById("fContact").value;
+      var r = TT.resetOwnerPinDemo(state, hotelId, contact);
+      if (!r.ok) return loginError(r.error);
+      save();
+      pinShownOnce = { pin: r.generatedPin, hotelName: r.hotel.name, kind: "reset" };
+      render();
+      toast("New PIN generated. Save it now — it will not be shown again.");
+    },
+    changeOwnerPin: function () {
+      touch();
+      var r = TT.changeOwnerPin(state, session.hotelId,
+        document.getElementById("ocPin").value,
+        document.getElementById("onPin").value,
+        document.getElementById("onPin2").value);
+      if (!r.ok) return toast(r.error);
+      save(); render();
+      toast("Owner PIN changed. Use the new PIN next time.");
     },
     ownerLogin: function () {
       var hotelId = document.getElementById("oHotel").value;
@@ -2116,8 +2831,9 @@ var TT = (function () {
       if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
       var r = ownerPinAttempt(hotelId, pin);
       if (!r.ok) return loginError(r.error);
-      session = { role: "owner", hotelId: hotelId, lastActive: Date.now(), locked: false };
-      saveSession(); render(); toast("Owner console — " + r.hotel.name);
+      sessions.owner = session = { role: "owner", hotelId: hotelId, lastActive: Date.now(), locked: false };
+      saveSession(); render({ scrollTop: true }); showFestival();
+      toast("Owner console — " + r.hotel.name);
     },
     unlock: function () {
       if (session.role === "owner") {
@@ -2125,15 +2841,6 @@ var TT = (function () {
         if (!TT.validPin(pin)) return loginError("Please enter your owner PIN.");
         var r = ownerPinAttempt(session.hotelId, pin);
         if (!r.ok) return loginError(r.error);
-      } else if (session.needsPinSetup) {
-        var newPin = document.getElementById("cPin").value.trim();
-        var newPin2 = document.getElementById("cPin2").value.trim();
-        var set = TT.setCustomerPin(state, session.customerId, newPin, newPin2,
-          { name: session.name, contactType: session.contactType,
-            contactMasked: session.contactMasked }, Date.now());
-        if (!set.ok) return loginError(set.error);
-        save(); session.needsPinSetup = false;
-        toast("PIN set. Your account is protected now.");
       } else {
         var pin = document.getElementById("cPin").value.trim();
         if (!TT.validPin(pin)) return loginError("Please enter your PIN.");
@@ -2142,10 +2849,20 @@ var TT = (function () {
         });
         if (!attempt.ok) return loginError(attempt.error);
       }
-      session.locked = false; session.lastActive = Date.now(); saveSession(); render();
+      session.locked = false; session.lastActive = Date.now(); saveSession();
+      render({ scrollTop: true }); showFestival();
       toast("Unlocked. Welcome back.");
     },
-    logout: function () { session = null; saveSession(); loginTab = "customer"; customerTab = "home"; render(); },
+    logout: function () {
+      // Explicit logout clears ONLY that side and always lands on the
+      // Customer side (customer page if still logged in, else customer login).
+      var wasOwner = session && session.role === "owner";
+      if (session && session.role) sessions[session.role] = null;
+      navStack = []; customerTab = "home"; loginTab = "customer";
+      session = wasOwner ? sessions.customer : null;
+      saveSession(); render({ scrollTop: true }); showFestival();
+      toast(wasOwner ? "Owner logged out." : "Logged out.");
+    },
     setMode: function (m) {
       loc.mode = m; saveLoc(); touch();
       if (m === "gps") startGps(); else maybeReactivate(false);
@@ -2159,7 +2876,10 @@ var TT = (function () {
       maybeReactivate(false); render();
     },
     party: function (hotelId, delta) {
-      partyChoice[hotelId] = Math.max(1, Math.min(12, (partyChoice[hotelId] || 2) + delta)); touch(); render();
+      partyChoice[hotelId] = Math.max(1, Math.min(12, (partyChoice[hotelId] || 2) + delta));
+      touch();
+      var input = document.getElementById("party-" + hotelId);
+      if (input) input.value = partyChoice[hotelId]; // in place: no re-render, no scroll jump
     },
     partyInput: function (hotelId, value) {
       var n = parseInt(value, 10);
@@ -2169,7 +2889,9 @@ var TT = (function () {
     partySet: function (hotelId, value) {
       var n = parseInt(value, 10);
       partyChoice[hotelId] = isFinite(n) ? Math.max(1, Math.min(12, n)) : 2;
-      touch(); render();
+      touch();
+      var input = document.getElementById("party-" + hotelId);
+      if (input) input.value = partyChoice[hotelId];
     },
     book: function (hotelId) {
       touch();
@@ -2217,6 +2939,44 @@ var TT = (function () {
       if (!r.ok) { save(); render(); return toast(r.error); }
       afterChange("Demo table code accepted. Seated at Table " + r.table.no + ". Crowd is now " +
         r.crowd + ", " + r.tablesFree + " of " + r.tablesTotal + " tables free." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
+    },
+    payIntent: function (hotelId, method) {
+      touch();
+      var r = TT.customerPayIntent(state, session.customerId, hotelId, method, Date.now());
+      if (!r.ok) { save(); render(); return toast(r.error); }
+      save(); render();
+      toast(method === "upi"
+        ? "Payment pending. Show this at the counter — hotel will confirm."
+        : "Cash payment pending. Please pay at the counter — hotel will confirm.");
+      return true;
+    },
+    dismissReceipt: function () { lastReceipt = null; render(); },
+    saveUpiId: function () {
+      touch();
+      var r = TT.setHotelUpiId(state, session.hotelId,
+        document.getElementById("upiId").value);
+      if (!r.ok) return toast(r.error);
+      save(); render();
+      toast(r.upiId ? "UPI ID saved. Customers can now pay by GPay." : "UPI ID removed.");
+    },
+    setBill: function (entryId) {
+      touch();
+      var input = document.getElementById("bill-" + entryId);
+      var r = TT.setBill(state, session.hotelId, entryId,
+        input ? input.value : "", Date.now());
+      if (!r.ok) return toast(r.error);
+      save(); render();
+      toast("Bill ₹" + r.bill.amount + " set for token " + r.entry.tokenNo + ".");
+    },
+    confirmPayment: function (entryId, method) {
+      touch();
+      var r = TT.confirmPayment(state, session.hotelId, entryId, method, Date.now());
+      if (!r.ok) return toast(r.error);
+      lastReceipt = r.receipt;
+      afterChange("Payment confirmed ₹" + r.bill.amount + " (" +
+        (method === "upi" ? "UPI" : "Cash") + "). Token " + r.entry.tokenNo +
+        " released, Table " + r.tableNo + " is FREE." +
         (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
     },
     finishTable: function (hotelId) {
@@ -2343,7 +3103,8 @@ var TT = (function () {
     walkInParty: function (delta) {
       touch();
       walkInPartyChoice = Math.max(1, Math.min(12, walkInPartyChoice + delta));
-      render();
+      var input = document.getElementById("walkInPartyInput");
+      if (input) input.value = walkInPartyChoice;
     },
     walkInPartyInput: function (value) {
       var n = parseInt(value, 10);
@@ -2353,7 +3114,9 @@ var TT = (function () {
     walkInPartySet: function (value) {
       var n = parseInt(value, 10);
       walkInPartyChoice = isFinite(n) ? Math.max(1, Math.min(12, n)) : 2;
-      touch(); render();
+      touch();
+      var input = document.getElementById("walkInPartyInput");
+      if (input) input.value = walkInPartyChoice;
     },
     addWalkIn: function () {
       touch();
@@ -2419,8 +3182,10 @@ var TT = (function () {
 
   /* ------------------------------ tick ------------------------------ */
   function tick() {
+    festTick();
     if (session && !session.locked && session.lastActive &&
-        Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS) {
+        Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS &&
+        sessionLocked()) {
       session.locked = true; saveSession(); render();
       toast("Auto-locked for your safety.");
       return;
@@ -2461,10 +3226,49 @@ var TT = (function () {
     }
   }
 
+  /* Swipe-back: edge swipe right returns to the previous screen.
+     Only from the left edge, mostly-horizontal, never from inputs,
+     sliders, steppers or buttons — vertical scrolling is untouched. */
+  var swipe = null;
+  document.addEventListener("touchstart", function (e) {
+    var t = e.touches && e.touches[0];
+    if (!t || t.clientX > 36) { swipe = null; return; }
+    if (inField(e) || (e.target.closest &&
+        e.target.closest("button,input,select,textarea,.party,.stepper,.seg,.toggle,.tabs"))) {
+      swipe = null; return;
+    }
+    swipe = { x: t.clientX, y: t.clientY, at: Date.now() };
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!swipe) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    var dx = t.clientX - swipe.x, dy = Math.abs(t.clientY - swipe.y);
+    if (dx > 8 && dx > dy) {
+      app.style.transform = "translateX(" + Math.min(dx * 0.55, 64) + "px)";
+      app.style.opacity = String(Math.max(0.72, 1 - dx / 420));
+    }
+  }, { passive: true });
+  function endSwipe(e) {
+    app.style.transform = ""; app.style.opacity = "";
+    if (!swipe) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    var start = swipe; swipe = null;
+    if (!t) return;
+    var dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
+    if (dx > 72 && dy < 56 && Date.now() - start.at < 700) TTUI.goBack();
+  }
+  document.addEventListener("touchend", endSwipe, { passive: true });
+  document.addEventListener("touchcancel", endSwipe, { passive: true });
+  window.addEventListener("popstate", function () {
+    if (session && session.role === "customer") TTUI.goBack();
+  });
+  try { history.replaceState({ ttTab: customerTab }, "", location.href); } catch (e) {}
+
   load();
   handleExpiryEvents(TT.expireCalled(state, Date.now()));
   maybeReactivate(true);
-  render();
+  render({ scrollTop: true });
+  showFestival();
   setInterval(tick, 1000);
 })();
 </script>
