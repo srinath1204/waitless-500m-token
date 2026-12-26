@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2096%2096%27%3E%3Crect%20width%3D%2796%27%20height%3D%2796%27%20rx%3D%2722%27%20fill%3D%27%23101214%27%2F%3E%3Cpath%20d%3D%27M18%2052a30%2024%200%200%201%2060%200Z%27%20fill%3D%27%23F5EEE3%27%2F%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%2726%27%20r%3D%275%27%20fill%3D%27%23F2654C%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%2754%27%20width%3D%2772%27%20height%3D%275%27%20rx%3D%272.5%27%20fill%3D%27%23F5EEE3%27%2F%3E%3Cg%20transform%3D%27rotate%28-7%2048%2078%29%27%3E%3Crect%20x%3D%2724%27%20y%3D%2766%27%20width%3D%2748%27%20height%3D%2724%27%20rx%3D%276%27%20fill%3D%27%23FFFCF6%27%2F%3E%3Cpath%20d%3D%27M34%2078l6%206%2011-12%27%20stroke%3D%27%23189E6A%27%20stroke-width%3D%274.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <style>
-/* Rapid Dine v5.1.0 — cream theme from Srinath's reference screenshot:
+/* Rapid Dine v5.1.1 — cream theme from Srinath's reference screenshot:
    warm cream page, ivory cards, black pill tabs, green primary buttons,
    charcoal bold headings, grey secondary text, generous margin/padding
    and wording distance. Tokens: bg #F5EEE3, card #FFFCF6, border
@@ -443,7 +443,7 @@ nav.bottom button.on .navtile{background:#D8EAE3;color:#126E4C}
         Protected
       </span>
       <span class="modechip connecting" id="modeChip"><i></i><span id="modeChipText">Connecting…</span></span>
-      <span class="ver">v5.1.0</span>
+      <span class="ver">v5.1.1</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -2575,8 +2575,32 @@ var TT = (function () {
     return !!(session.locked ||
       (session.lastActive && Date.now() - session.lastActive > TT.SESSION_TIMEOUT_MS));
   }
+  /* Keyboard safety (v5.1.1): background re-renders (4s live-sync poll,
+     GPS watch, expiry tick) replace app.innerHTML, which destroys the
+     focused input node; refocusing a fresh node makes iOS reset the
+     keyboard to alphabetic mid-typing (e.g. phone number flips back
+     after a few digits). So a background render while the user is
+     typing in any field is deferred and applied on blur instead.
+     Toasts/alerts are separate DOM and still fire immediately. */
+  var pendingRenderOpts = null;
+  function isTypingField(el) {
+    return !!el && (el.tagName === "TEXTAREA" ||
+      (el.tagName === "INPUT" && el.type !== "range" &&
+       el.type !== "checkbox" && el.type !== "radio" &&
+       el.type !== "button" && el.type !== "submit"));
+  }
+  function userIsTyping() { return isTypingField(document.activeElement); }
+  document.addEventListener("focusout", function () {
+    setTimeout(function () {
+      if (pendingRenderOpts && !userIsTyping()) {
+        var o = pendingRenderOpts; pendingRenderOpts = null; render(o);
+      }
+    }, 0);
+  });
   function render(opts) {
     opts = opts || {};
+    if (opts.background && userIsTyping()) { pendingRenderOpts = opts; return; }
+    pendingRenderOpts = null;
     // Preserve scroll + focus across in-place re-renders (party +/-, tick,
     // owner steppers): the screen must stay exactly where the user is.
     var keepY = opts.scrollY != null ? opts.scrollY
@@ -2649,7 +2673,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.1.0<br>" +
+    return "<footer>Rapid Dine · v5.1.1<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -2689,8 +2713,8 @@ var TT = (function () {
       '<button class="' + (!cust ? "on" : "") + '" onclick="TTUI.tab(\'owner\')">Hotel Owner</button></div>' +
       '<div class="err" id="loginErr"></div>';
     if (cust) {
-      h += '<div class="field"><label>Your name</label><input id="cName" placeholder="Example name" autocomplete="name" maxlength="40"></div>' +
-        '<div class="field"><label>Email ID or phone number</label><input id="cContact" placeholder="Example: name@gmail.com or 98XXXXXXXX" autocomplete="username" maxlength="60"></div>' +
+      h += '<div class="field"><label>Your name</label><input id="cName" placeholder="Example name" autocomplete="name" autocapitalize="words" maxlength="40"></div>' +
+        '<div class="field"><label>Email ID or phone number</label><input id="cContact" placeholder="Example: name@gmail.com or 98XXXXXXXX" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" oninput="TTUI.contactInput(this)"></div>' +
         '<div class="field"><label>Set PIN (optional)</label><input id="cPin" type="password" inputmode="numeric" placeholder="Only if you want a PIN" maxlength="6" autocomplete="new-password"></div>' +
         '<div class="field"><label>Confirm PIN (only if you set one)</label><input id="cPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
         '<p class="sub" style="margin-bottom:12px"><b>PIN is optional.</b> Set it only if you want extra safety. ' +
@@ -2703,9 +2727,9 @@ var TT = (function () {
       h += '<p class="sub" style="margin-bottom:12px"><b>Register your hotel.</b> ' +
         "You create your owner PIN here — set your own PIN, or tap <b>Generate PIN for me</b> " +
         "and save the PIN shown once. That PIN opens your owner console.</p>" +
-        '<div class="field"><label>Hotel name</label><input id="rName" placeholder="Example: Sri Sai Hotel" maxlength="60"></div>' +
-        '<div class="field"><label>Area</label><input id="rArea" placeholder="Example: T. Nagar, Chennai" maxlength="60"></div>' +
-        '<div class="field"><label>Owner mobile or Email ID</label><input id="rContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" maxlength="60"></div>' +
+        '<div class="field"><label>Hotel name</label><input id="rName" placeholder="Example: Sri Sai Hotel" autocomplete="organization" autocapitalize="words" maxlength="60"></div>' +
+        '<div class="field"><label>Area</label><input id="rArea" placeholder="Example: T. Nagar, Chennai" autocapitalize="words" maxlength="60"></div>' +
+        '<div class="field"><label>Owner mobile or Email ID</label><input id="rContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" oninput="TTUI.contactInput(this)"></div>' +
         '<div class="field"><label>Set your owner PIN</label><input id="rPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
         '<div class="field"><label>Confirm PIN</label><input id="rPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
         '<button class="btn btn-gold" onclick="TTUI.registerHotel(false)">Register &amp; open my console</button>' +
@@ -2720,7 +2744,7 @@ var TT = (function () {
         '<div class="field"><label>Your hotel</label><select id="oHotel">' +
         state.hotels.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + " — " + esc(x.area) + "</option>"; }).join("") +
         "</select></div>" +
-        '<div class="field"><label>Registered owner mobile or Email ID</label><input id="fContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" maxlength="60"></div>' +
+        '<div class="field"><label>Registered owner mobile or Email ID</label><input id="fContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" oninput="TTUI.contactInput(this)"></div>' +
         (pinShownOnce && pinShownOnce.kind === "reset"
           ? '<div class="upd-note" style="font-size:15px">Your new owner PIN for <b>' + esc(pinShownOnce.hotelName) +
             '</b> is <b style="font-size:22px;letter-spacing:3px">' + esc(pinShownOnce.pin) +
@@ -2889,7 +2913,7 @@ var TT = (function () {
     if (bill.upiLink) {
       h += '<div class="utr-row"><input class="utr-input" id="utr-' + hotel.id +
         '" placeholder="UTR / reference (optional)" maxlength="22" autocomplete="off" ' +
-        'autocapitalize="characters" value="' + esc(bill.utr || "") +
+        'autocapitalize="characters" autocorrect="off" spellcheck="false" value="' + esc(bill.utr || "") +
         '" aria-label="UTR or payment reference">' +
         '<button class="btn btn-primary" onclick="TTUI.payIntent(\'' + hotel.id +
         '\',\'upi\')">I have paid</button></div>' +
@@ -2982,7 +3006,7 @@ var TT = (function () {
         "<p>Free Table " + (e.tableNo || "—") + " so the next waiting token is called automatically. " +
         "You can confirm with the same table code.</p>" +
         '<div class="scanrow"><input class="scan-input" id="finishCode-' + hotel.id + '" placeholder="Table code (optional)" ' +
-        'autocomplete="off" autocapitalize="characters" aria-label="Your table code">' +
+        'autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Your table code">' +
         '<button class="btn btn-teal" onclick="TTUI.finishTable(\'' + hotel.id + '\')">Finished — free my table</button></div></div>';
     } else if (e.status === "called") {
       if (within) {
@@ -3000,7 +3024,7 @@ var TT = (function () {
           (assignedTable ? "Table " + assignedTable.no : "your table") +
           ". Scanning blocks the seat for you; crowd, tables and wait time update automatically.</p>" +
           '<div class="scanrow"><input class="scan-input" id="tableCode-' + hotel.id + '" placeholder="Example: ' +
-          esc(hotel.prefix) + '-T03-4821" autocomplete="off" autocapitalize="characters" ' +
+          esc(hotel.prefix) + '-T03-4821" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" ' +
           'aria-label="Table code">' +
           '<button class="btn btn-teal" onclick="TTUI.scanTable(\'' + hotel.id + '\')">Scan &amp; sit</button></div>' +
           (loc.mode === "demo"
@@ -3344,7 +3368,7 @@ var TT = (function () {
         "<b>token number and table number</b> inside the payment, so you can match the GPay credit " +
         "to the right table. Rapid Dine never touches the money. Example: yourhotel@okhdfcbank</p>" +
         '<div style="height:10px"></div>' +
-        '<div class="field"><label>Hotel UPI ID</label><input id="upiId" placeholder="Example: yourhotel@okhdfcbank" maxlength="60" value="' +
+        '<div class="field"><label>Hotel UPI ID</label><input id="upiId" placeholder="Example: yourhotel@okhdfcbank" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" value="' +
         esc(hotel.upiId || "") + '"></div>' +
         '<button class="btn btn-teal" onclick="TTUI.saveUpiId()">Save UPI ID</button></div>' +
       '<div class="card"><h2>Change owner PIN</h2>' +
@@ -3383,7 +3407,7 @@ var TT = (function () {
         toast(mine ? "5 minutes over. Token " + ev.entry.tokenNo + " rescheduled behind two parties — come back near the hotel to reactivate."
                    : "Token " + ev.entry.tokenNo + " rescheduled behind two parties.");
     });
-    render();
+    render({ background: true });
     return true;
   }
   function maybeReactivate(quiet) {
@@ -3414,7 +3438,7 @@ var TT = (function () {
       loc.gps = { lat: p.coords.latitude, lon: p.coords.longitude }; loc.gpsError = "";
       if (loc.mode === "gps" && session && !sessionLocked()) {
         if (live.mode === "live") syncNow(); else maybeReactivate(false);
-        render();
+        render({ background: true });
       }
     }, function (err) {
       loc.gpsError = "Location permission was not granted. Demo mode still works.";
@@ -3434,7 +3458,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.1.0) ----------------
+  /* ---------------- live multi-phone sync (v5.1.1) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -3623,7 +3647,7 @@ var TT = (function () {
       toasts.push("Please log in as Hotel Owner again for live sync.");
     }
     updateModeChip();
-    render({ preserveInputs: true });
+    render({ preserveInputs: true, background: true });
     alerts.forEach(function (a) {
       lastCalledIds[a.entry.id] = true;
       var b = document.getElementById("calledBanner-" + a.hotel.id);
@@ -3673,7 +3697,7 @@ var TT = (function () {
           live.mode = "demo";
           restoreLocalState();
           updateModeChip();
-          render({ preserveInputs: true });
+          render({ preserveInputs: true, background: true });
           toast(wasLive
             ? "Live connection lost — Demo (single phone) for now. Retrying…"
             : "Live server not reachable — Demo (single phone). Retrying…");
@@ -3735,6 +3759,19 @@ var TT = (function () {
       toast("Demo mode — queue is on this phone only.");
     },
     tab: function (t) { if (sessions[t]) return TTUI.switchRole(t); loginTab = t; render(); },
+    /* Email-or-phone field keyboard: starts as email keyboard; if the
+       first character is a digit/+ the field becomes a phone field
+       (inputmode=tel) so the numeric pad stays; a letter/@ keeps the
+       email keyboard. Switches at most once per entry (reset only if
+       the field is fully cleared), never on every keystroke. */
+    contactInput: function (el) {
+      if (!el) return;
+      var v = el.value.replace(/^\s+/, "");
+      if (!v) { delete el.dataset.kb; el.setAttribute("inputmode", "email"); return; }
+      if (el.dataset.kb) return;
+      if (/^[+0-9]/.test(v)) { el.dataset.kb = "tel"; el.setAttribute("inputmode", "tel"); }
+      else { el.dataset.kb = "email"; el.setAttribute("inputmode", "email"); }
+    },
     goTab: function (t) {
       if (t === customerTab) { window.scrollTo(0, 0); return; }
       navStack.push({ tab: customerTab, scrollY: window.scrollY || 0 });
