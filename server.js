@@ -1,4 +1,4 @@
-// TokenTable by WaitLess v4.2.0 — zero-dependency Node server.
+// TokenTable by WaitLess v4.3.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -65,6 +65,17 @@ function publicHotel(hotel, distM) {
     lat: hotel.lat, lon: hotel.lon, bookingStatus: TT.bookingStatusOf(hotel),
     details: TT.visibleDetails(hotel, distM, Date.now()) };
 }
+function ownerTable(t) {
+  // Owner-only: includes the printed table code for the grid/print list.
+  return { id: t.id, no: t.no, seats: t.seats, code: t.code, status: t.status,
+    tokenNo: t.tokenNo, partySize: t.partySize, seatedAt: t.seatedAt };
+}
+function customerEntry(e) {
+  // Customer's own entry: check-in code is theirs; table codes never sent.
+  const out = Object.assign({}, e);
+  delete out.reservedTableId;
+  return out;
+}
 function ownerQueueEntry(e) {
   // The owner never sees check-in codes or full customer ids/mobiles.
   return { id: e.id, tokenNo: e.tokenNo, name: e.name, partySize: e.partySize,
@@ -97,7 +108,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(res, 200, html, "text/html; charset=utf-8");
   if (req.method === "GET" && url.pathname === "/api/health")
-    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.2.0" });
+    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.3.0" });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
     const lat = parseFloat(url.searchParams.get("lat")), lon = parseFloat(url.searchParams.get("lon"));
     const dist = parseFloat(url.searchParams.get("dist"));
@@ -125,12 +136,19 @@ const server = http.createServer(async (req, res) => {
         break;
       case "/api/cancel": r = TT.cancelToken(state, customerId); break;
       case "/api/check-in": r = TT.checkIn(state, customerId, distMap, now); break;
+      case "/api/scan-table":
+        r = TT.scanTableCode(state, customerId, str(body.tableCode, 30), distMap, now);
+        break;
+      case "/api/finish-table":
+        r = TT.finishTable(state, customerId,
+          body.tableCode ? str(body.tableCode, 30) : null, now);
+        break;
       case "/api/reactivate": r = TT.reactivateIfWithin(state, customerId, distMap); break;
       case "/api/my-token": {
-        const found = TT.activeTokenFor(state, customerId);
+        const found = TT.currentTokenFor(state, customerId);
         if (!found) { r = { ok: false, error: "No active token." }; break; }
         const details = TT.myTokenDetails(found.hotel, found.entry, distMap[found.hotel.id], now);
-        r = { ok: true, hotelId: found.hotel.id, entry: found.entry, details };
+        r = { ok: true, hotelId: found.hotel.id, entry: customerEntry(found.entry), details };
         break;
       }
       case "/api/owner/call-next":
@@ -138,23 +156,24 @@ const server = http.createServer(async (req, res) => {
       case "/api/owner/no-show":
       case "/api/owner/update":
       case "/api/owner/walk-in":
+      case "/api/owner/table":
       case "/api/owner/queue": {
         const auth = ownerAuth(str(body.hotelId, 10), body.pin, now);
         if (!auth.ok) return json(res, auth.status, { ok: false, error: auth.error });
         const hotel = auth.hotel;
         if (url.pathname.endsWith("call-next")) r = TT.callNext(state, hotel.id, now);
         else if (url.pathname.endsWith("seat"))
-          r = TT.seatToken(state, hotel.id, str(body.entryId, 20), str(body.code, 6));
+          r = TT.seatToken(state, hotel.id, str(body.entryId, 20), str(body.code, 6),
+            body.tableId ? str(body.tableId, 30) : null, now);
         else if (url.pathname.endsWith("no-show"))
           r = TT.missToken(state, hotel.id, str(body.entryId, 20), now);
         else if (url.pathname.endsWith("update")) {
-          // Owner-only: crowd override, tables, kitchen speed/delay, note,
-          // booking status. Customers only ever see these near the hotel.
+          // Owner-only: kitchen speed/delay, note, booking status, auto-call.
+          // Crowd/tables are automatic from table scans, never hand-set.
           const patch = {};
-          ["crowdOverride", "bookingStatus"].forEach((k) => {
-            if (body[k] !== undefined) patch[k] = str(body[k], 20);
-          });
-          ["kitchenMinsPerToken", "kitchenDelayMins", "tablesFree"].forEach((k) => {
+          if (body.bookingStatus !== undefined) patch.bookingStatus = str(body.bookingStatus, 20);
+          if (body.autoCall !== undefined) patch.autoCall = body.autoCall === true;
+          ["kitchenMinsPerToken", "kitchenDelayMins"].forEach((k) => {
             if (body[k] !== undefined) patch[k] = Number(body[k]);
           });
           if (body.note !== undefined) patch.note = str(body.note, 200);
@@ -162,9 +181,23 @@ const server = http.createServer(async (req, res) => {
         }
         else if (url.pathname.endsWith("walk-in"))
           r = TT.addWalkIn(state, hotel.id, body.partySize, now);
+        else if (url.pathname.endsWith("table")) {
+          const action = str(body.action, 20);
+          if (action === "set")
+            r = TT.ownerSetTable(state, hotel.id, str(body.tableId, 30), str(body.status, 20), now);
+          else if (action === "add")
+            r = TT.ownerAddTable(state, hotel.id, Number(body.seats) || 4, now);
+          else if (action === "remove")
+            r = TT.ownerRemoveTable(state, hotel.id, str(body.tableId, 30));
+          else r = { ok: false, error: "Unknown table action." };
+          if (r && r.table) r = Object.assign({}, r, { table: ownerTable(r.table) });
+        }
         else r = { ok: true, queue: TT.activeQueue(hotel).map(ownerQueueEntry),
+                   tables: TT.normalizeTables(hotel).map(ownerTable),
+                   crowd: TT.effectiveCrowd(hotel).label,
                    seatedToday: hotel.seatedToday, noShowToday: hotel.noShowToday,
-                   rescheduledToday: hotel.rescheduledToday, tablesFree: hotel.tablesFree,
+                   rescheduledToday: hotel.rescheduledToday,
+                   tablesFree: TT.tablesFreeCount(hotel), tablesTotal: TT.tablesTotal(hotel),
                    bookingStatus: TT.bookingStatusOf(hotel),
                    ownerUpdate: TT.ownerUpdateDetails(hotel, 0, now) };
         if (r && r.entry) r = Object.assign({}, r, { entry: ownerQueueEntry(r.entry) });
@@ -177,7 +210,10 @@ const server = http.createServer(async (req, res) => {
         state = TT.seedState(now); r = { ok: true, reset: true }; break;
       default: return json(res, 404, { ok: false, error: "Not found." });
     }
-    if (r && r.hotel && url.pathname !== "/api/book" && url.pathname !== "/api/check-in") {
+    if (r && r.entry && !url.pathname.startsWith("/api/owner/"))
+      r = Object.assign({}, r, { entry: customerEntry(r.entry) });
+    if (r && r.hotel && url.pathname !== "/api/book" && url.pathname !== "/api/check-in" &&
+        url.pathname !== "/api/scan-table" && url.pathname !== "/api/finish-table") {
       r = Object.assign({}, r); delete r.hotel;
     } else if (r && r.hotel) {
       r = Object.assign({}, r, { hotel: publicHotel(r.hotel, distMap[r.hotel.id]) });
@@ -188,4 +224,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("TokenTable v4.2.0 listening on http://localhost:" + PORT));
+server.listen(PORT, () => console.log("TokenTable v4.3.0 listening on http://localhost:" + PORT));

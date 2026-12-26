@@ -46,18 +46,19 @@ header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:19
 .sub{color:#7A6E8C;font-size:13.5px}
 .tile{width:44px;height:44px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
   box-shadow:0 8px 16px rgba(39,19,71,.20),inset 0 1px 0 rgba(255,255,255,.45)}
-.tile.plum{background:linear-gradient(145deg,#6D3FC4,#3A1B63)}
-.tile.rose{background:linear-gradient(145deg,#FF9A7A,#F2604C)}
-.tile.sage{background:linear-gradient(145deg,#4CC79A,#1F8A66)}
-.tile.gold{background:linear-gradient(145deg,#EBCB8E,#C9973F)}
+.tile.plum{background:linear-gradient(150deg,#9A6BE8 0%,#6D3FC4 45%,#341763 100%);box-shadow:0 12px 24px rgba(58,27,99,.38),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(21,12,43,.35)}
+.tile.rose{background:linear-gradient(150deg,#FFB08A 0%,#FF7A59 45%,#E04A38 100%);box-shadow:0 12px 24px rgba(242,96,76,.38),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(150,40,25,.32)}
+.tile.sage{background:linear-gradient(150deg,#5FD8B2 0%,#22A87E 45%,#0F6E52 100%);box-shadow:0 12px 24px rgba(31,138,102,.36),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(8,70,50,.34)}
+.tile.gold{background:linear-gradient(150deg,#F7E3B2 0%,#E3B96E 48%,#B9822E 100%);box-shadow:0 12px 24px rgba(201,151,63,.42),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 14px rgba(120,80,20,.32)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;min-height:52px;
   padding:13px 18px;font-weight:800;font-size:15.5px;transition:transform .08s,opacity .15s;width:100%}
 .btn:active{transform:scale(.98)}
-.btn-primary{color:#FFF7E8;background:linear-gradient(135deg,#47207E,#6D3FC4 55%,#8B4FE0);box-shadow:0 12px 22px rgba(71,32,126,.32)}
-.btn-warm{color:#fff;background:linear-gradient(135deg,#F2604C,#FF8A5C);box-shadow:0 12px 22px rgba(242,96,76,.32)}
-.btn-gold{color:#3A2703;background:linear-gradient(145deg,#F2DCAC,#E3B96E 55%,#C9973F);box-shadow:0 10px 20px rgba(201,151,63,.35)}
-.btn-ghost{border:1.5px solid #E0D2F2;background:#fff;color:#3A1B63;box-shadow:none}
-.btn-danger{background:#FDECE8;color:#C93B28;box-shadow:none}
+.btn-primary{color:#FFF7E8;background:linear-gradient(150deg,#8B4FE0 0%,#5B2FA6 48%,#341763 100%);box-shadow:0 14px 28px rgba(71,32,126,.42),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(21,12,43,.38);text-shadow:0 1px 2px rgba(21,12,43,.45)}
+.btn-warm{color:#fff;background:linear-gradient(150deg,#FF9A6B 0%,#F2604C 52%,#D63E2B 100%);box-shadow:0 14px 28px rgba(242,96,76,.42),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(150,40,25,.36);text-shadow:0 1px 2px rgba(120,30,18,.45)}
+.btn-gold{color:#3A2703;background:linear-gradient(150deg,#F9E8BC 0%,#EBCB8E 42%,#D9A84E 72%,#B9822E 100%);box-shadow:0 14px 28px rgba(201,151,63,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 18px rgba(120,80,20,.34)}
+.btn-ghost{border:1.5px solid #D8C6F2;background:linear-gradient(160deg,#FFFFFF 0%,#F3ECFC 100%);color:#3A1B63;box-shadow:0 8px 18px rgba(58,27,99,.14),inset 0 1px 0 #fff}
+.btn-danger{background:linear-gradient(155deg,#FFE3D9 0%,#FFC9B8 100%);color:#B02A18;box-shadow:0 8px 18px rgba(242,96,76,.22),inset 0 1px 0 rgba(255,255,255,.8)}
+.btn-teal{color:#EFFFF8;background:linear-gradient(150deg,#2EC4A6 0%,#159A7C 50%,#0B6E5C 100%);box-shadow:0 14px 28px rgba(21,154,124,.42),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(6,70,56,.38);text-shadow:0 1px 2px rgba(6,70,56,.5)}
 .btn-sm{min-height:44px;padding:9px 14px;font-size:13.5px;border-radius:12px;width:auto}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .chip-sm{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
@@ -163,18 +164,18 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
 .locked p{font-size:12px;color:#7A6E8C;margin-top:2px;line-height:1.45}
 .dots{margin-left:auto;text-align:right;font-size:15px;letter-spacing:3px;color:#B7A6D4;font-weight:800;flex:0 0 auto}
 .chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.hchip{flex:1;min-width:96px;display:flex;align-items:center;gap:7px;background:#F6F1FB;border:1px solid rgba(58,27,99,.07);
+.hchip{flex:1;min-width:96px;display:flex;align-items:center;gap:7px;background:linear-gradient(155deg,#FFFFFF,#F1E9FB);box-shadow:0 7px 15px rgba(58,27,99,.10),inset 0 1px 0 #fff;border:1px solid rgba(58,27,99,.07);
   border-radius:13px;padding:9px 10px;font-size:12px;font-weight:800;color:#3A1B63}
 .hchip small{display:block;font-size:10px;color:#7A6E8C;font-weight:600}
 .hchip svg{flex:0 0 auto}
 .actions{display:flex;gap:10px;margin-top:14px}
 .party{display:flex;align-items:center;gap:4px;border:1.5px solid #E0D2F2;border-radius:15px;padding:5px}
-.party button{width:40px;height:44px;border-radius:11px;background:#EFE8F8;color:#3A1B63;font-size:19px;font-weight:800}
+.party button{width:40px;height:44px;border-radius:11px;background:linear-gradient(155deg,#B18FEA,#6D3FC4);color:#FFF7E8;font-size:19px;font-weight:800;box-shadow:0 7px 14px rgba(109,63,196,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .party span{font-size:13px;font-weight:800;padding:0 5px;white-space:nowrap}
 .actions .btn{flex:1}
 /* owner */
 .owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.stat{background:#F6F1FB;border:1px solid rgba(58,27,99,.07);border-radius:14px;padding:11px 6px;text-align:center}
+.stat{background:linear-gradient(155deg,#FFFFFF,#F1E9FB);box-shadow:0 7px 15px rgba(58,27,99,.10),inset 0 1px 0 #fff;border:1px solid rgba(58,27,99,.07);border-radius:14px;padding:11px 6px;text-align:center}
 .stat b{display:block;font-size:17px;color:#3A1B63;line-height:1.2}
 .stat span{font-size:10.5px;color:#7A6E8C;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .tables-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FCFAFF;
@@ -201,13 +202,12 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
 .upd-group>p{font-size:12.5px;color:#7A6E8C;margin-bottom:10px}
 .seg{display:flex;gap:7px;flex-wrap:wrap}
 .seg button{flex:1;min-width:54px;min-height:48px;padding:10px 6px;border-radius:13px;border:1.5px solid #E0D2F2;
-  background:#FCFAFF;font-weight:800;font-size:13px;color:#47207E}
-.seg button.on{background:linear-gradient(145deg,#3A1B63,#271347);color:#F6E7C6;border-color:#3A1B63;
-  box-shadow:0 6px 14px rgba(39,19,71,.28)}
+  background:linear-gradient(160deg,#FFFFFF,#F1E9FB);font-weight:800;font-size:13px;color:#47207E;box-shadow:0 6px 14px rgba(58,27,99,.12),inset 0 1px 0 #fff}
+.seg button.on{background:linear-gradient(150deg,#7A44D6 0%,#47207E 55%,#271347 100%);color:#F6E7C6;border-color:#47207E;
+  box-shadow:0 10px 20px rgba(58,27,99,.4),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(21,12,43,.4)}
 .seg button.on.warn{background:linear-gradient(145deg,#F2604C,#D94A36);color:#fff;border-color:#D94A36}
-.stepper{display:flex;align-items:center;gap:12px}
-.stepper button{width:48px;height:48px;border-radius:13px;border:1.5px solid #E0D2F2;background:#fff;
-  font-size:21px;font-weight:800;color:#47207E;flex:0 0 auto}
+.stepper{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stepper button{width:48px;height:48px;border-radius:13px;border:1.5px solid #D8C6F2;background:linear-gradient(155deg,#FFFFFF,#EDE3FA);font-size:21px;font-weight:800;color:#47207E;flex:0 0 auto;box-shadow:0 8px 16px rgba(58,27,99,.16),inset 0 1px 0 #fff}
 .stepper b{font-size:19px;color:#3A1B63;min-width:96px;text-align:center}
 .stepper span{font-size:12.5px;color:#7A6E8C}
 .note-input{width:100%;padding:13px;border:1.5px solid #E0D2F2;border-radius:15px;background:#FCFAFF;
@@ -233,6 +233,45 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
   border-radius:13px;padding:10px 12px}
 .statusline.paused{background:#FBF4E3;color:#7A5A14;border:1px solid #F0DFB4}
 .statusline.closed{background:#FDECE8;color:#C93B28;border:1px solid #F6CFC6}
+/* tables grid + table-code scan */
+.tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:12px}
+.tcard{border-radius:16px;padding:12px;border:1.5px solid #E0D2F2;background:linear-gradient(160deg,#FFFFFF,#F6F1FB);
+  box-shadow:0 9px 20px rgba(58,27,99,.12),inset 0 1px 0 #fff}
+.tcard.free{border-color:#A9DFC9;background:linear-gradient(160deg,#FFFFFF,#E7F7F0)}
+.tcard.occupied{border-color:#F0C9A8;background:linear-gradient(160deg,#FFFFFF,#FBF0E2)}
+.tcard.reserved{border-color:#D8C6F2;background:linear-gradient(160deg,#FFFFFF,#F0E8FC)}
+.tcard .tno{font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;color:#341763}
+.tcard .tmeta{font-size:12px;color:#7A6E8C;margin-top:2px;line-height:1.5}
+.tcard .tcode{margin-top:7px;font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#47207E;
+  background:linear-gradient(150deg,#F9E8BC,#EBCB8E);border:1px solid #D9A84E;border-radius:9px;padding:6px 8px;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.tstate{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;color:#fff;margin-top:8px}
+.tstate.free{background:linear-gradient(150deg,#2EC4A6,#0B6E5C);box-shadow:0 6px 13px rgba(21,154,124,.4)}
+.tstate.occupied{background:linear-gradient(150deg,#FF9A6B,#D63E2B);box-shadow:0 6px 13px rgba(242,96,76,.4)}
+.tstate.reserved{background:linear-gradient(150deg,#9A6BE8,#47207E);box-shadow:0 6px 13px rgba(109,63,196,.4)}
+.tcard .tactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tcard .tactions .btn{min-height:38px;padding:7px 11px;font-size:12.5px;border-radius:10px}
+.scanbox{position:relative;z-index:1;margin-top:15px;background:rgba(255,255,255,.10);
+  border:1.5px solid rgba(232,201,138,.55);border-radius:17px;padding:14px}
+.scanbox b{color:#F6E7C6;font-size:15px}
+.scanbox p{color:rgba(255,255,255,.82);font-size:13px;margin-top:4px;line-height:1.55}
+.scanrow{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+.scan-input{flex:1;min-width:160px;padding:13px 14px;border-radius:14px;border:1.5px solid rgba(232,201,138,.6);
+  background:rgba(21,12,43,.55);color:#FFF7E8;font-size:16px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;outline:none;min-height:52px}
+.scan-input::placeholder{color:rgba(255,255,255,.45);letter-spacing:.4px;text-transform:none;font-weight:600}
+.demo-codes{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.demo-codes button{padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:800;letter-spacing:.5px;color:#3A2703;
+  background:linear-gradient(150deg,#F9E8BC,#D9A84E);box-shadow:0 8px 16px rgba(201,151,63,.4),inset 0 1px 0 rgba(255,255,255,.85)}
+.seat-select{padding:10px;border:1.5px solid #D8C6F2;border-radius:12px;background:linear-gradient(160deg,#fff,#F3ECFC);
+  font-weight:700;color:#341763;min-height:44px;box-shadow:0 6px 13px rgba(58,27,99,.12)}
+.print-codes{margin-top:14px;border:1.5px dashed #CDBCE6;border-radius:16px;padding:13px;background:#FCFAFF}
+.print-codes summary{font-weight:800;color:#341763;cursor:pointer;min-height:28px}
+.print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:11px}
+.print-grid div{text-align:center;border:1.5px solid #D9A84E;border-radius:13px;padding:11px 8px;
+  background:linear-gradient(160deg,#FFFDF6,#FBF4E3)}
+.print-grid b{display:block;font-family:Georgia,serif;font-size:16px;color:#341763}
+.print-grid span{font-size:13px;font-weight:800;letter-spacing:.7px;color:#7A5A14}
 /* profile */
 .profile-head{display:flex;align-items:center;gap:14px}
 .avatar{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#F6E7C6;font-size:24px;font-weight:800;
@@ -249,7 +288,7 @@ nav.bottom.show{display:block}
 nav.bottom button{flex:1;text-align:center;color:#9688AE;font-size:11.5px;font-weight:800;min-height:52px}
 nav.bottom button.on{color:#3A1B63}
 .navtile{display:grid;place-items:center;width:46px;height:32px;margin:0 auto 4px;border-radius:11px}
-nav.bottom button.on .navtile{background:linear-gradient(145deg,#6D3FC4,#3A1B63);color:#F6E7C6;box-shadow:0 8px 16px rgba(58,27,99,.35)}
+nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 55%,#341763);color:#F6E7C6;box-shadow:0 10px 20px rgba(58,27,99,.42),inset 0 1px 0 rgba(255,255,255,.5)}
 .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,80px);z-index:60;background:#271347;color:#F6E7C6;
   padding:13px 20px;border-radius:15px;font-weight:700;font-size:14.5px;box-shadow:0 14px 34px rgba(0,0,0,.28);
   opacity:0;transition:all .3s;max-width:92vw;text-align:center;pointer-events:none}
@@ -283,7 +322,7 @@ nav.bottom button.on .navtile{background:linear-gradient(145deg,#6D3FC4,#3A1B63)
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.2.0</span>
+      <span class="ver">v4.3.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -320,7 +359,7 @@ var TT = (function () {
   var OWNER_LOCKOUT_MS = 5 * 60 * 1000;
   var SESSION_TIMEOUT_MS = 10 * 60 * 1000; // customer/owner auto-lock
   var OWNER_NOTE_MAX = 80;        // owner note length cap
-  var CROWD_OVERRIDES = ["auto", "low", "medium", "high", "full"];
+  var TABLE_STATUSES = ["free", "occupied", "reserved"];
   var BOOKING_STATUSES = ["open", "paused", "closed"];
   var KITCHEN_DELAYS = [0, 5, 10, 15];
 
@@ -421,12 +460,23 @@ var TT = (function () {
     return 2 * R * Math.asin(Math.sqrt(a));
   }
   function isWithin(distM) { return distM != null && distM <= UNLOCK_RADIUS_M; }
-  function crowdLevel(waiting) {
-    if (waiting <= 0) return "No queue";
-    if (waiting <= 3) return "Light";
-    if (waiting <= 6) return "Medium";
-    if (waiting <= 9) return "Busy";
-    return "Very busy";
+  /* Crowd is generated automatically ONLY from real table state:
+     score = 0.7 * (occupied tables / total tables)
+           + 0.3 * min(waiting parties, 10) / 10
+     Low < 0.25, Medium < 0.50, High < 0.75, Full >= 0.75.
+     Nobody sets crowd by hand — table scans/finishes drive it. */
+  function crowdScore(hotel) {
+    var total = tablesTotal(hotel);
+    var occ = total ? occupiedCount(hotel) / total : 0;
+    var wait = Math.min(waitingQueue(hotel).length, 10) / 10;
+    return 0.7 * occ + 0.3 * wait;
+  }
+  function crowdLevel(hotel) {
+    var score = crowdScore(hotel);
+    if (score < 0.25) return "Low";
+    if (score < 0.50) return "Medium";
+    if (score < 0.75) return "High";
+    return "Full";
   }
   /* ---- owner-updated live details ----
      The owner updates crowd status, tables free, kitchen speed/delay, a
@@ -444,9 +494,9 @@ var TT = (function () {
       .replace(/\s+/g, " ").trim().slice(0, OWNER_NOTE_MAX);
   }
   function defaultOwnerUpdate(hotel) {
-    return { crowdOverride: "auto",
-      kitchenMinsPerToken: clampInt(hotel && hotel.avgServeMins, 2, 15, 4),
-      kitchenDelayMins: 0, note: "", bookingStatus: "open", updatedAt: null };
+    return { kitchenMinsPerToken: clampInt(hotel && hotel.avgServeMins, 2, 15, 4),
+      kitchenDelayMins: 0, note: "", bookingStatus: "open", autoCall: true,
+      updatedAt: null };
   }
   // Normalise whatever is stored (old state, owner patch, seed) into a safe
   // owner-update object. Invalid values fall back to defaults, never leak.
@@ -459,11 +509,11 @@ var TT = (function () {
       if (Math.abs(v - delay) < Math.abs(snapped - delay)) snapped = v;
     });
     var out = {
-      crowdOverride: CROWD_OVERRIDES.indexOf(raw.crowdOverride) >= 0 ? raw.crowdOverride : d.crowdOverride,
       kitchenMinsPerToken: clampInt(raw.kitchenMinsPerToken, 2, 15, d.kitchenMinsPerToken),
       kitchenDelayMins: snapped,
       note: sanitizeOwnerNote(raw.note),
       bookingStatus: BOOKING_STATUSES.indexOf(raw.bookingStatus) >= 0 ? raw.bookingStatus : d.bookingStatus,
+      autoCall: raw.autoCall !== false,
       updatedAt: typeof raw.updatedAt === "number" && raw.updatedAt > 0 ? raw.updatedAt : null
     };
     if (hotel) { hotel.ownerUpdate = out; hotel.avgServeMins = out.kitchenMinsPerToken; }
@@ -472,23 +522,23 @@ var TT = (function () {
   function bookingStatusOf(hotel) { return normalizeOwnerUpdate(hotel).bookingStatus; }
   function effectiveServeMins(hotel) { return normalizeOwnerUpdate(hotel).kitchenMinsPerToken; }
   function kitchenDelayMins(hotel) { return normalizeOwnerUpdate(hotel).kitchenDelayMins; }
-  function effectiveCrowd(hotel, waiting) {
-    var o = normalizeOwnerUpdate(hotel);
-    if (o.crowdOverride === "auto")
-      return { label: crowdLevel(waiting), source: "auto" };
-    var labels = { low: "Low", medium: "Medium", high: "High", full: "Full" };
-    return { label: labels[o.crowdOverride], source: "owner" };
+  function effectiveCrowd(hotel) {
+    return { label: crowdLevel(hotel), source: "auto", score: crowdScore(hotel) };
   }
+  function autoCallEnabled(hotel) { return normalizeOwnerUpdate(hotel).autoCall; }
   // Owner-update details for a customer: gated exactly like queue details.
   function ownerUpdateDetails(hotel, distM, now) {
     if (!isWithin(distM)) return { locked: true };
     var o = normalizeOwnerUpdate(hotel);
-    var crowd = effectiveCrowd(hotel, waitingQueue(hotel).length);
+    var crowd = effectiveCrowd(hotel);
     return {
       locked: false,
       crowdStatus: crowd.label,
       crowdSource: crowd.source,
-      tablesFree: hotel.tablesFree,
+      tablesFree: tablesFreeCount(hotel),
+      tablesTotal: tablesTotal(hotel),
+      tablesOccupied: occupiedCount(hotel),
+      autoCall: o.autoCall,
       kitchenMinsPerToken: o.kitchenMinsPerToken,
       kitchenDelayMins: o.kitchenDelayMins,
       note: o.note,
@@ -504,11 +554,9 @@ var TT = (function () {
     if (!hotel) return { ok: false, error: "Hotel not found." };
     patch = patch || {};
     var o = normalizeOwnerUpdate(hotel);
-    if (patch.crowdOverride !== undefined) {
-      if (CROWD_OVERRIDES.indexOf(patch.crowdOverride) < 0)
-        return { ok: false, error: "Please choose a crowd status." };
-      o.crowdOverride = patch.crowdOverride;
-    }
+    if (patch.crowdOverride !== undefined)
+      return { ok: false, error: "Crowd updates automatically from table scans. It cannot be set by hand." };
+    if (patch.autoCall !== undefined) o.autoCall = patch.autoCall === true;
     if (patch.kitchenMinsPerToken !== undefined)
       o.kitchenMinsPerToken = clampInt(patch.kitchenMinsPerToken, 2, 15, o.kitchenMinsPerToken);
     if (patch.kitchenDelayMins !== undefined) {
@@ -525,12 +573,145 @@ var TT = (function () {
       o.bookingStatus = patch.bookingStatus;
     }
     if (patch.tablesFree !== undefined)
-      hotel.tablesFree = clampInt(patch.tablesFree, 0, 40, hotel.tablesFree);
+      return { ok: false, error: "Tables free is counted from the table grid. Mark tables free or occupied instead." };
     o.updatedAt = now || Date.now();
     hotel.ownerUpdate = o;
     hotel.avgServeMins = o.kitchenMinsPerToken;
     return { ok: true, hotel: hotel, ownerUpdate: ownerUpdateDetails(hotel, 0, o.updatedAt),
-             bookingStatus: o.bookingStatus, tablesFree: hotel.tablesFree };
+             bookingStatus: o.bookingStatus, tablesFree: tablesFreeCount(hotel),
+             tablesTotal: tablesTotal(hotel) };
+  }
+
+  /* ---- tables + table codes ----
+     Every table has a unique code printed on it. Scanning/entering that
+     code seats the called customer and drives crowd/tables/wait for
+     everyone — updates happen through the table code only. */
+  function makeTableCode(prefix, no, saltNum) {
+    var n = 1000 + ((no * 7919 + (saltNum || 0) * 104729) % 9000);
+    return prefix + "-T" + (no < 10 ? "0" : "") + no + "-" + n;
+  }
+  function newTable(hotel, no, seats, saltNum) {
+    return { id: hotel.id + "-t" + no, no: no, seats: seats || 4,
+      code: makeTableCode(hotel.prefix, no, saltNum || no * 13 + hotel.id.length),
+      status: "free", entryId: null, tokenNo: null, partySize: null, seatedAt: null };
+  }
+  function seedTables(hotel, total, freeTarget, now, called) {
+    var seatPattern = [2, 4, 4, 6, 2, 4, 6, 4, 2, 4, 6, 4];
+    hotel.tables = [];
+    var occupiedTarget = Math.max(0, total - freeTarget - (called ? 1 : 0));
+    for (var i = 1; i <= total; i++) {
+      var t = newTable(hotel, i, seatPattern[(i - 1) % seatPattern.length], i * 7 + total);
+      if (i <= occupiedTarget) {
+        t.status = "occupied"; t.tokenNo = "Guest";
+        t.partySize = Math.min(t.seats, 2 + (i % 3));
+        t.seatedAt = now - (12 + i * 6) * 60000;
+      }
+      hotel.tables.push(t);
+    }
+    if (called) reserveTableFor(hotel, called);
+    syncTablesFree(hotel);
+    return hotel.tables;
+  }
+  function normalizeTables(hotel) {
+    if (!hotel.tables || !hotel.tables.length) {
+      seedTables(hotel, 8, 3, Date.now(), calledEntry(hotel));
+      return hotel.tables;
+    }
+    var seen = {};
+    hotel.tables.forEach(function (t, i) {
+      if (!t.id) t.id = hotel.id + "-t" + (t.no || i + 1);
+      if (!t.no) t.no = i + 1;
+      t.seats = clampInt(t.seats, 1, 12, 4);
+      if (!t.code || seen[t.code]) t.code = makeTableCode(hotel.prefix, t.no, t.no * 31 + i);
+      seen[t.code] = true;
+      if (TABLE_STATUSES.indexOf(t.status) < 0) t.status = "free";
+      if (t.status === "free") { t.entryId = null; t.tokenNo = null; t.partySize = null; t.seatedAt = null; }
+    });
+    syncTablesFree(hotel);
+    return hotel.tables;
+  }
+  function syncTablesFree(hotel) {
+    hotel.tablesFree = (hotel.tables || []).filter(function (t) { return t.status === "free"; }).length;
+    return hotel.tablesFree;
+  }
+  function tablesTotal(hotel) { return normalizeTables(hotel).length; }
+  function tablesFreeCount(hotel) {
+    return normalizeTables(hotel).filter(function (t) { return t.status === "free"; }).length;
+  }
+  function occupiedCount(hotel) {
+    return normalizeTables(hotel).filter(function (t) { return t.status === "occupied"; }).length;
+  }
+  function tableById(hotel, tableId) {
+    var ts = normalizeTables(hotel);
+    for (var i = 0; i < ts.length; i++) if (ts[i].id === tableId) return ts[i];
+    return null;
+  }
+  function normalizeTableCode(code) {
+    return String(code || "").trim().toUpperCase().replace(/\s+/g, "");
+  }
+  function tableByCode(hotel, code) {
+    var c = normalizeTableCode(code), ts = normalizeTables(hotel);
+    for (var i = 0; i < ts.length; i++) if (ts[i].code === c) return ts[i];
+    return null;
+  }
+  function releaseReserved(hotel, entry) {
+    normalizeTables(hotel).forEach(function (t) {
+      if (t.status === "reserved" && entry && t.entryId === entry.id) {
+        t.status = "free"; t.entryId = null; t.tokenNo = null; t.partySize = null;
+      }
+    });
+    if (entry) entry.reservedTableId = null;
+    syncTablesFree(hotel);
+  }
+  function reserveTableFor(hotel, entry) {
+    releaseReserved(hotel, entry);
+    var free = normalizeTables(hotel).filter(function (t) { return t.status === "free"; });
+    if (!free.length) { syncTablesFree(hotel); return null; }
+    free.sort(function (a, b) {
+      var af = a.seats >= entry.partySize ? 0 : 1, bf = b.seats >= entry.partySize ? 0 : 1;
+      return af - bf || a.seats - b.seats || a.no - b.no;
+    });
+    var t = free[0];
+    t.status = "reserved"; t.entryId = entry.id; t.tokenNo = entry.tokenNo;
+    t.partySize = entry.partySize;
+    entry.reservedTableId = t.id;
+    syncTablesFree(hotel);
+    return t;
+  }
+  function occupyTable(hotel, table, entry, now) {
+    releaseReserved(hotel, entry);
+    table.status = "occupied"; table.entryId = entry.id;
+    table.tokenNo = entry.tokenNo; table.partySize = entry.partySize;
+    table.seatedAt = now;
+    entry.tableId = table.id; entry.tableNo = table.no; entry.seatedAt = now;
+    syncTablesFree(hotel);
+    return table;
+  }
+  function freeTable(hotel, table) {
+    table.status = "free"; table.entryId = null; table.tokenNo = null;
+    table.partySize = null; table.seatedAt = null;
+    syncTablesFree(hotel);
+    return table;
+  }
+  // Auto-call: when a table is free and nobody is called, the next waiting
+  // token is called automatically (owner can switch this off).
+  function maybeAutoCall(state, hotel, now) {
+    if (!autoCallEnabled(hotel) || calledEntry(hotel)) return null;
+    if (tablesFreeCount(hotel) <= 0) return null;
+    var r = callNext(state, hotel.id, now);
+    return r.ok ? r.entry : null;
+  }
+  function seatedTokenFor(state, customerId) {
+    for (var i = 0; i < state.hotels.length; i++) {
+      var q = state.hotels[i].queue;
+      for (var j = 0; j < q.length; j++)
+        if (q[j].customerId === customerId && q[j].status === "seated")
+          return { hotel: state.hotels[i], entry: q[j] };
+    }
+    return null;
+  }
+  function currentTokenFor(state, customerId) {
+    return activeTokenFor(state, customerId) || seatedTokenFor(state, customerId);
   }
   function isActive(e) { return e.status === "waiting" || e.status === "called" || e.status === "rescheduled"; }
   function isWalkIn(e) { return String(e.customerId || "").indexOf("guest-") === 0; }
@@ -557,7 +738,8 @@ var TT = (function () {
     if (pos == null) return null;
     var serve = effectiveServeMins(hotel);
     var ahead = pos - 1 + (calledEntry(hotel) ? 1 : 0);
-    return Math.max(serve, ahead * serve) + kitchenDelayMins(hotel);
+    var effectiveAhead = Math.max(0, ahead - tablesFreeCount(hotel));
+    return effectiveAhead * serve + kitchenDelayMins(hotel);
   }
   // The near-hotel gate: outside the radius NO live detail leaves here —
   // no crowd, token, wait, tables, kitchen delay or owner note. Only the
@@ -566,16 +748,18 @@ var TT = (function () {
     if (!isWithin(distM)) return { locked: true, bookingStatus: bookingStatusOf(hotel) };
     var waiting = waitingQueue(hotel).length;
     var called = calledEntry(hotel);
-    var crowd = effectiveCrowd(hotel, waiting);
+    var crowd = effectiveCrowd(hotel);
     return {
       locked: false,
       waitingCount: waiting,
       crowd: crowd.label,
       crowdSource: crowd.source,
       nowServing: called ? called.tokenNo : null,
-      estWaitMins: Math.max(0, (waiting + (called ? 1 : 0)) * effectiveServeMins(hotel)) +
-        kitchenDelayMins(hotel),
-      tablesFree: hotel.tablesFree,
+      estWaitMins: Math.max(0, waiting + (called ? 1 : 0) - tablesFreeCount(hotel)) *
+        effectiveServeMins(hotel) + kitchenDelayMins(hotel),
+      tablesFree: tablesFreeCount(hotel),
+      tablesTotal: tablesTotal(hotel),
+      tablesOccupied: occupiedCount(hotel),
       bookingStatus: bookingStatusOf(hotel),
       ownerUpdate: ownerUpdateDetails(hotel, distM, now || Date.now())
     };
@@ -596,6 +780,12 @@ var TT = (function () {
       nowServing: called ? called.tokenNo : null,
       estWaitMins: estWaitMins(hotel, entry),
       waitingCount: waitingQueue(hotel).length,
+      tablesFree: tablesFreeCount(hotel),
+      tablesTotal: tablesTotal(hotel),
+      crowd: effectiveCrowd(hotel).label,
+      reservedTableNo: entry.reservedTableId && tableById(hotel, entry.reservedTableId)
+        ? tableById(hotel, entry.reservedTableId).no : null,
+      tableNo: entry.tableNo || null,
       bookingStatus: bookingStatusOf(hotel),
       ownerUpdate: ownerUpdateDetails(hotel, distM, now || Date.now())
     };
@@ -624,7 +814,7 @@ var TT = (function () {
       return { ok: false, bookingStatus: booking,
         error: hotel.name + " is closed for token booking right now." };
     partySize = Math.max(1, Math.min(12, partySize | 0 || 1));
-    var existing = activeTokenFor(state, customer.id);
+    var existing = currentTokenFor(state, customer.id);
     if (existing) return { ok: false, error: "You already have an active token (" +
       existing.entry.tokenNo + " at " + existing.hotel.name + "). Cancel it before booking another.",
       existing: existing };
@@ -633,7 +823,8 @@ var TT = (function () {
       customerId: customer.id, name: customer.name, partySize: partySize,
       mobileMasked: maskMobile(customer.mobile || customer.id),
       checkInCode: generateCheckInCode(),
-      status: "waiting", misses: 0, createdAt: now, calledAt: null, holdUntil: null, arrivedAt: null
+      status: "waiting", misses: 0, createdAt: now, calledAt: null, holdUntil: null, arrivedAt: null,
+      tableId: null, tableNo: null, reservedTableId: null, seatedAt: null, finishedAt: null
     };
     hotel.queue.push(entry);
     return { ok: true, hotel: hotel, entry: entry };
@@ -653,7 +844,8 @@ var TT = (function () {
       partySize: partySize, mobileMasked: "•••••",
       checkInCode: generateCheckInCode(),
       status: "waiting", misses: 0, createdAt: now,
-      calledAt: null, holdUntil: null, arrivedAt: null
+      calledAt: null, holdUntil: null, arrivedAt: null,
+      tableId: null, tableNo: null, reservedTableId: null, seatedAt: null, finishedAt: null
     };
     hotel.queue.push(entry);
     return { ok: true, hotel: hotel, entry: entry };
@@ -667,25 +859,181 @@ var TT = (function () {
       var e = hotel.queue[i];
       if (e.status === "waiting") {
         e.status = "called"; e.calledAt = now; e.holdUntil = now + HOLD_MS; e.arrivedAt = null;
-        return { ok: true, hotel: hotel, entry: e };
+        var reserved = reserveTableFor(hotel, e);
+        return { ok: true, hotel: hotel, entry: e,
+                 reservedTableNo: reserved ? reserved.no : null };
       }
     }
     return { ok: false, error: "No waiting token to call." };
   }
-  // Owner seats a customer token only after verifying its check-in code.
-  // Seeded walk-in guests have no customer phone, so the owner seats them
-  // directly at the counter.
-  function seatToken(state, hotelId, entryId, code) {
+  // Owner seats a token after verifying its check-in code (backup to the
+  // table-code scan), choosing a free table. Walk-ins seat directly.
+  function pickFreeTable(hotel, entry, tableId) {
+    if (tableId) {
+      var t = tableById(hotel, tableId);
+      if (!t) return { error: "That table was not found." };
+      if (t.status === "occupied") return { error: "Table " + t.no + " is already occupied." };
+      if (t.status === "reserved" && t.entryId !== entry.id)
+        return { error: "Table " + t.no + " is kept for another token." };
+      return { table: t };
+    }
+    if (entry.reservedTableId) {
+      var r = tableById(hotel, entry.reservedTableId);
+      if (r && r.status === "reserved" && r.entryId === entry.id) return { table: r };
+    }
+    var free = normalizeTables(hotel).filter(function (x) { return x.status === "free"; });
+    if (!free.length) return { error: "No free table right now. Free a table first." };
+    free.sort(function (a, b) {
+      var af = a.seats >= entry.partySize ? 0 : 1, bf = b.seats >= entry.partySize ? 0 : 1;
+      return af - bf || a.seats - b.seats || a.no - b.no;
+    });
+    return { table: free[0] };
+  }
+  function seatEntryAtTable(state, hotel, entry, table, now) {
+    entry.status = "seated"; entry.holdUntil = null; entry.arrivedAt = entry.arrivedAt || now;
+    occupyTable(hotel, table, entry, now);
+    hotel.seatedToday++;
+    var autoCalled = maybeAutoCall(state, hotel, now);
+    return { ok: true, hotel: hotel, entry: entry,
+             table: { id: table.id, no: table.no, seats: table.seats },
+             autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             crowd: effectiveCrowd(hotel).label,
+             tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
+  }
+  function seatToken(state, hotelId, entryId, code, tableId, now) {
     var hotel = hotelById(state, hotelId);
     if (!hotel) return { ok: false, error: "Hotel not found." };
+    now = now || Date.now();
     for (var i = 0; i < hotel.queue.length; i++) {
       var e = hotel.queue[i];
       if (e.id === entryId && isActive(e)) {
         if (!isWalkIn(e) && !verifyCheckInCode(e, code))
           return { ok: false, error: "Wrong check-in code. Ask the customer to show the code on their token." };
-        e.status = "seated"; e.holdUntil = null; hotel.seatedToday++;
-        if (hotel.tablesFree > 0) hotel.tablesFree--;
-        return { ok: true, hotel: hotel, entry: e };
+        var pick = pickFreeTable(hotel, e, tableId);
+        if (pick.error) return { ok: false, error: pick.error };
+        return seatEntryAtTable(state, hotel, e, pick.table, now);
+      }
+    }
+    return { ok: false, error: "Token not found." };
+  }
+  /* Customer sits at the booked table and scans/enters its table code.
+     This one action seats them and auto-updates token, table, crowd,
+     tables-free and wait for everyone. Hotel side only owns the codes. */
+  function scanTableCode(state, customerId, code, distByHotelId, now) {
+    expireCalled(state, now);
+    var found = activeTokenFor(state, customerId);
+    if (!found) return { ok: false, error: "No active token. Book a token first." };
+    var hotel = found.hotel, entry = found.entry;
+    if (entry.status !== "called")
+      return { ok: false, error: "Your token is not called yet. Wait for your turn, then scan the table code." };
+    var dist = distByHotelId ? distByHotelId[hotel.id] : null;
+    if (!isWithin(dist))
+      return { ok: false, error: "Come near " + hotel.name + " first, then scan the table code." };
+    var table = tableByCode(hotel, code);
+    if (!table) {
+      for (var i = 0; i < state.hotels.length; i++) {
+        if (state.hotels[i].id !== hotel.id && tableByCode(state.hotels[i], code))
+          return { ok: false, error: "That is another hotel's table code. Scan a table at " + hotel.name + "." };
+      }
+      return { ok: false, error: "Table code not recognised. Check the code on the table and try again." };
+    }
+    if (table.status === "occupied")
+      return { ok: false, error: "Table " + table.no + " is already occupied. Please sit at a free table." };
+    if (table.status === "reserved" && table.entryId !== entry.id)
+      return { ok: false, error: "Table " + table.no + " is kept for another token. Please choose a free table." };
+    return seatEntryAtTable(state, hotel, entry, table, now);
+  }
+  // Seated customer finishes: frees the table, crowd/wait auto-update and
+  // the next token auto-calls (when auto-call is on).
+  function finishTable(state, customerId, code, now) {
+    var found = seatedTokenFor(state, customerId);
+    if (!found) return { ok: false, error: "You are not seated at a table." };
+    var hotel = found.hotel, entry = found.entry;
+    var table = entry.tableId ? tableById(hotel, entry.tableId) : null;
+    if (code && table && normalizeTableCode(code) !== table.code)
+      return { ok: false, error: "That code does not match your table. Check the table code." };
+    if (table) freeTable(hotel, table);
+    entry.status = "done"; entry.finishedAt = now;
+    var autoCalled = maybeAutoCall(state, hotel, now);
+    return { ok: true, hotel: hotel, entry: entry,
+             tableNo: table ? table.no : entry.tableNo,
+             autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             crowd: effectiveCrowd(hotel).label,
+             tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
+  }
+  /* Owner table controls (hotel side only): mark free/occupied/reserved,
+     add a table (code auto-generated), remove a free table. */
+  function ownerSetTable(state, hotelId, tableId, status, now) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    if (TABLE_STATUSES.indexOf(status) < 0) return { ok: false, error: "Please choose a table status." };
+    var table = tableById(hotel, tableId);
+    if (!table) return { ok: false, error: "Table not found." };
+    now = now || Date.now();
+    if (status === "free") {
+      if (table.entryId) {
+        hotel.queue.forEach(function (e) {
+          if (e.id === table.entryId && e.status === "seated") { e.status = "done"; e.finishedAt = now; }
+          if (e.id === table.entryId && e.status === "called") e.reservedTableId = null;
+        });
+      }
+      freeTable(hotel, table);
+    } else if (status === "occupied") {
+      if (table.status === "reserved" && table.entryId)
+        hotel.queue.forEach(function (e) { if (e.id === table.entryId) e.reservedTableId = null; });
+      table.status = "occupied"; table.entryId = null; table.tokenNo = "Guest";
+      table.partySize = Math.min(table.seats, 2); table.seatedAt = now;
+      syncTablesFree(hotel);
+    } else {
+      if (table.status === "occupied")
+        return { ok: false, error: "Table " + table.no + " is occupied. Mark it free first." };
+      table.status = "reserved"; table.entryId = null; table.tokenNo = "Kept";
+      table.partySize = null; table.seatedAt = null;
+      syncTablesFree(hotel);
+    }
+    var autoCalled = status === "free" ? maybeAutoCall(state, hotel, now) : null;
+    return { ok: true, hotel: hotel, table: table,
+             autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             crowd: effectiveCrowd(hotel).label,
+             tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
+  }
+  function ownerAddTable(state, hotelId, seats, now) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var ts = normalizeTables(hotel);
+    if (ts.length >= 60) return { ok: false, error: "Table limit reached." };
+    var no = ts.reduce(function (m, t) { return Math.max(m, t.no); }, 0) + 1;
+    var table = newTable(hotel, no, clampInt(seats, 1, 12, 4), no * 17 + ts.length);
+    while (tableByCode(hotel, table.code)) table.code = makeTableCode(hotel.prefix, no, Math.floor(Math.random() * 9000));
+    ts.push(table); syncTablesFree(hotel);
+    var autoCalled = maybeAutoCall(state, hotel, now || Date.now());
+    return { ok: true, hotel: hotel, table: table,
+             autoCalled: autoCalled ? autoCalled.tokenNo : null,
+             tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
+  }
+  function ownerRemoveTable(state, hotelId, tableId) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var table = tableById(hotel, tableId);
+    if (!table) return { ok: false, error: "Table not found." };
+    if (table.status !== "free")
+      return { ok: false, error: "Only a free table can be removed. Table " + table.no + " is " + table.status + "." };
+    hotel.tables = hotel.tables.filter(function (t) { return t.id !== tableId; });
+    syncTablesFree(hotel);
+    return { ok: true, hotel: hotel, removedTableNo: table.no,
+             tablesFree: tablesFreeCount(hotel), tablesTotal: tablesTotal(hotel) };
+  }
+  function cancelEntryByOwner(state, hotelId, entryId, now) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    for (var i = 0; i < hotel.queue.length; i++) {
+      var e = hotel.queue[i];
+      if (e.id === entryId && isActive(e)) {
+        releaseReserved(hotel, e);
+        e.status = "cancelled"; e.holdUntil = null;
+        var autoCalled = maybeAutoCall(state, hotel, now || Date.now());
+        return { ok: true, hotel: hotel, entry: e,
+                 autoCalled: autoCalled ? autoCalled.tokenNo : null };
       }
     }
     return { ok: false, error: "Token not found." };
@@ -701,9 +1049,12 @@ var TT = (function () {
     var entry = hotel.queue[idx];
     var before = positionOf(hotel, entryId);
     entry.misses++; entry.holdUntil = null; entry.calledAt = null; entry.arrivedAt = null;
+    releaseReserved(hotel, entry);
     if (entry.misses >= MAX_MISSES) {
       entry.status = "cancelled"; hotel.noShowToday++;
-      return { ok: true, hotel: hotel, entry: entry, outcome: "cancelled", before: before, after: null };
+      var ac1 = maybeAutoCall(state, hotel, now);
+      return { ok: true, hotel: hotel, entry: entry, outcome: "cancelled", before: before, after: null,
+               autoCalled: ac1 ? ac1.tokenNo : null };
     }
     var behind = [];
     for (i = idx + 1; i < hotel.queue.length; i++)
@@ -716,8 +1067,11 @@ var TT = (function () {
     entry.status = "rescheduled";
     hotel.queue.splice(insertAt, 0, entry);
     hotel.rescheduledToday++;
+    var afterPos = positionOf(hotel, entryId);
+    var ac2 = maybeAutoCall(state, hotel, now);
     return { ok: true, hotel: hotel, entry: entry, outcome: "rescheduled",
-             before: before, after: positionOf(hotel, entryId) };
+             before: before, after: afterPos,
+             autoCalled: ac2 ? ac2.tokenNo : null };
   }
   function expireCalled(state, now) {
     var events = [];
@@ -754,54 +1108,56 @@ var TT = (function () {
     found.entry.arrivedAt = now;
     return { ok: true, arrived: true, hotel: found.hotel, entry: found.entry };
   }
-  function cancelToken(state, customerId) {
+  function cancelToken(state, customerId, now) {
     var found = activeTokenFor(state, customerId);
     if (!found) return { ok: false, error: "No active token." };
+    releaseReserved(found.hotel, found.entry);
     found.entry.status = "cancelled"; found.entry.holdUntil = null;
-    return { ok: true, hotel: found.hotel, entry: found.entry };
+    var ac = maybeAutoCall(state, found.hotel, now || Date.now());
+    return { ok: true, hotel: found.hotel, entry: found.entry,
+             autoCalled: ac ? ac.tokenNo : null };
   }
   function seedState(now) {
     var hotels = [
       { id: "h1", name: "Saravana Bhavan", area: "T. Nagar, Chennai", cuisine: "South Indian · Veg",
         rating: 4.4, priceForTwo: 400, hours: "7 AM – 10 PM", lat: 13.0418, lon: 80.2341,
-        prefix: "SB", avgServeMins: 4, tablesFree: 3, seedWaiting: 7,
+        prefix: "SB", avgServeMins: 4, seedTables: 10, seedFree: 3, seedWaiting: 7,
         ownerPinSalt: "tt41-h1-srinath-demo-salt",
         ownerPinHash: "99ecea4c9cd430854ae4e84481b137b40beb47a160697d76c9226c8079734ebb" },
       { id: "h2", name: "SS Hyderabadi", area: "Kodambakkam, Chennai", cuisine: "Biryani · North Indian",
         rating: 4.3, priceForTwo: 650, hours: "11 AM – 11 PM", lat: 13.0520, lon: 80.2200,
-        prefix: "SS", avgServeMins: 5, tablesFree: 2, seedWaiting: 6,
+        prefix: "SS", avgServeMins: 5, seedTables: 8, seedFree: 2, seedWaiting: 6,
         ownerPinSalt: "tt41-h2-srinath-demo-salt",
         ownerPinHash: "3311b17f5e5d3e59c1cee0ab3d23e7ff15b8e5cf06d129925c129f21feea25e8" },
       { id: "h3", name: "Junior Kuppanna", area: "Guindy, Chennai", cuisine: "Chettinad · Non-veg",
         rating: 4.2, priceForTwo: 700, hours: "11 AM – 10:30 PM", lat: 13.0067, lon: 80.2206,
-        prefix: "JK", avgServeMins: 5, tablesFree: 4, seedWaiting: 5,
+        prefix: "JK", avgServeMins: 5, seedTables: 9, seedFree: 4, seedWaiting: 5,
         ownerPinSalt: "tt41-h3-srinath-demo-salt",
         ownerPinHash: "85c6ac67f5b48554c9dfcf164cb0e029c55ea8cdb6c8ca8c3d779227eef545eb" },
       { id: "h4", name: "Murugan Idli Shop", area: "Besant Nagar, Chennai", cuisine: "Idli · Tiffin",
         rating: 4.5, priceForTwo: 300, hours: "7 AM – 10 PM", lat: 13.0002, lon: 80.2668,
-        prefix: "MI", avgServeMins: 3, tablesFree: 5, seedWaiting: 4,
+        prefix: "MI", avgServeMins: 3, seedTables: 12, seedFree: 5, seedWaiting: 4,
         ownerPinSalt: "tt41-h4-srinath-demo-salt",
         ownerPinHash: "953e6511d3c36eb646f8dff3d6ddc0666884e608e87a659bd098cb5176560fc1" }
     ];
     var seedUpdates = [
-      { crowdOverride: "auto", kitchenDelayMins: 5, note: "AC hall open, family hall full",
+      { kitchenDelayMins: 5, note: "AC hall open, family hall full",
         bookingStatus: "open", updatedMinsAgo: 4 },
-      { crowdOverride: "high", kitchenDelayMins: 10, note: "Fresh biryani handi opens at 1 PM",
+      { kitchenDelayMins: 10, note: "Fresh biryani handi opens at 1 PM",
         bookingStatus: "open", updatedMinsAgo: 9 },
-      { crowdOverride: "auto", kitchenDelayMins: 0, note: "",
+      { kitchenDelayMins: 0, note: "",
         bookingStatus: "open", updatedMinsAgo: 16 },
-      { crowdOverride: "low", kitchenDelayMins: 0, note: "Filter coffee counter is free",
+      { kitchenDelayMins: 0, note: "Filter coffee counter is free",
         bookingStatus: "open", updatedMinsAgo: 22 }
     ];
-    var state = { version: 42, seq: 0, hotels: [] };
+    var state = { version: 43, seq: 0, hotels: [] };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
       var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
         priceForTwo: h.priceForTwo, hours: h.hours, lat: h.lat, lon: h.lon, prefix: h.prefix,
-        avgServeMins: h.avgServeMins, tablesFree: h.tablesFree,
+        avgServeMins: h.avgServeMins, tablesFree: h.seedFree, tables: [],
         ownerPinSalt: h.ownerPinSalt, ownerPinHash: h.ownerPinHash,
-        ownerUpdate: { crowdOverride: seedUpdates[hi].crowdOverride,
-          kitchenMinsPerToken: h.avgServeMins,
+        ownerUpdate: { kitchenMinsPerToken: h.avgServeMins, autoCall: true,
           kitchenDelayMins: seedUpdates[hi].kitchenDelayMins,
           note: seedUpdates[hi].note, bookingStatus: seedUpdates[hi].bookingStatus,
           updatedAt: now - seedUpdates[hi].updatedMinsAgo * 60000 },
@@ -811,13 +1167,16 @@ var TT = (function () {
           customerId: "guest-" + h.id + "-" + i, name: "Walk-in guest",
           partySize: parties[i % parties.length], mobileMasked: "•••••",
           checkInCode: generateCheckInCode(0.13 + ((hi * 7 + i * 3) % 80) / 100),
-          status: status, misses: 0,
+          status: status, misses: 0, tableId: null, tableNo: null,
+          reservedTableId: null, seatedAt: null, finishedAt: null,
           createdAt: now - (h.seedWaiting - i) * 4 * 60000,
           calledAt: status === "called" ? now - 60000 : null,
           holdUntil: status === "called" ? now + (3 + hi) * 60000 : null, arrivedAt: null };
       }
-      hotel.queue.push(guest("called", 0));
+      var calledGuest = guest("called", 0);
+      hotel.queue.push(calledGuest);
       for (var i = 1; i <= h.seedWaiting; i++) hotel.queue.push(guest("waiting", i));
+      seedTables(hotel, h.seedTables, h.seedFree, now, calledGuest);
       state.hotels.push(hotel);
     });
     return state;
@@ -831,16 +1190,27 @@ var TT = (function () {
       var seed = hotelById(fresh, hotel.id);
       delete hotel.ownerPin;
       if (seed) { hotel.ownerPinSalt = seed.ownerPinSalt; hotel.ownerPinHash = seed.ownerPinHash; }
-      // v4.2.0: owner-update fields default in without touching the queue.
+      // v4.3.0: crowd override dropped (crowd is automatic from tables),
+      // tables seeded if missing, tablesFree derived from the grid.
+      if (hotel.ownerUpdate) delete hotel.ownerUpdate.crowdOverride;
       normalizeOwnerUpdate(hotel);
-      if (typeof hotel.tablesFree !== "number") hotel.tablesFree = seed ? seed.tablesFree : 0;
       (hotel.queue || []).forEach(function (e) {
         if (!e.checkInCode) e.checkInCode = generateCheckInCode();
         if (!e.mobileMasked) e.mobileMasked = maskMobile(e.customerId);
         if (e.arrivedAt === undefined) e.arrivedAt = null;
+        if (e.tableId === undefined) e.tableId = null;
+        if (e.tableNo === undefined) e.tableNo = null;
+        if (e.reservedTableId === undefined) e.reservedTableId = null;
+        if (e.seatedAt === undefined) e.seatedAt = null;
+        if (e.finishedAt === undefined) e.finishedAt = null;
       });
+      if (!hotel.tables || !hotel.tables.length) {
+        var total = seed ? seed.tables.length : 8;
+        var free = typeof hotel.tablesFree === "number" ? hotel.tablesFree : 3;
+        seedTables(hotel, total, Math.max(0, Math.min(total - 1, free)), now, calledEntry(hotel));
+      } else normalizeTables(hotel);
     });
-    state.version = 42;
+    state.version = 43;
     return state;
   }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
@@ -850,7 +1220,16 @@ var TT = (function () {
     pinRecord: pinRecord, pinLockRemainingMs: pinLockRemainingMs, registerPinResult: registerPinResult,
     generateCheckInCode: generateCheckInCode, verifyCheckInCode: verifyCheckInCode,
     maskMobile: maskMobile, validName: validName, validMobile: validMobile, validPin: validPin,
-    haversineM: haversineM, isWithin: isWithin, crowdLevel: crowdLevel,
+    haversineM: haversineM, isWithin: isWithin, crowdLevel: crowdLevel, crowdScore: crowdScore,
+    normalizeTables: normalizeTables, tablesTotal: tablesTotal,
+    tablesFreeCount: tablesFreeCount, occupiedCount: occupiedCount,
+    tableById: tableById, tableByCode: tableByCode, normalizeTableCode: normalizeTableCode,
+    makeTableCode: makeTableCode, autoCallEnabled: autoCallEnabled,
+    maybeAutoCall: maybeAutoCall, seatedTokenFor: seatedTokenFor,
+    currentTokenFor: currentTokenFor, scanTableCode: scanTableCode,
+    finishTable: finishTable, ownerSetTable: ownerSetTable,
+    ownerAddTable: ownerAddTable, ownerRemoveTable: ownerRemoveTable,
+    cancelEntryByOwner: cancelEntryByOwner,
     isActive: isActive, isWalkIn: isWalkIn, activeQueue: activeQueue, waitingQueue: waitingQueue,
     calledEntry: calledEntry, positionOf: positionOf, estWaitMins: estWaitMins,
     visibleDetails: visibleDetails, myTokenDetails: myTokenDetails,
@@ -874,7 +1253,7 @@ var TT = (function () {
   var app = document.getElementById("app");
   var state, session = null;
   var loc = { mode: "demo", demoDistM: 2000, gps: null, gpsError: "" };
-  var loginTab = "customer", partyChoice = {}, lastCalledId = null, walkInPartyChoice = 2;
+  var loginTab = "customer", partyChoice = {}, lastCalledId = null, walkInPartyChoice = 2, newTableSeatChoice = 4;
   var customerTab = "home"; // home | token | profile
   var lastActivitySave = 0;
 
@@ -971,7 +1350,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.2.0<br>" +
+    return "<footer>TokenTable by WaitLess · v4.3.0<br>" +
       "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
   function stepsCard() {
@@ -980,7 +1359,7 @@ var TT = (function () {
       '<div class="stepline"></div>' +
       '<div class="step s2"><div class="num">2</div><b>Reach hotel</b><span>Live crowd opens near the hotel</span></div>' +
       '<div class="stepline"></div>' +
-      '<div class="step s3"><div class="num">3</div><b>Get seated</b><span>Show your check-in code</span></div></section>';
+      '<div class="step s3"><div class="num">3</div><b>Get seated</b><span>Scan the table code</span></div></section>';
   }
   function secureNote(text) {
     return '<div class="secure-note">' + ICON.shield + "<div>" + text + "</div></div>";
@@ -1080,14 +1459,14 @@ var TT = (function () {
   // nothing here can appear for a far-away customer.
   function ownerUpdateSection(ou) {
     if (!ou || ou.locked) return "";
-    var crowdText = ou.crowdStatus + (ou.crowdSource === "owner" ? " (set by owner)" : " crowd");
+    var crowdText = ou.crowdStatus + " crowd (auto from tables)";
     var delayText = ou.kitchenDelayMins > 0
       ? "+" + ou.kitchenDelayMins + " min kitchen delay" : "No kitchen delay";
     return '<div class="owner-update"><div class="ou-head">' + ICON.mega +
       "<b>Owner update</b><span class=\"ou-when\">" + esc(updatedAgoText(ou)) + "</span></div>" +
       '<div class="ou-rows">' +
       '<div class="ou-row"><span>Crowd now</span><b>' + esc(crowdText) + "</b></div>" +
-      '<div class="ou-row"><span>Tables free</span><b>' + ou.tablesFree + "</b></div>" +
+      '<div class="ou-row"><span>Tables free</span><b>' + ou.tablesFree + " of " + ou.tablesTotal + "</b></div>" +
       '<div class="ou-row"><span>Kitchen</span><b>' + esc(delayText) + "</b></div></div>" +
       (ou.note ? '<p class="ou-note">“' + esc(ou.note) + "”</p>" : "") + "</div>";
   }
@@ -1101,21 +1480,28 @@ var TT = (function () {
     return "";
   }
   function myTokenCard() {
-    var found = TT.activeTokenFor(state, session.customerId);
+    var found = TT.currentTokenFor(state, session.customerId);
     if (!found) return "";
     var hotel = found.hotel, e = found.entry, dist = distTo(hotel), within = TT.isWithin(dist);
     var d = TT.myTokenDetails(hotel, e, dist, Date.now());
     var chip = e.status === "called" ? '<span class="live amber"><i></i>CALLED</span>'
+      : e.status === "seated" ? '<span class="live"><i></i>SEATED · TABLE ' + (e.tableNo || "—") + "</span>"
       : e.status === "rescheduled" ? '<span class="live violet"><i></i>RESCHEDULED</span>'
       : '<span class="live"><i></i>LIVE</span>';
     var h = '<div class="alert-banner" id="calledBanner">Your token ' + esc(e.tokenNo) + " at " + esc(hotel.name) +
       " is called. Reach near the hotel and tap I'm here within 5 minutes.</div>" +
       '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token</h2>" + chip + "</div>" +
       '<div class="tokennums"><div class="bignum"><small>Your token · ' + esc(hotel.name) + "</small>" + esc(e.tokenNo) + "</div>";
-    if (e.status === "called") {
+    if (e.status === "seated") {
+      h += '<div class="tokenstats">You are seated at<br><b>Table ' + (e.tableNo || "—") + "</b><br>" +
+        esc(hotel.name) + "</div></div>" +
+        '<div class="lockmsg">' + ICON.lock + "<div><b>Enjoy your meal.</b> Crowd and tables " +
+        "updated automatically when you scanned the table code. When you finish, free the " +
+        "table so the next token can be called.</div></div>";
+    } else if (e.status === "called") {
       var remain = Math.max(0, e.holdUntil - Date.now());
-      h += '<div class="tokenstats">' + (e.arrivedAt
-        ? "You reached in time<br>Show your code<br><b>at the counter</b>"
+      h += '<div class="tokenstats">' + (within
+        ? "Sit at a free table<br>Scan the table code<br>Time left <b id=\"holdTime\">" + mmss(remain) + "</b>"
         : 'Reach near the hotel<br>Time left <b id="holdTime">' + mmss(remain) + "</b>") + "</div></div>";
     } else if (d.locked) {
       h += '<div class="tokenstats">Party of <b>' + e.partySize + "</b><br>" + fmtDist(dist) + " away" +
@@ -1143,11 +1529,39 @@ var TT = (function () {
         " for new tokens at " + esc(hotel.name) + ". <b>Your token is safe</b> and stays in the queue.</div></div>";
     h += '<div class="perf"></div><div class="checkrow"><div><p><b>Check-in code</b><br>Show this at the hotel<br>Mobile ' +
       esc(TT.maskMobile(session.mobile || session.customerId)) + "</p></div>" + codeBoxes(e.checkInCode) + "</div>";
-    if (e.status === "called" && !e.arrivedAt) {
-      h += '<div class="btn-row"><button class="btn btn-gold" onclick="TTUI.checkIn()">I\'m here</button>' +
+    if (e.status === "seated") {
+      h += '<div class="scanbox"><b>Finished eating?</b>' +
+        "<p>Free Table " + (e.tableNo || "—") + " so the next waiting token is called automatically. " +
+        "You can confirm with the same table code.</p>" +
+        '<div class="scanrow"><input class="scan-input" id="finishCode" placeholder="Table code (optional)" ' +
+        'autocomplete="off" autocapitalize="characters" aria-label="Your table code">' +
+        '<button class="btn btn-teal" onclick="TTUI.finishTable()">Finished — free my table</button></div></div>';
+    } else if (e.status === "called") {
+      if (within) {
+        var freeTables = TT.normalizeTables(hotel).filter(function (t) {
+          return t.status === "free" || (t.status === "reserved" && t.entryId === e.id);
+        });
+        h += '<div class="scanbox"><b>Sit at your table and scan the table code</b>' +
+          "<p>Enter the code printed on your table. Seating, crowd, tables and wait time " +
+          "update automatically through the table code.</p>" +
+          '<div class="scanrow"><input class="scan-input" id="tableCode" placeholder="Example: ' +
+          esc(hotel.prefix) + '-T03-4821" autocomplete="off" autocapitalize="characters" ' +
+          'aria-label="Table code">' +
+          '<button class="btn btn-teal" onclick="TTUI.scanTable()">Scan &amp; sit</button></div>' +
+          (loc.mode === "demo"
+            ? '<p style="margin-top:11px"><b style="font-size:12px">Demo free table codes</b> ' +
+              "(in real use the code is printed on the table — tap one to test)</p>" +
+              '<div class="demo-codes">' + freeTables.map(function (t) {
+                return '<button onclick="TTUI.scanDemo(\'' + esc(t.code) + '\')">Table ' + t.no +
+                  " · " + esc(t.code) + "</button>";
+              }).join("") + "</div>"
+            : "") + "</div>";
+      }
+      h += '<div class="btn-row">' +
+        (within && !e.arrivedAt ? '<button class="btn btn-gold" onclick="TTUI.checkIn()">I\'m here</button>' : "") +
         '<button class="btn btn-danger" onclick="TTUI.cancel()">Cancel token</button></div>' +
         '<p style="position:relative;z-index:1;font-size:12px;color:rgba(255,255,255,.75);margin-top:10px">' +
-        (within ? "You are near the hotel. Tap I'm here, then show your check-in code at the counter."
+        (within ? "No table free or code not working? Tap I'm here and show your check-in code at the counter."
                 : "Reach near the hotel before the timer ends, or your token reschedules behind two parties.") +
         (e.misses ? " <b>Second missed call cancels the token.</b>" : "") + "</p>";
     } else {
@@ -1174,13 +1588,16 @@ var TT = (function () {
         '<div class="dots">•••</div></div>' + bookingStatusLine(d.bookingStatus);
     } else {
       h += '<div class="chips">' +
-        '<div class="hchip">' + ICON.crowd + "<div>" + d.waitingCount + " waiting<small>" + esc(d.crowd) + " crowd</small></div></div>" +
+        '<div class="hchip">' + ICON.crowd + "<div>" + esc(d.crowd) + " crowd<small>" + d.waitingCount +
+        " waiting · " + d.tablesFree + "/" + d.tablesTotal + " tables free</small></div></div>" +
         '<div class="hchip">' + ICON.ticketCoral + "<div>" + esc(d.nowServing || "—") + "<small>Now serving</small></div></div>" +
         '<div class="hchip">' + ICON.clock + "<div>~" + d.estWaitMins + " min<small>Waiting time</small></div></div></div>" +
         ownerUpdateSection(d.ownerUpdate) + bookingStatusLine(d.bookingStatus);
     }
     if (mine) {
-      h += '<div class="actions"><button class="btn btn-ghost" disabled>Your token ' + esc(myFound.entry.tokenNo) + " is active here</button></div>";
+      h += '<div class="actions"><button class="btn btn-ghost" disabled>Your token ' + esc(myFound.entry.tokenNo) +
+        (myFound.entry.status === "seated" ? " is seated at Table " + (myFound.entry.tableNo || "—") : " is active here") +
+        "</button></div>";
     } else if (myFound) {
       h += '<div class="actions"><button class="btn btn-ghost" disabled>Cancel your active token to book here</button></div>';
     } else if (d.bookingStatus === "paused" || d.bookingStatus === "closed") {
@@ -1197,14 +1614,14 @@ var TT = (function () {
   function stat(v, l) { return '<div class="stat"><b>' + esc(v) + "</b><span>" + l + "</span></div>"; }
 
   function customerView() {
-    var myFound = TT.activeTokenFor(state, session.customerId);
+    var myFound = TT.currentTokenFor(state, session.customerId);
     return stepsCard() + locationCard() + myTokenCard() +
       '<div class="sechead"><h2>Hotels near you</h2><span>Book from anywhere</span></div>' +
       '<div class="hotels">' + state.hotels.map(function (h, i) { return hotelCard(h, i, myFound); }).join("") + "</div>" +
       footer();
   }
   function myTokenView() {
-    var found = TT.activeTokenFor(state, session.customerId);
+    var found = TT.currentTokenFor(state, session.customerId);
     if (!found) {
       return '<div class="card"><div class="empty">' + ICON.ticketGold.replace("#E8C98A", "#6D3FC4") +
         "<p style='margin-top:10px'><b>No active token.</b><br>Book a token from Home — from your office or anywhere.</p></div>" +
@@ -1240,19 +1657,19 @@ var TT = (function () {
       ? updatedAgoText({ updatedMinsAgo: Math.max(0, Math.floor((Date.now() - o.updatedAt) / 60000)) })
       : "Not updated yet";
     return '<div class="card"><h2>Update live details</h2>' +
-      '<p class="sub">Crowd, tables, kitchen and your note for customers.</p>' +
+      '<p class="sub">Kitchen, your note and booking. Crowd and tables update automatically ' +
+      'when customers scan table codes.</p>' +
       '<div class="upd-note">' + ICON.lockSmall +
       "Customers see these details only when they are near your hotel. Far away, everything stays locked.</div>" +
-      '<div class="upd-group"><b>Crowd status</b><p>Auto follows your live queue. Or set it yourself.</p><div class="seg">' +
-      segBtn("crowdOverride", "auto", "Auto", o.crowdOverride) +
-      segBtn("crowdOverride", "low", "Low", o.crowdOverride) +
-      segBtn("crowdOverride", "medium", "Medium", o.crowdOverride) +
-      segBtn("crowdOverride", "high", "High", o.crowdOverride) +
-      segBtn("crowdOverride", "full", "Full", o.crowdOverride, true) + "</div></div>" +
-      '<div class="upd-group"><b>Tables free now</b><p>Free tables customers near the hotel can see.</p>' +
-      '<div class="stepper"><button onclick="TTUI.tables(-1)" aria-label="Fewer tables">−</button>' +
-      "<b>" + hotel.tablesFree + (hotel.tablesFree === 1 ? " table" : " tables") + "</b>" +
-      '<button onclick="TTUI.tables(1)" aria-label="More tables">+</button></div></div>' +
+      '<div class="upd-group"><b>Crowd now: ' + esc(TT.effectiveCrowd(hotel).label) + '</b>' +
+      "<p>Automatic from occupied tables and waiting parties. Nobody sets crowd by hand — " +
+      "table scans and finishes update it.</p></div>" +
+      '<div class="upd-group"><b>Auto-call next token</b>' +
+      "<p>When a table becomes free, the next waiting token is called automatically with its 5-minute hold.</p>" +
+      '<div class="seg">' +
+      '<button class="' + (o.autoCall ? "on" : "") + '" onclick="TTUI.ownerAutoCall(true)">Auto-call ON</button>' +
+      '<button class="' + (!o.autoCall ? "on warn" : "") + '" onclick="TTUI.ownerAutoCall(false)">Auto-call OFF</button>' +
+      "</div></div>" +
       '<div class="upd-group"><b>Kitchen speed</b><p>Average minutes to serve one token. This sets the waiting time.</p>' +
       '<div class="stepper"><button onclick="TTUI.ownerKitchen(-1)" aria-label="Faster kitchen">−</button>' +
       "<b>" + o.kitchenMinsPerToken + " min / token</b>" +
@@ -1279,6 +1696,46 @@ var TT = (function () {
       '<div class="owner-tools"><button class="btn btn-gold btn-sm" onclick="TTUI.addWalkIn()">Add walk-in token</button></div></div>' +
       '<p class="sub" style="margin-top:12px">' + esc(when) + ". Changes save immediately.</p></div>";
   }
+  function ownerTablesCard(hotel) {
+    var tables = TT.normalizeTables(hotel);
+    var cards = tables.map(function (t) {
+      var who = t.status === "occupied"
+        ? esc(t.tokenNo || "Guest") + " · party of " + (t.partySize || "—") +
+          (t.seatedAt ? " · " + Math.max(0, Math.floor((Date.now() - t.seatedAt) / 60000)) + " min" : "")
+        : t.status === "reserved"
+          ? "Kept for " + esc(t.tokenNo || "next token")
+          : "Ready for the next party";
+      var actions = "";
+      if (t.status !== "free")
+        actions += '<button class="btn btn-teal" onclick="TTUI.ownerTable(\'' + t.id + '\',\'free\')">Mark free</button>';
+      if (t.status === "free")
+        actions += '<button class="btn btn-warm" onclick="TTUI.ownerTable(\'' + t.id + '\',\'occupied\')">Mark occupied</button>' +
+          '<button class="btn btn-ghost" onclick="TTUI.ownerTable(\'' + t.id + '\',\'reserved\')">Keep</button>' +
+          '<button class="btn btn-danger" onclick="TTUI.ownerRemoveTable(\'' + t.id + '\')">Remove</button>';
+      return '<div class="tcard ' + t.status + '"><div class="tno">Table ' + t.no + "</div>" +
+        '<div class="tmeta">' + t.seats + " seats<br>" + who + "</div>" +
+        '<div class="tcode">' + esc(t.code) + "</div>" +
+        '<span class="tstate ' + t.status + '">' + t.status + "</span>" +
+        '<div class="tactions">' + actions + "</div></div>";
+    }).join("");
+    return '<div class="card"><h2>Tables · ' + TT.tablesFreeCount(hotel) + " free of " +
+      TT.tablesTotal(hotel) + "</h2>" +
+      '<p class="sub">Put each table code on its table. When a called customer sits and scans ' +
+      "the code, token, crowd, tables and wait update automatically.</p>" +
+      '<div class="tables-grid">' + cards + "</div>" +
+      '<div class="upd-group" style="margin-top:8px"><b>Add a table</b>' +
+      "<p>Code is generated automatically. Choose seats, then add.</p>" +
+      '<div class="stepper"><button onclick="TTUI.newTableSeats(-1)" aria-label="Fewer seats">−</button>' +
+      "<b>" + newTableSeatChoice + " seats</b>" +
+      '<button onclick="TTUI.newTableSeats(1)" aria-label="More seats">+</button>' +
+      '<button class="btn btn-gold" style="flex:1;min-width:140px" onclick="TTUI.ownerAddTable()">Add table</button></div></div>' +
+      '<details class="print-codes"><summary>Printable table codes</summary>' +
+      '<p class="sub" style="margin-top:6px">Print or write these codes and keep one on each table.</p>' +
+      '<div class="print-grid">' + tables.map(function (t) {
+        return "<div><b>" + esc(hotel.name) + " · Table " + t.no + "</b><span>" + esc(t.code) +
+          "</span><br><small>Scan / enter this code in TokenTable</small></div>";
+      }).join("") + "</div></details></div>";
+  }
   function ownerView() {
     var hotel = TT.hotelById(state, session.hotelId);
     if (!hotel) { session = null; saveSession(); return loginView(); }
@@ -1294,8 +1751,16 @@ var TT = (function () {
         : '<span class="chip-sm chip-mint">Waiting</span>';
       var actions = "";
       if (e.status === "called" || e.status === "waiting") {
+        var freeOpts = TT.normalizeTables(hotel).filter(function (t) {
+          return t.status === "free" || (t.status === "reserved" && t.entryId === e.id);
+        }).map(function (t) {
+          return '<option value="' + t.id + '"' + (e.reservedTableId === t.id ? " selected" : "") +
+            ">Table " + t.no + " (" + t.seats + " seats)</option>";
+        }).join("");
+        actions += '<select class="seat-select" id="table-' + e.id + '" aria-label="Choose table for ' +
+          esc(e.tokenNo) + '">' + (freeOpts || '<option value="">No free table</option>') + "</select>";
         if (TT.isWalkIn(e)) {
-          actions += '<button class="btn btn-primary btn-sm" onclick="TTUI.seat(\'' + e.id + '\')">Seat walk-in</button>';
+          actions += '<button class="btn btn-teal btn-sm" onclick="TTUI.seat(\'' + e.id + '\')">Seat walk-in</button>';
         } else {
           actions += '<input class="code-input" id="code-' + e.id + '" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Check-in code for ' + esc(e.tokenNo) + '">' +
             '<button class="btn btn-primary btn-sm" onclick="TTUI.seat(\'' + e.id + '\')">Verify code &amp; seat</button>';
@@ -1323,8 +1788,8 @@ var TT = (function () {
           (e.status === "seated" ? "Seated" : "Cancelled") + "</span></div>";
       }).join("");
     return '<div class="card"><h2>Today at a glance</h2><p class="sub">Crowd now: <b>' +
-      esc(TT.effectiveCrowd(hotel, waiting).label) + "</b>" +
-      (TT.normalizeOwnerUpdate(hotel).crowdOverride !== "auto" ? " (set by you)" : "") +
+      esc(TT.effectiveCrowd(hotel).label) + "</b> (auto from tables) · Tables free: <b>" +
+      TT.tablesFreeCount(hotel) + " of " + TT.tablesTotal(hotel) + "</b>" +
       " · Booking: <b>" + esc(TT.bookingStatusOf(hotel).replace(/^./, function (c) { return c.toUpperCase(); })) + "</b></p>" +
       '<div class="owner-stats">' +
       stat(waiting, "Waiting") + stat(called ? called.tokenNo : "—", "Now serving") + stat("~" + avgWait + "m", "Avg wait") +
@@ -1336,8 +1801,9 @@ var TT = (function () {
       '<button class="btn btn-ghost btn-sm" onclick="TTUI.simulateExpiry()">Demo: simulate 5 min passed</button>' +
       '<button class="btn btn-ghost btn-sm" onclick="TTUI.resetDemo()">Reset demo queues</button>' +
       '<button class="btn btn-danger btn-sm" onclick="TTUI.logout()">Log out</button></div>' +
-      '<p class="sub" style="margin-top:11px">Seat a customer only after verifying the check-in code on their phone. ' +
-      "No-show reschedules behind two waiting parties; a second missed call cancels.</p></div>" +
+      '<p class="sub" style="margin-top:11px">Seat a customer by table-code scan, or verify the check-in code and choose a table. ' +
+      "Customers seat themselves by scanning the table code. No-show reschedules behind two waiting parties; a second missed call cancels.</p></div>" +
+      ownerTablesCard(hotel) +
       ownerUpdatePanel(hotel) +
       '<div class="card"><h2>Live queue</h2>' + (rows || '<p class="empty">Queue is empty. New tokens will appear here.</p>') + "</div>" +
       (recent ? '<div class="card"><h2>Recent</h2>' + recent + "</div>" : "") +
@@ -1467,12 +1933,42 @@ var TT = (function () {
       touch();
       var r = TT.checkIn(state, session.customerId, distMap(), Date.now());
       if (!r.ok) { save(); render(); return toast(r.error); }
-      afterChange("You reached in time. Show your check-in code at " + r.hotel.name + " to get seated.");
+      afterChange("You reached in time. Scan the table code at " + r.hotel.name + " to get seated.");
     },
     cancel: function () {
       touch();
-      var r = TT.cancelToken(state, session.customerId);
-      afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." : r.error);
+      var r = TT.cancelToken(state, session.customerId, Date.now());
+      afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
+    },
+    scanTable: function () {
+      touch();
+      var input = document.getElementById("tableCode");
+      var r = TT.scanTableCode(state, session.customerId, input ? input.value : "",
+        distMap(), Date.now());
+      if (!r.ok) { save(); render(); return toast(r.error); }
+      afterChange("Table code accepted. You are seated at Table " + r.table.no + " in " +
+        r.hotel.name + ". Crowd is now " + r.crowd + ", " + r.tablesFree + " of " +
+        r.tablesTotal + " tables free." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
+    },
+    scanDemo: function (code) {
+      touch();
+      var r = TT.scanTableCode(state, session.customerId, code, distMap(), Date.now());
+      if (!r.ok) { save(); render(); return toast(r.error); }
+      afterChange("Demo table code accepted. Seated at Table " + r.table.no + ". Crowd is now " +
+        r.crowd + ", " + r.tablesFree + " of " + r.tablesTotal + " tables free." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
+    },
+    finishTable: function () {
+      touch();
+      var input = document.getElementById("finishCode");
+      var r = TT.finishTable(state, session.customerId,
+        input && input.value.trim() ? input.value : null, Date.now());
+      if (!r.ok) return toast(r.error);
+      customerTab = "home";
+      afterChange("Thank you. Table " + r.tableNo + " is free now. Crowd is " + r.crowd + "." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
     },
     callNext: function () {
       touch();
@@ -1482,8 +1978,12 @@ var TT = (function () {
     seat: function (entryId) {
       touch();
       var input = document.getElementById("code-" + entryId);
-      var r = TT.seatToken(state, session.hotelId, entryId, input ? input.value.trim() : "");
-      afterChange(r.ok ? "Code verified. Token " + r.entry.tokenNo + " seated." : r.error);
+      var sel = document.getElementById("table-" + entryId);
+      var r = TT.seatToken(state, session.hotelId, entryId,
+        input ? input.value.trim() : "", sel && sel.value ? sel.value : null, Date.now());
+      afterChange(r.ok ? "Token " + r.entry.tokenNo + " seated at Table " + r.table.no +
+        ". Crowd is now " + r.crowd + "." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
     },
     noShow: function (entryId) {
       touch();
@@ -1506,31 +2006,51 @@ var TT = (function () {
     },
     ownerCancel: function (entryId) {
       touch();
-      var hotel = TT.hotelById(state, session.hotelId);
-      for (var i = 0; i < hotel.queue.length; i++)
-        if (hotel.queue[i].id === entryId && TT.isActive(hotel.queue[i])) {
-          hotel.queue[i].status = "cancelled"; hotel.queue[i].holdUntil = null;
-          return afterChange("Token " + hotel.queue[i].tokenNo + " cancelled.");
-        }
-      toast("Token not found.");
+      var r = TT.cancelEntryByOwner(state, session.hotelId, entryId, Date.now());
+      afterChange(r.ok ? "Token " + r.entry.tokenNo + " cancelled." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
     },
-    tables: function (delta) {
+    ownerTable: function (tableId, status) {
       touch();
-      var hotel = TT.hotelById(state, session.hotelId);
-      var r = TT.updateOwnerDetails(state, session.hotelId,
-        { tablesFree: hotel.tablesFree + delta }, Date.now());
+      var r = TT.ownerSetTable(state, session.hotelId, tableId, status, Date.now());
       if (!r.ok) return toast(r.error);
-      save(); render();
+      afterChange("Table " + r.table.no + " marked " + status + ". " + r.tablesFree +
+        " of " + r.tablesTotal + " tables free, crowd " + r.crowd + "." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : ""));
+    },
+    newTableSeats: function (delta) {
+      touch();
+      newTableSeatChoice = Math.max(1, Math.min(12, newTableSeatChoice + delta));
+      render();
+    },
+    ownerAddTable: function () {
+      touch();
+      var r = TT.ownerAddTable(state, session.hotelId, newTableSeatChoice, Date.now());
+      afterChange(r.ok ? "Table " + r.table.no + " added with code " + r.table.code +
+        ". Put the code on the table." +
+        (r.autoCalled ? " Next token " + r.autoCalled + " called automatically." : "") : r.error);
+    },
+    ownerRemoveTable: function (tableId) {
+      touch();
+      var r = TT.ownerRemoveTable(state, session.hotelId, tableId);
+      afterChange(r.ok ? "Table " + r.removedTableNo + " removed. " + r.tablesFree +
+        " of " + r.tablesTotal + " tables free." : r.error);
+    },
+    ownerAutoCall: function (on) {
+      touch();
+      var r = TT.updateOwnerDetails(state, session.hotelId, { autoCall: on }, Date.now());
+      if (!r.ok) return toast(r.error);
+      var ac = on ? TT.maybeAutoCall(state, TT.hotelById(state, session.hotelId), Date.now()) : null;
+      afterChange(on ? "Auto-call is ON. A free table calls the next token automatically." +
+          (ac ? " Token " + ac.tokenNo + " called now." : "")
+        : "Auto-call is OFF. Call tokens manually.");
     },
     ownerSet: function (field, value) {
       touch();
       var patch = {}; patch[field] = value;
       var r = TT.updateOwnerDetails(state, session.hotelId, patch, Date.now());
       if (!r.ok) return toast(r.error);
-      var labels = { auto: "Crowd status: Auto (follows your queue).",
-        low: "Crowd status set to Low.", medium: "Crowd status set to Medium.",
-        high: "Crowd status set to High.", full: "Crowd status set to Full.",
-        open: "Token booking is open.", paused: "Token booking paused. Booked tokens stay safe.",
+      var labels = { open: "Token booking is open.", paused: "Token booking paused. Booked tokens stay safe.",
         closed: "Token booking closed. Booked tokens stay safe." };
       afterChange(labels[value] || "Live details updated.");
     },
