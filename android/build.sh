@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build the TokenTable by WaitLess v4.8.0 debug-signed
-# sideload APK. Bundles ../index.html as an asset so the app opens instantly
-# and works offline. Uses the local Android toolchain in
+# Build the TokenTable by WaitLess v4.9.0 debug-signed
+# sideload APK. Loads the live server first (multi-phone sync) and
+# bundles ../index.html as an offline fallback asset. Uses the local Android toolchain in
 # ~/workspace/android-build and the same debug keystore as v3, so the APK
 # installs over the previous version (package com.srinath.waitless).
 set -euo pipefail
@@ -15,7 +15,7 @@ ANDROID_JAR="$TOOLCHAIN/sdk/platforms/android-34/android.jar"
 KEYSTORE="$TOOLCHAIN/app/build/debug.keystore"
 BUILD="$APP_DIR/build"
 OUT_DIR="$HOME/workspace/your_files"
-APK="$OUT_DIR/waitless-500m-v48.apk"
+APK="$OUT_DIR/waitless-500m-v49.apk"
 
 export JAVA_HOME="$JDK"
 export PATH="$JDK/bin:$BT:$PATH"
