@@ -11,39 +11,82 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  background:linear-gradient(180deg,#F8F4FC 0%,#F3EDF9 55%,#EFE7F7 100%);color:#241536;line-height:1.45;min-height:100vh;
+  background:radial-gradient(560px 340px at 112% -4%,rgba(245,166,35,.20),transparent 62%),
+    radial-gradient(520px 360px at -14% 22%,rgba(154,107,232,.20),transparent 62%),
+    radial-gradient(480px 320px at 108% 68%,rgba(46,196,166,.14),transparent 62%),
+    linear-gradient(180deg,#FBF7FF 0%,#F3EDF9 52%,#EDE2F8 100%);
+  color:#20102F;line-height:1.45;min-height:100vh;
   -webkit-user-select:none;user-select:none}
 input,select,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:18px 16px 118px}
 @media(min-width:820px){.wrap{max-width:880px}.hotels{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
 /* ---------- header (approved preview) ---------- */
-header.top{position:relative;padding:26px 20px 30px;color:#fff;overflow:hidden;
-  background:radial-gradient(340px 200px at 112% -30%,rgba(232,201,138,.38),transparent 62%),
-    radial-gradient(300px 220px at -18% 118%,rgba(150,92,214,.45),transparent 60%),
-    linear-gradient(135deg,#150C2B 0%,#271347 52%,#3A1B63 100%)}
+header.top{position:relative;padding:30px 20px 34px;color:#fff;overflow:hidden;
+  border-bottom:2px solid rgba(232,201,138,.55);
+  box-shadow:0 18px 38px rgba(21,12,43,.38);
+  transition:background 1.2s ease;
+  background:radial-gradient(380px 220px at 112% -30%,rgba(245,199,106,.50),transparent 62%),
+    radial-gradient(340px 240px at -18% 118%,rgba(154,107,232,.58),transparent 60%),
+    radial-gradient(260px 180px at 62% 122%,rgba(242,96,76,.30),transparent 64%),
+    linear-gradient(135deg,#120826 0%,#271347 48%,#47207E 100%)}
+/* festival-tinted premium header while a festival is within one week */
+header.top.fest-diwali,header.top.fest-navratri{background:radial-gradient(380px 220px at 112% -30%,rgba(255,180,58,.62),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(242,96,76,.50),transparent 62%),linear-gradient(135deg,#1D0A2E 0%,#3A1454 50%,#6B1F4D 100%)}
+header.top.fest-christmas{background:radial-gradient(380px 220px at 112% -30%,rgba(140,220,255,.42),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(214,62,43,.42),transparent 62%),linear-gradient(135deg,#081A33 0%,#123524 55%,#1D5C40 100%)}
+header.top.fest-newyear{background:radial-gradient(380px 220px at 112% -30%,rgba(255,217,138,.58),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(46,155,230,.46),transparent 62%),linear-gradient(135deg,#0A1030 0%,#271347 52%,#5B2FA6 100%)}
+header.top.fest-pongal,header.top.fest-tamilnewyear{background:radial-gradient(380px 220px at 112% -30%,rgba(255,201,77,.60),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(46,196,166,.46),transparent 62%),linear-gradient(135deg,#14260F 0%,#274D1B 52%,#7A5A14 100%)}
+header.top.fest-holi{background:radial-gradient(340px 220px at 112% -26%,rgba(224,74,138,.55),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(46,155,230,.50),transparent 62%),radial-gradient(260px 180px at 58% 124%,rgba(245,166,35,.42),transparent 64%),linear-gradient(135deg,#2A0F3D,#5B2FA6 55%,#9E1F5C)}
+header.top.fest-eid,header.top.fest-shivaratri{background:radial-gradient(380px 220px at 112% -30%,rgba(255,217,138,.52),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(21,154,124,.48),transparent 62%),linear-gradient(135deg,#061E2E 0%,#0B3B4A 55%,#14532D 100%)}
+header.top.fest-ganesh,header.top.fest-onam,header.top.fest-rakhi,header.top.fest-janmashtami{background:radial-gradient(380px 220px at 112% -30%,rgba(255,180,58,.56),transparent 62%),radial-gradient(320px 230px at -14% 118%,rgba(224,74,138,.44),transparent 62%),linear-gradient(135deg,#200B33 0%,#4A1454 52%,#7A2A14 100%)}
 header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:190px;height:190px;border-radius:50%;
   border:1.5px solid rgba(232,201,138,.28);box-shadow:0 0 0 22px rgba(232,201,138,.06),0 0 0 48px rgba(232,201,138,.04)}
-/* festival header layer: decorative only, edges/background, never over text */
+/* festival header layer: lively real-time animation, header edges/background
+   only, never over text. Shows ONLY within one week of a festival. */
 #festLayer{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.4s ease}
 #festLayer.show{opacity:1}
 #festLayer.faded{opacity:0}
-.fest-el{position:absolute;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:festFloat 4.5s ease-in-out infinite alternate}
-.fest-el.fall{animation:festFall 7s linear infinite}
-.fest-el.twinkle{animation:festTwinkle 2.2s ease-in-out infinite alternate}
-.fest-el.sway{animation:festSway 3.6s ease-in-out infinite alternate;transform-origin:50% 90%}
-@keyframes festFloat{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
-@keyframes festFall{0%{transform:translateY(-14px) rotate(0)}100%{transform:translateY(46px) rotate(120deg)}}
-@keyframes festTwinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
-@keyframes festSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-#festLabel{display:none;margin-top:13px}
-#festLabel.show{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);
-  border:1px solid rgba(232,201,138,.55);color:#F6E7C6;font-size:12px;font-weight:800;
-  padding:6px 12px;border-radius:999px;transition:opacity 1.4s ease}
+.fest-el{position:absolute;will-change:transform,opacity;filter:drop-shadow(0 4px 10px rgba(0,0,0,.38))}
+.fest-el.float{animation:festFloat 3.8s ease-in-out infinite alternate}
+.fest-el.fall{animation:festFall 6.5s linear infinite}
+.fest-el.twinkle{animation:festTwinkle 1.7s ease-in-out infinite alternate}
+.fest-el.sway{animation:festSway 3.2s ease-in-out infinite alternate;transform-origin:50% 92%}
+.fest-el.flicker{animation:festFlicker .9s ease-in-out infinite alternate;transform-origin:50% 88%}
+.fest-el.burst{animation:festBurst 2.6s ease-out infinite}
+.fest-el.glow{animation:festGlow 2.1s ease-in-out infinite alternate}
+.fest-el.spin{animation:festSpin 14s linear infinite}
+.fest-el.puff{animation:festPuff 3.4s ease-in-out infinite alternate}
+.fest-el.steam{animation:festSteam 3s ease-in-out infinite alternate}
+@keyframes festFloat{from{transform:translateY(3px) rotate(-4deg)}to{transform:translateY(-10px) rotate(4deg)}}
+@keyframes festFall{0%{transform:translate(0,-18px) rotate(0deg);opacity:0}12%{opacity:1}55%{transform:translate(-9px,58px) rotate(150deg);opacity:1}100%{transform:translate(6px,128px) rotate(300deg);opacity:0}}
+@keyframes festTwinkle{from{opacity:.30;transform:scale(.72) rotate(-8deg)}to{opacity:1;transform:scale(1.22) rotate(8deg)}}
+@keyframes festSway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes festFlicker{from{transform:scale(1,1) rotate(-2deg);opacity:.88}55%{transform:scale(1.07,1.14) rotate(2deg);opacity:1}to{transform:scale(.96,1.05) rotate(-1deg);opacity:.94}}
+@keyframes festBurst{0%{transform:scale(.25);opacity:0}18%{opacity:1}55%{transform:scale(1.25);opacity:.95}100%{transform:scale(1.55);opacity:0}}
+@keyframes festGlow{from{opacity:.65;transform:scale(.94);filter:drop-shadow(0 0 3px rgba(255,201,77,.45))}to{opacity:1;transform:scale(1.08);filter:drop-shadow(0 0 13px rgba(255,201,77,.95))}}
+@keyframes festSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes festPuff{from{transform:translateY(4px) scale(.86);opacity:.75}to{transform:translateY(-8px) scale(1.14);opacity:1}}
+@keyframes festSteam{from{transform:translateY(3px) scale(.97);opacity:.9}to{transform:translateY(-6px) scale(1.04);opacity:1}}
+/* falling / rising particles across the header background (behind text) */
+.fest-p{position:absolute;top:-4%;border-radius:50%;will-change:transform,opacity;animation:festParticle linear infinite}
+@keyframes festParticle{0%{transform:translate(0,-8px);opacity:0}14%{opacity:.95}52%{transform:translate(-11px,74px);opacity:.9}100%{transform:translate(7px,152px);opacity:0}}
+.fest-p.rise{top:auto;bottom:-4%;animation-name:festRise}
+@keyframes festRise{0%{transform:translate(0,8px) scale(.7);opacity:0}18%{opacity:.95}100%{transform:translate(-8px,-138px) scale(1.25);opacity:0}}
+/* hanging festival lights along the very top edge */
+.fest-lights{position:absolute;left:0;right:0;top:0;height:16px;display:flex;justify-content:space-around}
+.fest-lights i{width:7px;height:7px;border-radius:50%;margin-top:3px;animation:festGlow 1.5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){
+  .fest-el,.fest-p,.fest-lights i{animation:none!important}
+}
+#festLabel{display:none;margin-top:14px;position:relative;z-index:1}
+#festLabel.show{display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(150deg,rgba(255,247,232,.24),rgba(232,201,138,.20));
+  border:1.5px solid rgba(232,201,138,.75);color:#FFF3D6;font-size:12.5px;font-weight:800;
+  padding:7px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:opacity 1.4s ease}
 #festLabel.faded{opacity:0}
 .roleseg{display:flex;background:linear-gradient(160deg,#EFE8F8,#E4D8F8);border:1px solid rgba(58,27,99,.10);
   border-radius:17px;padding:4px;margin-bottom:16px;box-shadow:0 10px 22px rgba(58,27,99,.14),inset 0 1px 0 #fff}
-.roleseg button{flex:1;min-height:50px;border-radius:13px;font-weight:800;font-size:15px;color:#6D5A8C}
+.roleseg button{flex:1;min-height:54px;border-radius:13px;font-weight:800;font-size:16px;color:#6D5A8C}
 .roleseg button.on{color:#FFF7E8;background:linear-gradient(150deg,#8B4FE0 0%,#5B2FA6 52%,#341763 100%);
   box-shadow:0 12px 24px rgba(71,32,126,.42),inset 0 1px 0 rgba(255,255,255,.5)}
 .roleseg button.on.owner{color:#3A2703;background:linear-gradient(150deg,#F9E8BC 0%,#EBCB8E 45%,#D9A84E 100%);
@@ -55,24 +98,24 @@ header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:19
 .top-inner{max-width:560px;margin:0 auto;position:relative;z-index:1}
 @media(min-width:820px){.top-inner{max-width:880px}}
 .brandrow{display:flex;align-items:center;gap:13px}
-.mark{width:54px;height:54px;border-radius:17px;flex:0 0 auto;display:grid;place-items:center;
+.mark{width:62px;height:62px;border-radius:19px;flex:0 0 auto;display:grid;place-items:center;
   background:linear-gradient(145deg,#F2DCAC,#E3B96E 55%,#C9973F);
   box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65)}
-.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:700;letter-spacing:.2px;line-height:1.05}
+.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:34px;text-shadow:0 3px 12px rgba(0,0,0,.45);font-weight:700;letter-spacing:.2px;line-height:1.05}
 .brand p{font-size:11px;letter-spacing:3.2px;text-transform:uppercase;color:#E8C98A;margin-top:4px;font-weight:600}
 .headright{margin-left:auto;text-align:right}
 .shieldchip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(232,201,138,.45);
   color:#F6E7C6;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px}
 .ver{display:block;margin-top:7px;font-size:10.5px;color:rgba(255,255,255,.62);letter-spacing:1px}
-.hello{margin-top:24px;font-size:21px;font-weight:700}
+.hello{margin-top:26px;font-size:25px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .hello .slot{color:#E8C98A}
 .hellosub{margin-top:5px;font-size:13.5px;color:rgba(255,255,255,.78)}
 /* ---------- cards & common ---------- */
-.card{background:rgba(255,255,255,.94);border:1px solid rgba(58,27,99,.08);border-radius:22px;
-  box-shadow:0 12px 28px rgba(39,19,71,.09);padding:16px;margin-bottom:16px}
-.card h2{font-size:17px;margin-bottom:6px}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.98),rgba(248,242,255,.94));border:1.5px solid rgba(109,63,196,.16);border-radius:24px;
+  box-shadow:0 18px 38px rgba(39,19,71,.16),inset 0 1px 0 #fff;padding:18px;margin-bottom:17px}
+.card h2{font-size:19.5px;font-weight:800;margin-bottom:7px;color:#271347}
 .sub{color:#7A6E8C;font-size:13.5px}
-.tile{width:46px;height:46px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;
+.tile{width:53px;height:53px;border-radius:18px;flex:0 0 auto;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;
   box-shadow:0 10px 20px rgba(39,19,71,.26),inset 0 1px 0 rgba(255,255,255,.55)}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.42),rgba(255,255,255,0) 46%);pointer-events:none}
 .tile svg{position:relative;z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
@@ -84,8 +127,8 @@ header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:19
 .tile.rose{background:linear-gradient(150deg,#FFB08A 0%,#FF7A59 45%,#E04A38 100%);box-shadow:0 12px 24px rgba(242,96,76,.38),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(150,40,25,.32)}
 .tile.sage{background:linear-gradient(150deg,#5FD8B2 0%,#22A87E 45%,#0F6E52 100%);box-shadow:0 12px 24px rgba(31,138,102,.36),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(8,70,50,.34)}
 .tile.gold{background:linear-gradient(150deg,#F7E3B2 0%,#E3B96E 48%,#B9822E 100%);box-shadow:0 12px 24px rgba(201,151,63,.42),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 14px rgba(120,80,20,.32)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;min-height:52px;
-  padding:13px 18px;font-weight:800;font-size:15.5px;transition:transform .08s,opacity .15s;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;min-height:56px;
+  padding:14px 19px;font-weight:800;font-size:16.5px;letter-spacing:.1px;transition:transform .08s,opacity .15s;width:100%}
 .btn:active{transform:scale(.98)}
 .btn-primary{color:#FFF7E8;background:linear-gradient(150deg,#8B4FE0 0%,#5B2FA6 48%,#341763 100%);box-shadow:0 14px 28px rgba(71,32,126,.42),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(21,12,43,.38);text-shadow:0 1px 2px rgba(21,12,43,.45)}
 .btn-warm{color:#fff;background:linear-gradient(150deg,#FF9A6B 0%,#F2604C 52%,#D63E2B 100%);box-shadow:0 14px 28px rgba(242,96,76,.42),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(150,40,25,.36);text-shadow:0 1px 2px rgba(120,30,18,.45)}
@@ -108,14 +151,14 @@ header.top::after{content:"";position:absolute;right:-64px;bottom:-86px;width:19
 .tabs{display:flex;background:#EFE8F8;border-radius:16px;padding:4px;margin-bottom:18px}
 .tabs button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:15px;color:#7A6E8C;min-height:48px}
 .tabs button.on{background:linear-gradient(145deg,#3A1B63,#271347);color:#F6E7C6;box-shadow:0 4px 10px rgba(39,19,71,.3)}
-.hero-line{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.3;margin-bottom:6px}
+.hero-line{font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:700;color:#271347;line-height:1.3;margin-bottom:6px}
 .secure-note{display:flex;gap:10px;align-items:flex-start;background:#F6F1FB;border:1px solid #E0D2F2;border-radius:15px;
   padding:12px 13px;font-size:13px;color:#47207E;margin-top:14px}
 .secure-note b{color:#3A1B63}
 /* steps */
 .steps{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 14px 13px}
 .step{flex:1;text-align:center;position:relative}
-.step .num{width:34px;height:34px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;
+.step .num{width:40px;height:40px;font-size:17px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;
   background:linear-gradient(145deg,#6D3FC4,#3A1B63);box-shadow:0 7px 14px rgba(58,27,99,.32);position:relative;z-index:1}
 .step.s2 .num{background:linear-gradient(145deg,#FF9A7A,#F2604C)}
 .step.s3 .num{background:linear-gradient(145deg,#4CC79A,#1F8A66)}
@@ -154,7 +197,7 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
 .live.violet{color:#E4D8F8;background:rgba(109,63,196,.35);border-color:rgba(201,168,242,.6)}
 .live.violet i{background:#C9A8F2;box-shadow:0 0 0 4px rgba(201,168,242,.25)}
 .tokennums{display:flex;align-items:flex-end;gap:18px;margin-top:14px;position:relative;z-index:1}
-.bignum{font-family:Georgia,"Times New Roman",serif;font-size:52px;line-height:.95;font-weight:700;word-break:break-word}
+.bignum{font-family:Georgia,"Times New Roman",serif;font-size:66px;text-shadow:0 4px 16px rgba(0,0,0,.45);line-height:.95;font-weight:700;word-break:break-word}
 .bignum small{display:block;font-family:inherit;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:5px}
 .tokenstats{margin-left:auto;text-align:right;font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.75;flex:0 0 auto}
 .tokenstats b{color:#fff;font-size:15px}
@@ -182,10 +225,10 @@ input[type=range]{width:100%;accent-color:#47207E;height:38px}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,201,138,0)}50%{box-shadow:0 0 0 6px rgba(232,201,138,.35)}}
 /* hotels */
 .sechead{display:flex;align-items:baseline;margin:4px 2px 12px}
-.sechead h2{font-size:19px}
+.sechead h2{font-size:22.5px;font-weight:800;color:#271347}
 .sechead span{margin-left:auto;font-size:12px;color:#7A6E8C;font-weight:600}
 .hotelhead{display:flex;gap:12px;align-items:flex-start}
-.hotelhead h3{font-size:17px;line-height:1.25}
+.hotelhead h3{font-size:20px;font-weight:800;line-height:1.22;color:#271347}
 .meta{font-size:12.5px;color:#7A6E8C;margin-top:3px;line-height:1.55}
 .meta .star{color:#C9973F;font-weight:800}
 .dist{margin-left:auto;text-align:center;flex:0 0 auto;background:#EFE8F8;border-radius:14px;padding:8px 10px}
@@ -362,7 +405,7 @@ nav.bottom button.on .navtile{background:linear-gradient(150deg,#9A6BE8,#5B2FA6 
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#E8C98A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#2A1745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Protected
       </span>
-      <span class="ver">v4.5.0</span>
+      <span class="ver">v4.6.0</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -1877,17 +1920,68 @@ var TT = (function () {
     tamilnewyear: ["leaf", "kolam", "flower", "sun"],
     shivaratri: ["trishul", "diya", "crescent", "star"]
   };
-  // Edge positions only — centre stays clear for brand/greeting text.
-  // Right-edge cluster only: brand/greeting/label occupy the left and
-  // centre, Protected chip the top-right — elements never sit on text.
+  // Animation class per element kind — everything moves in real time.
+  var FEST_ANIM = { snow: "fall", star: "twinkle", santa: "float", diya: "flicker",
+    spark: "burst", pot: "steam", cane: "sway", sun: "spin", splash: "puff",
+    crescent: "glow", lantern: "sway", modak: "float", flower: "spin",
+    boat: "sway", garba: "sway", rakhi: "float", flute: "float",
+    feather: "sway", leaf: "sway", kolam: "twinkle", trishul: "glow" };
+  // Larger elements stay at header edges (right cluster + bottom-right +
+  // top strip); brand/greeting/label occupy left/centre, Protected chip
+  // top-right — elements never sit on text. Small particles drift across
+  // the header background behind the text.
   var FEST_SPOTS = [
-    { left: "92%", top: "34%", size: 27, cls: "sway" },
-    { left: "86%", top: "56%", size: 23, cls: "twinkle" },
-    { left: "93%", top: "74%", size: 21, cls: "fall" },
-    { left: "79%", top: "84%", size: 19, cls: "twinkle" },
-    { left: "64%", top: "4%", size: 17, cls: "twinkle" },
-    { left: "70%", top: "88%", size: 16, cls: "" }
+    { left: "87%", top: "44%", size: 30 },
+    { left: "83%", top: "52%", size: 28 },
+    { left: "92%", top: "70%", size: 26 },
+    { left: "78%", top: "82%", size: 24 },
+    { left: "66%", top: "6%", size: 21 },
+    { left: "72%", top: "86%", size: 20 },
+    { left: "84%", top: "92%", size: 17 },
+    { left: "97%", top: "62%", size: 16 }
   ];
+  // Particle style per theme: falling snow/sparks/petals or rising embers.
+  var FEST_PARTICLES = {
+    christmas: { colors: ["#FFFFFF", "#DFF3FF", "#FFD98A"], rise: false, n: 20 },
+    newyear:   { colors: ["#FFD98A", "#FF9A6B", "#8FF0D2", "#C9A8F2"], rise: false, n: 20 },
+    diwali:    { colors: ["#FFC94D", "#FF9A3A", "#FFE9A8"], rise: true, n: 18 },
+    navratri:  { colors: ["#FFC94D", "#FF9A6B", "#F78FB8"], rise: true, n: 16 },
+    pongal:    { colors: ["#FFE9A8", "#8FF0D2", "#FFC94D"], rise: true, n: 14 },
+    tamilnewyear: { colors: ["#FFD98A", "#8FF0D2", "#FFB08A"], rise: false, n: 14 },
+    holi:      { colors: ["#F2604C", "#F5A623", "#2EC4A6", "#E04A8A", "#2E9BE6"], rise: false, n: 22 },
+    eid:       { colors: ["#FFD98A", "#FFF3D6"], rise: false, n: 13 },
+    shivaratri:{ colors: ["#FFD98A", "#C9A8F2"], rise: true, n: 13 },
+    ganesh:    { colors: ["#FFB08A", "#FFD98A", "#F78FB8"], rise: false, n: 15 },
+    onam:      { colors: ["#FF9A3A", "#F5C542", "#FF7A59", "#FFF3D6"], rise: false, n: 16 },
+    rakhi:     { colors: ["#F78FB8", "#FFD98A", "#FF9A6B"], rise: false, n: 13 },
+    janmashtami:{ colors: ["#8FF0D2", "#FFD98A", "#6ED3F7"], rise: false, n: 14 }
+  };
+  var FEST_LIGHT_THEMES = { diwali: 1, navratri: 1, christmas: 1, newyear: 1, eid: 1 };
+  function festParticles(theme) {
+    var cfg = FEST_PARTICLES[theme] || FEST_PARTICLES.newyear;
+    var out = "";
+    for (var i = 0; i < cfg.n; i++) {
+      // deterministic spread so layout is stable between renders
+      var x = (i * 53 + 7) % 98, size = 3 + (i * 7) % 5;
+      var dur = 4.6 + ((i * 13) % 40) / 10, delay = -((i * 17) % 50) / 10;
+      out += '<span class="fest-p' + (cfg.rise ? " rise" : "") + '" style="left:' + x +
+        "%;width:" + size + "px;height:" + size + "px;background:" +
+        cfg.colors[i % cfg.colors.length] +
+        ";box-shadow:0 0 7px " + cfg.colors[i % cfg.colors.length] +
+        ";animation-duration:" + dur.toFixed(1) + "s;animation-delay:" + delay.toFixed(1) + 's"></span>';
+    }
+    return out;
+  }
+  function festLights(theme) {
+    if (!FEST_LIGHT_THEMES[theme]) return "";
+    var colors = ["#FFC94D", "#FF7A59", "#8FF0D2", "#F78FB8", "#6ED3F7", "#FFE9A8"];
+    var out = '<span class="fest-lights">';
+    for (var i = 0; i < 18; i++)
+      out += '<i style="background:' + colors[i % colors.length] +
+        ";box-shadow:0 0 9px " + colors[i % colors.length] +
+        ";animation-delay:" + (i * 0.16).toFixed(2) + 's"></i>';
+    return out + "</span>";
+  }
   function festOverride() {
     try {
       var q = new URLSearchParams(location.search);
@@ -1905,16 +1999,24 @@ var TT = (function () {
       : TT.festivalForDate(Date.now());
     if (!festCurrent) {
       layer.className = ""; layer.innerHTML = "";
+      var hdr0 = document.querySelector("header.top");
+      if (hdr0) hdr0.className = "top";
       if (label) { label.className = ""; label.textContent = ""; }
       festShownAt = 0; return;
     }
     var kinds = FEST_THEMES[festCurrent.theme] || FEST_THEMES.newyear;
-    layer.innerHTML = FEST_SPOTS.map(function (spot, i) {
-      return '<span class="fest-el ' + spot.cls + '" style="left:' + spot.left +
-        ";top:" + spot.top + ";animation-delay:" + (i * 0.55) + 's">' +
-        festSvg(kinds[i % kinds.length], spot.size) + "</span>";
-    }).join("");
+    layer.innerHTML = festLights(festCurrent.theme) +
+      festParticles(festCurrent.theme) +
+      FEST_SPOTS.map(function (spot, i) {
+        var kind = kinds[i % kinds.length];
+        return '<span class="fest-el ' + (FEST_ANIM[kind] || "float") +
+          '" style="left:' + spot.left + ";top:" + spot.top +
+          ";animation-delay:" + (i * 0.45).toFixed(2) + 's">' +
+          festSvg(kind, spot.size) + "</span>";
+      }).join("");
     layer.className = "show";
+    var hdr = document.querySelector("header.top");
+    if (hdr) hdr.className = "top fest-" + festCurrent.theme;
     if (label) {
       label.textContent = festCurrent.daysAway === 0
         ? "Happy " + festCurrent.name
@@ -1934,6 +2036,8 @@ var TT = (function () {
     var label = document.getElementById("festLabel");
     if (layer) layer.className = "show faded";
     if (label) label.className = "show faded";
+    var hdr = document.querySelector("header.top");
+    if (hdr) hdr.className = "top";
   }
   function festTick() {
     if (festCurrent && festShownAt &&
@@ -2011,7 +2115,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>TokenTable by WaitLess · v4.5.0<br>" +
+    return "<footer>TokenTable by WaitLess · v4.6.0<br>" +
       "Demo build: queue is stored on this device. Live multi-phone sync runs through server.js.</footer>";
   }
   function stepsCard() {
