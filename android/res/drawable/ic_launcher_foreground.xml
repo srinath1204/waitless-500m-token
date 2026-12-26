@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TokenTable adaptive-icon foreground: a cream rounded lunch token/ticket
+     (side notches + perforation dots) with a bold emerald "T", a teal fork in
+     the ticket stub, a gold clock arc with dial ticks over the top, and a
+     shallow plate ellipse below. Kept inside the adaptive-icon safe zone so
+     it stays clean at small launcher sizes. No text beyond the "T" mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="-4" android:pivotX="54" android:pivotY="54">
+
+        <!-- Gold clock arc over the ticket -->
+        <path android:strokeColor="#F2C96B" android:strokeWidth="4.5"
+            android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M22,42.4 A34,34 0,0 1,81.8 34.5" />
+        <!-- Clock dial ticks inside the arc -->
+        <path android:strokeColor="#F7F1DF" android:strokeWidth="2.6"
+            android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M36.6,33.3 L34.4,30.6 M54,27 L54,23.5 M71.4,33.3 L73.6,30.6" />
+        <!-- Gold dot at the end of the clock arc -->
+        <path android:fillColor="#F2C96B"
+            android:pathData="M81.8,34.5m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+
+        <!-- Ticket drop shadow -->
+        <path android:fillColor="#04332A" android:fillAlpha="0.35"
+            android:pathData="M37,36.5 H71 a9,9 0,0 1,9 9 V67.5 a9,9 0,0 1,-9 9 H37 a9,9 0,0 1,-9 -9 V45.5 a9,9 0,0 1,9 -9 Z" />
+
+        <!-- Cream rounded ticket with punched side notches -->
+        <path android:fillColor="#FFF7E6" android:fillType="evenOdd"
+            android:pathData="M37,34 H71 a9,9 0,0 1,9 9 V65 a9,9 0,0 1,-9 9 H37 a9,9 0,0 1,-9 -9 V43 a9,9 0,0 1,9 -9 Z
+                              M23,54 a5,5 0,1 0,10 0 a5,5 0,1 0,-10 0
+                              M75,54 a5,5 0,1 0,10 0 a5,5 0,1 0,-10 0" />
+
+        <!-- Bold emerald T -->
+        <path android:fillColor="#065F46"
+            android:pathData="M38,42 h20 v7 h-6.5 v17 h-7 v-17 H38 Z" />
+
+        <!-- Perforation dots between token and stub -->
+        <path android:fillColor="#7FC8B9"
+            android:pathData="M66,41m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0
+                              M66,48m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0
+                              M66,55m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0
+                              M66,62m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0" />
+
+        <!-- Teal fork in the ticket stub -->
+        <path android:strokeColor="#0F766E" android:strokeWidth="2.3"
+            android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M70.5,43 V49.5 M73,43 V49.5 M75.5,43 V49.5
+                              M70.5,49.5 a2.5,2.5 0,0 0,5 0
+                              M73,52 V65" />
+
+        <!-- Shallow plate ellipse below the ticket -->
+        <path android:strokeColor="#F7F1DF" android:strokeWidth="3"
+            android:fillColor="#00000000"
+            android:pathData="M36,81 a18,4 0,1 0,36 0 a18,4 0,1 0,-36 0" />
+    </group>
+</vector>
