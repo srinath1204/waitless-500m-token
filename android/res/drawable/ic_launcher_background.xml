@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rapid Dine adaptive-icon background (v5.0.1): old Midnight Aubergine
-     diagonal gradient with a soft champagne glow top-right and a deep
-     plum shade bottom-left. -->
+<!-- Rapid Dine adaptive-icon background (v5.1.0 cream theme): black
+     diagonal gradient with a soft green glow top-right and a faint
+     coral shade bottom-left, matching the in-app black logo tile. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
@@ -12,14 +12,14 @@
                 android:startX="0" android:startY="0"
                 android:endX="108" android:endY="108"
                 android:type="linear">
-                <item android:offset="0" android:color="#150C2B" />
-                <item android:offset="0.55" android:color="#341763" />
-                <item android:offset="1" android:color="#47207E" />
+                <item android:offset="0" android:color="#23272B" />
+                <item android:offset="0.55" android:color="#101214" />
+                <item android:offset="1" android:color="#0A0B0C" />
             </gradient>
         </aapt:attr>
     </path>
-    <path android:fillColor="#E8C98A" android:fillAlpha="0.16"
+    <path android:fillColor="#189E6A" android:fillAlpha="0.20"
         android:pathData="M92,14m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
-    <path android:fillColor="#0D0720" android:fillAlpha="0.20"
+    <path android:fillColor="#F2654C" android:fillAlpha="0.14"
         android:pathData="M10,98m-32,0a32,32 0,1 1,64 0a32,32 0,1 1,-64 0" />
 </vector>
