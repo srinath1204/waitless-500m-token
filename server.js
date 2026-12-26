@@ -1,4 +1,4 @@
-// TokenTable by WaitLess v4.1.0 — zero-dependency Node server.
+// TokenTable by WaitLess v4.2.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -57,10 +57,13 @@ function readBody(req) {
   });
 }
 function publicHotel(hotel, distM) {
-  // Live details pass through the same near-hotel gate as the app.
+  // Live details (incl. owner-updated crowd/note/delay/tables) pass through
+  // the same near-hotel gate as the app. Only the basic open/paused/closed
+  // booking status is public at any distance.
   return { id: hotel.id, name: hotel.name, area: hotel.area, cuisine: hotel.cuisine,
     rating: hotel.rating, priceForTwo: hotel.priceForTwo, hours: hotel.hours,
-    lat: hotel.lat, lon: hotel.lon, details: TT.visibleDetails(hotel, distM) };
+    lat: hotel.lat, lon: hotel.lon, bookingStatus: TT.bookingStatusOf(hotel),
+    details: TT.visibleDetails(hotel, distM, Date.now()) };
 }
 function ownerQueueEntry(e) {
   // The owner never sees check-in codes or full customer ids/mobiles.
@@ -94,7 +97,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(res, 200, html, "text/html; charset=utf-8");
   if (req.method === "GET" && url.pathname === "/api/health")
-    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.1.0" });
+    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.2.0" });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
     const lat = parseFloat(url.searchParams.get("lat")), lon = parseFloat(url.searchParams.get("lon"));
     const dist = parseFloat(url.searchParams.get("dist"));
@@ -126,13 +129,15 @@ const server = http.createServer(async (req, res) => {
       case "/api/my-token": {
         const found = TT.activeTokenFor(state, customerId);
         if (!found) { r = { ok: false, error: "No active token." }; break; }
-        const details = TT.myTokenDetails(found.hotel, found.entry, distMap[found.hotel.id]);
+        const details = TT.myTokenDetails(found.hotel, found.entry, distMap[found.hotel.id], now);
         r = { ok: true, hotelId: found.hotel.id, entry: found.entry, details };
         break;
       }
       case "/api/owner/call-next":
       case "/api/owner/seat":
       case "/api/owner/no-show":
+      case "/api/owner/update":
+      case "/api/owner/walk-in":
       case "/api/owner/queue": {
         const auth = ownerAuth(str(body.hotelId, 10), body.pin, now);
         if (!auth.ok) return json(res, auth.status, { ok: false, error: auth.error });
@@ -142,11 +147,28 @@ const server = http.createServer(async (req, res) => {
           r = TT.seatToken(state, hotel.id, str(body.entryId, 20), str(body.code, 6));
         else if (url.pathname.endsWith("no-show"))
           r = TT.missToken(state, hotel.id, str(body.entryId, 20), now);
+        else if (url.pathname.endsWith("update")) {
+          // Owner-only: crowd override, tables, kitchen speed/delay, note,
+          // booking status. Customers only ever see these near the hotel.
+          const patch = {};
+          ["crowdOverride", "bookingStatus"].forEach((k) => {
+            if (body[k] !== undefined) patch[k] = str(body[k], 20);
+          });
+          ["kitchenMinsPerToken", "kitchenDelayMins", "tablesFree"].forEach((k) => {
+            if (body[k] !== undefined) patch[k] = Number(body[k]);
+          });
+          if (body.note !== undefined) patch.note = str(body.note, 200);
+          r = TT.updateOwnerDetails(state, hotel.id, patch, now);
+        }
+        else if (url.pathname.endsWith("walk-in"))
+          r = TT.addWalkIn(state, hotel.id, body.partySize, now);
         else r = { ok: true, queue: TT.activeQueue(hotel).map(ownerQueueEntry),
                    seatedToday: hotel.seatedToday, noShowToday: hotel.noShowToday,
-                   rescheduledToday: hotel.rescheduledToday, tablesFree: hotel.tablesFree };
+                   rescheduledToday: hotel.rescheduledToday, tablesFree: hotel.tablesFree,
+                   bookingStatus: TT.bookingStatusOf(hotel),
+                   ownerUpdate: TT.ownerUpdateDetails(hotel, 0, now) };
         if (r && r.entry) r = Object.assign({}, r, { entry: ownerQueueEntry(r.entry) });
-        if (r && r.hotel) delete r.hotel;
+        if (r && r.hotel) { r = Object.assign({}, r); delete r.hotel; }
         break;
       }
       case "/api/reset":
@@ -166,4 +188,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("TokenTable v4.1.0 listening on http://localhost:" + PORT));
+server.listen(PORT, () => console.log("TokenTable v4.2.0 listening on http://localhost:" + PORT));

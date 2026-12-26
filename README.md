@@ -1,8 +1,9 @@
-# TokenTable by WaitLess — v4.1.0
+# TokenTable by WaitLess — v4.2.0
 
-Book a restaurant token from your office. Live queue details open only when
-you reach near the hotel. Premium "Midnight Aubergine & Champagne" design,
-screenshot protection in the Android app, and strong login/token security.
+Book a restaurant token from your office. Live queue details — including
+the hotel owner's own live updates — open only when you reach near that
+hotel. Premium "Midnight Aubergine & Champagne" design, screenshot
+protection in the Android app, and strong login/token security.
 
 ## The rules (exactly as specified)
 
@@ -28,11 +29,27 @@ screenshot protection in the Android app, and strong login/token security.
 6. **Second missed call cancels the token** fully.
 7. **Two logins in one app:** Customer login and Hotel Owner login. The
    owner manages their hotel queue — call next, verify code & seat, no-show
-   (triggers the reschedule rule), tables-free status and today's counts.
+   (triggers the reschedule rule), add walk-in tokens, and today's counts.
    Customer screens are Home / My Token / Profile.
 8. **One active token per customer.** Cancel it before booking another hotel.
+9. **Owner updates live details (v4.2.0).** In the owner console's
+   **"Update live details"** panel the owner sets: crowd status
+   (Auto from the queue, or Low / Medium / High / Full), tables free now,
+   kitchen speed (average minutes per token, 2–15), kitchen delay
+   (none / +5 / +10 / +15 min, added to the waiting-time estimate), a short
+   note for customers (max 80 characters, e.g. *"AC hall open, family hall
+   full"*), and token booking status (Open / Paused / Closed). Changes save
+   immediately with an "Updated by owner · X min ago" time. **All of these
+   details show to a customer only within that particular hotel's radius**
+   — on the hotel card and, for the booked hotel, on the My Token card.
+   Far away, none of them appear in the app or the server API; the locked
+   card is unchanged. The only exception is the basic Open/Paused/Closed
+   booking status, which may show at any distance so nobody books into a
+   closed hotel. Paused/Closed blocks new token bookings with a clear
+   message; tokens already booked stay in the queue unaffected. Being near
+   one hotel never unlocks another hotel's owner details.
 
-## Security (v4.1.0)
+## Security (v4.2.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -55,8 +72,10 @@ screenshot protection in the Android app, and strong login/token security.
 - **Masked mobile numbers** everywhere; strict input validation; CSP meta
   tag in `index.html`; secure headers (CSP, `X-Content-Type-Options`,
   `Referrer-Policy`, frame protection) in `server.js`; the server API never
-  returns PIN hashes, check-in codes to the owner, or live queue details
-  to a far-away customer. Demo reset on the server is disabled unless
+  returns PIN hashes, check-in codes to the owner, or live queue /
+  owner-update details (crowd override, tables, kitchen delay, owner note)
+  to a far-away customer. Owner notes are length-capped, sanitised and
+  HTML-escaped when shown. Demo reset on the server is disabled unless
   `ALLOW_DEMO_RESET=1`.
 - APK hardening: `debuggable=false`, `allowBackup=false`, only INTERNET,
   ACCESS_NETWORK_STATE and fine/coarse location permissions, no secrets in
@@ -90,7 +109,7 @@ screenshot protection in the Android app, and strong login/token security.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.1.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.2.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -106,6 +125,15 @@ hash check and check-in codes cannot drift between app and server.
 - `POST /api/owner/queue|call-next|seat|no-show`
   `{hotelId, pin, entryId?, code?}` — seat requires the customer's
   check-in `code`.
+- `POST /api/owner/update` `{hotelId, pin, crowdOverride?, tablesFree?,
+  kitchenMinsPerToken?, kitchenDelayMins?, note?, bookingStatus?}` —
+  owner-PIN authenticated; wrong PIN is rejected. Customers receive these
+  fields only near that hotel (see `GET /api/hotels` / `POST /api/my-token`
+  distance gating); far responses contain no owner-update fields at all,
+  only the basic `bookingStatus`.
+- `POST /api/owner/walk-in` `{hotelId, pin, partySize}` — owner adds a
+  walk-in party to the queue (allowed while online booking is paused,
+  blocked while closed).
 
 ## Deploy notes
 
@@ -115,7 +143,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 5, versionName 4.1.0).
+  versionCode 6, versionName 4.2.0).
 
 ## Honest limits
 
