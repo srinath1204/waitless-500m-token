@@ -1,14 +1,14 @@
 {
-  "description": "TokenTable by WaitLess. Book your table token from anywhere; live crowd opens when you reach near the hotel.",
+  "description": "Rapid Dine. Book your restaurant token from anywhere; live crowd opens when you reach near the hotel.",
   "engines": {
     "node": ">=14"
   },
   "license": "UNLICENSED",
   "main": "server.js",
-  "name": "tokentable-waitless",
+  "name": "rapid-dine",
   "private": true,
   "scripts": {
     "start": "node server.js"
   },
-  "version": "4.9.0"
+  "version": "5.0.0"
 }

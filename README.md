@@ -1,9 +1,10 @@
-# TokenTable by WaitLess — v4.9.0
+# Rapid Dine — v5.0.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Premium "Midnight Aubergine & Champagne" design, screenshot
-protection in the Android app, and strong login/token security.
+hotel. Bold vivid-red design with an animated cloche + token-ticket logo
+(no letters), screenshot protection in the Android app, and strong
+login/token security.
 
 ## The rules (exactly as specified)
 
@@ -231,6 +232,24 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Version notes
 
+- **v5.0.0:** **Renamed to Rapid Dine** with the approved vivid-red
+  lively theme (header `#FF5A2E -> #F02D3A -> #C81E3A`, warm cream
+  pages, red/orange primary buttons, deep-red token card, yellow token
+  accents, green success accents). New pictorial logo — bold white
+  cloche + steam + plate + yellow token ticket with red check, no
+  letters — animated in the header and privacy shield (steam rises,
+  cloche lifts with glow, ticket pops, shine sweep; reduced-motion
+  respected), static on the Android home-screen icon and splash.
+  Festival header animation still shows only within one week of a
+  festival, edges only, no festival label, fading after 2 minutes,
+  now over the vivid-red brand base. All queue/login/payment/live-sync
+  behaviour unchanged; package name, storage keys, JS bridge name and
+  live URLs kept so the APK installs over v4.9.0 with data intact.
+  Honest limits unchanged: in-memory server state resets on free-tier
+  sleep/restart, ~4 s polling (not push), demo owner PINs and the demo
+  payment-webhook secret must be changed before real use, APK is
+  debug-signed sideload and not device-tested.
+
 - **v4.9.0:** **LIVE multi-phone sync client wiring** — `/api/sync`
   role-scoped polling snapshot (gated hotel details, own
   tokens/bill/receipt, owner console snapshot), bearer session tokens
@@ -303,7 +322,7 @@ owner phones now share **one queue, tables and alerts**.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.9.0)
+## Security (v5.0.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -375,7 +394,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v4.9.0 APK (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.0.0 APK (`rapid-dine-v50.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -450,7 +469,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Customer pays:** scan the in-app QR or tap **Pay with GPay**. The UPI
   payload is `upi://pay?pa=<hotel UPI ID>&pn=<hotel name>&am=<bill>`
   `&cu=INR&tn=Token <tokenNo> Table <n>&tr=<tokenRef>`, so the credit
-  reaching the hotel carries the token/table identity. TokenTable never
+  reaching the hotel carries the token/table identity. Rapid Dine never
   touches the money and stores no card details.
 - **Automatic release (real):** connect a UPI payment gateway/PSP
   (Razorpay, PhonePe Business, etc.) so its success webhook calls
@@ -484,7 +503,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 13, versionName 4.9.0).
+  versionCode 14, versionName 5.0.0).
 
 ## Honest limits
 
@@ -499,7 +518,7 @@ hash check and check-in codes cannot drift between app and server.
   permission granted; the demo simulator works regardless.
 - No payment gateway is connected yet and no push notifications — the
   payment QR / GPay button pays the hotel's UPI ID directly with the
-  token number attached; TokenTable never touches money and stores no
+  token number attached; Rapid Dine never touches money and stores no
   card details. Fully automatic credit detection needs a gateway/PSP
   webhook connected to `POST /api/payment-webhook` (see Payment
   integration); a personal GPay QR alone cannot notify the app. Hotels, ratings,
