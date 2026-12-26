@@ -1,4 +1,4 @@
-# TokenTable by WaitLess — v4.6.0
+# TokenTable by WaitLess — v4.7.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -137,10 +137,45 @@ protection in the Android app, and strong login/token security.
     feather, Tamil New Year mango leaves/kolam, Maha Shivaratri
     lamp/trishul, New Year fireworks. On login/app open it shows, then
     **fades off after 2 minutes**; Profile has a discreet replay.
-    Nearest upcoming festival within 7 days wins.
+    Nearest upcoming festival within 7 days wins. **Theme/animation only — no festival name or days text is shown in the header (v4.7.0).**
+
+15. **Fully automatic token/table flow + table-number alert (v4.7.0).**
+    Example: Token 4 finishes and the bill is settled (GPay/Cash, owner
+    confirms) → the table frees → **Token 5 is called automatically**
+    (owner Call Next is only a manual backup) and a **specific table is
+    reserved for Token 5** (owner grid shows *Reserved for Token 5*) →
+    the customer gets an **alert with the table number**: prominent
+    in-app banner, sound and vibration where allowed, a Web Notification
+    if permission was granted (asked politely at booking), and in the
+    Android app a **local notification** via the native bridge
+    (`POST_NOTIFICATIONS` + `VIBRATE` permissions, only for these alerts).
+    Message: *"Your table is ready — go to Table 7 and scan the table
+    QR/code within 5 minutes."* The assigned table number also shows on
+    My Token. Scanning a **different** table redirects: *"Your table is
+    Table 7. Please go to Table 7 and scan its QR/code."* Scanning the
+    assigned table **blocks/occupies the seat** and crowd/tables/wait
+    auto-update. If the called customer does not reach within **5
+    minutes**, the token is **automatically cancelled from that slot**
+    (no owner tap), Tokens 6 and 7 move up, and Token 5 is
+    **rescheduled behind the next two waiting parties** (5th → 7th in
+    that example); the reschedule **activates only when the customer
+    comes back within the hotel radius**, with a reactivation alert —
+    outside the radius it stays reschedule-pending and does not rejoin
+    the queue. A second miss cancels fully. Expiry also auto-calls the
+    next token. **Limit:** alerts are in-app/local while the app is
+    running; push notifications to a fully closed app need the live
+    multi-phone server.
 
 ## Version notes
 
+- **v4.7.0:** **automatic token/table flow** (bill settle → table free →
+  next token auto-called + specific table reserved + alert with table
+  number via in-app banner/sound/vibrate, Web Notification and Android
+  local notification; wrong-table scan redirects to the assigned table;
+  5-minute expiry auto-cancels/reschedules behind two and auto-calls
+  next; reschedule reactivates only inside the radius with an alert) and
+  **festival label removed** (theme/animation only, no festival name or
+  days text in the header).
 - **v4.6.0:** **prominent premium UI** (bigger/bolder brand, greeting,
   headings, hotel names and token number; richer layered gradients, glow,
   glass cards and shadows; larger icon tiles and buttons) and **lively
@@ -181,7 +216,7 @@ protection in the Android app, and strong login/token security.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.6.0)
+## Security (v4.7.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -219,7 +254,7 @@ protection in the Android app, and strong login/token security.
   HTML-escaped when shown. Demo reset on the server is disabled unless
   `ALLOW_DEMO_RESET=1`.
 - APK hardening: `debuggable=false`, `allowBackup=false`, only INTERNET,
-  ACCESS_NETWORK_STATE and fine/coarse location permissions, no secrets in
+  ACCESS_NETWORK_STATE, fine/coarse location, POST_NOTIFICATIONS and VIBRATE (token-called alerts only) permissions, no secrets in
   code.
 
 ## Location: real GPS + demo simulator
@@ -252,7 +287,7 @@ protection in the Android app, and strong login/token security.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.6.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.7.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
