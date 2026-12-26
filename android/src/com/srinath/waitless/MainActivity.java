@@ -33,7 +33,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * Rapid Dine v5.1.0.
+ * Rapid Dine v5.1.2.
  *
  * WebView wrapper with LIVE multi-phone sync: loads the live server
  * (https://tokentable-waitless.onrender.com) first so customer and owner
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("Token Booking · v5.1.0", 13, COLOR_MUTED, false);
+        TextView credit = text("Token Booking · v5.1.2", 13, COLOR_MUTED, false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.1.2");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
