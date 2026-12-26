@@ -1,4 +1,4 @@
-# TokenTable by WaitLess — v4.4.0
+# TokenTable by WaitLess — v4.5.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -39,12 +39,16 @@ protection in the Android app, and strong login/token security.
    owner manages their hotel queue — call next, verify code & seat, no-show
    (triggers the reschedule rule), add walk-in tokens, and today's counts.
    Customer screens are Home / My Tokens / Profile. **Customer entry asks
-   for an Email ID or phone number, name, and a PIN** — first time, set
-   the PIN and confirm it; returning customers enter Email ID / phone +
-   PIN. PINs are stored only as salted SHA-256 hashes, wrong PINs lock
-   login for 5 minutes, and the contact is always shown masked
-   (`t•••@gmail.com` / `••••• 43210`). Pre-v4.4 users are prompted to set
-   a PIN on next entry and keep their tokens.
+   for an Email ID or phone number and name. PIN is optional (v4.5.0)** —
+   "Set PIN (optional)" + confirm only if you type one, or tap **Skip PIN
+   — continue without PIN**. Set it only if you want extra safety. If a
+   PIN is set, returning entry verifies it; if none is set, Email ID /
+   phone alone is enough. Profile can set / change / remove the PIN
+   later; auto-lock asks for a PIN only if one is set. PINs are stored
+   only as salted SHA-256 hashes, wrong PINs lock login for 5 minutes,
+   and the contact is always shown masked (`t•••@gmail.com` /
+   `••••• 43210`). Existing PIN users keep their PIN; nobody is forced
+   to set one.
 8. **One active token per hotel.** Book tokens at many hotels together
    without cancelling; a second token at the *same* hotel is blocked.
    My Tokens lists every token with its own status, hold countdown,
@@ -79,7 +83,69 @@ protection in the Android app, and strong login/token security.
    blocks new bookings; booked tokens stay safe. Being near one hotel
    never unlocks another hotel's details.
 
+11. **Customer | Hotel Owner switch + easy back (v4.5.0).** A clear
+    **Customer | Hotel Owner** segment switches sides anytime. Customer
+    and owner sessions are kept separately, so switching back and forth
+    does not ask for login again (owner PIN once per owner session,
+    customer PIN only if set) until that side explicitly logs out or
+    auto-locks. **Logout always lands on the Customer login/page, never
+    the owner side**, and clears only that side's session. Back is easy:
+    a visible **Back** button on My Tokens / Profile / sub-screens,
+    **edge swipe-back** (swipe right from the left edge), the **Android
+    back button/gesture** in the APK (exits only at the root home
+    screen), and **browser back** on the web — all step through the
+    in-app navigation stack.
+12. **Owner PIN: where it comes from (v4.5.0).** The owner login screen
+    explains it in simple words. **Register your hotel**: hotel name,
+    area, owner mobile or Email ID, and the owner **sets their own PIN**
+    (+ confirm) — or taps **Generate PIN for me** and the system shows a
+    generated 4-digit PIN **once** ("Save this PIN, it will not be shown
+    again"). Only the hash is stored. The hotel is added to the customer
+    list with 8 tables + codes and the owner console opens. Inside the
+    console, **Change owner PIN** (current + new + confirm). **Forgot
+    PIN (demo):** enter the registered owner mobile/Email ID and a new
+    PIN is generated and shown once — in the real version a code is sent
+    to that mobile/email first. Demo hotels' PINs keep working until
+    changed.
+13. **Bill settlement releases the table (v4.5.0).** Seated customer →
+    owner sets the **bill amount (₹)** and the hotel **UPI ID** in the
+    console → customer sees the bill card: **Pay with GPay (UPI)** opens
+    a real `upi://pay` link to the hotel's own UPI ID with the amount
+    (the app never touches money), then **I have paid**; or **Pay Cash
+    at counter**. Status moves **Bill due → Payment pending → Paid ·
+    Token released · Table free** with a small receipt. The token/table
+    release only after the **owner confirms** Cash/UPI received (or
+    settles directly at the counter) — then the table is **FREE
+    automatically** and the next token auto-calls. An unpaid bill blocks
+    "Finished — free my table". Owner override **Mark free (override,
+    no bill)** still exists, clearly labelled.
+14. **Indian festival header (v4.5.0).** When an Indian festival is
+    within one week (7 days before through the festival day), the top
+    header background shows that festival's animated elements (inline
+    SVG, header edges only, never over text/buttons, no banner photos):
+    Christmas Santa/stars/snowflakes, Diwali diya/crackers/lights,
+    Pongal pot/sugarcane/sun, Holi colours, Eid crescent/lantern,
+    Ganesh Chaturthi modak/lamp, Onam flowers/boat, Navratri/Dussehra
+    diya/garba sticks, Raksha Bandhan rakhi, Janmashtami flute/peacock
+    feather, Tamil New Year mango leaves/kolam, Maha Shivaratri
+    lamp/trishul, New Year fireworks. On login/app open it shows, then
+    **fades off after 2 minutes**; Profile has a discreet replay.
+    Nearest upcoming festival within 7 days wins.
+
 ## Version notes
+
+- **v4.5.0:** **PIN optional** (Skip PIN path, Profile set/change/remove,
+  auto-lock only if set); **scroll-jump fix** (party +/− and typing no
+  longer jump to top — scroll position and typing focus are preserved);
+  **livelier multi-colour gradient icons** with glow/shine; **Indian
+  festival header** (7-day window, 2-minute fade, Profile replay);
+  **easy back** (Back button, edge swipe-back, Android back, browser
+  back, navigation stack); **Customer | Hotel Owner switch** with
+  separate sessions and logout always landing on Customer; **owner PIN
+  flow** (register hotel, set or generate PIN shown once, change PIN,
+  demo forgot-PIN reset); **bill settlement** (owner bill + UPI ID,
+  GPay UPI link / cash pending, owner confirm releases token + frees
+  table + auto-calls next, receipt).
 
 - **v4.4.0:** party-size fix (the + / − buttons had a broken click handler
   and stayed at 2 — now big buttons **and** a type-in members field, 1–12,
@@ -99,7 +165,7 @@ protection in the Android app, and strong login/token security.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.4.0)
+## Security (v4.5.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -117,11 +183,17 @@ protection in the Android app, and strong login/token security.
   on the customer's phone. The owner must verify it to seat a customer, so
   a token cannot be faked or taken by someone else. (Seeded walk-in guests
   are seated directly at the counter.)
-- **Customer PIN login** (Email ID or phone): salted SHA-256 hash only,
-  confirm-PIN on first entry, 5 wrong PINs lock login for 5 minutes in
-  the app and on the server; the server never returns PIN hashes/salts.
-- **Auto-lock** after 10 minutes without use (customer and owner re-enter
-  their PIN).
+- **Customer PIN is optional** (Email ID or phone): if set, salted
+  SHA-256 hash only, confirm-PIN when setting, 5 wrong PINs lock login
+  for 5 minutes in the app and on the server; the server never returns
+  PIN hashes/salts. Owner PINs (registered or generated) are likewise
+  hash-only and shown once only at generation/reset.
+- **Bill/payment privacy:** bill amount and payment status are visible
+  only to that seated customer and the hotel owner — never to far-away
+  or other customers, and the hotel UPI ID is not in the public hotel
+  list. No card details anywhere; GPay opens the customer's own UPI app.
+- **Auto-lock** after 10 minutes without use (owner re-enters PIN;
+  customer only if a PIN is set).
 - **Masked Email ID / phone number** everywhere; strict input validation; CSP meta
   tag in `index.html`; secure headers (CSP, `X-Content-Type-Options`,
   `Referrer-Policy`, frame protection) in `server.js`; the server API never
@@ -147,11 +219,12 @@ protection in the Android app, and strong login/token security.
 
 ## Demo logins
 
-- **Customer:** name + Email ID or 10-digit phone number + set a PIN
-  (confirm it). Returning: same Email ID / phone + PIN.
+- **Customer:** name + Email ID or 10-digit phone number. PIN optional —
+  set one only if you want extra safety, or Skip PIN.
 - **Hotel Owner:** demo PINs exist for the 4 seeded hotels and are
   unchanged from the previous version, but they are **not printed here or
   shown in the app** any more. They must be changed before any real use.
+  Or tap **Register your hotel** and set/generate your own PIN.
 - Owner console has a demo-only **"Simulate 5 min passed"** button so the
   missed-call reschedule can be seen without waiting 5 minutes, and a
   **Reset demo queues** control. Each hotel starts with a seeded waiting
@@ -163,7 +236,7 @@ protection in the Android app, and strong login/token security.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.4.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.5.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -173,9 +246,19 @@ hash check and check-in codes cannot drift between app and server.
 
 - `GET /api/hotels?lat=&lon=` (or `?dist=` metres for demo) — hotel list;
   live details included only near the hotel.
-- `POST /api/auth/customer` `{name, contact, pin, confirmPin}` — Email ID
-  or phone + PIN (set/confirm first time, verify after); returns the
-  masked customer, never a PIN hash. Wrong PIN → 401, lockout → 429.
+- `POST /api/auth/customer` `{name, contact, pin?, confirmPin?}` — Email
+  ID or phone; PIN optional (set/confirm only if sent, verify if the
+  account has one); returns the masked customer, never a PIN hash.
+  Wrong PIN → 401, lockout → 429.
+  `POST /api/auth/customer/pin` `{contact, currentPin?, pin, confirmPin}`
+  or `{contact, currentPin, remove:true}` — set/change/remove PIN.
+- `POST /api/owner/register` `{name, area, contact, pin, confirmPin}` or
+  `{..., generatePin:true}` — creates the hotel (8 tables) and returns
+  `hotelId` (+ `generatedPin` once when generated; hash-only storage).
+  `POST /api/owner/change-pin` `{hotelId, currentPin, newPin, confirmPin}`.
+  `POST /api/owner/forgot-pin` `{hotelId, contact}` — demo reset for
+  registered hotels only, returns a new `generatedPin` once (real
+  version sends a code to the mobile/email first).
 - `POST /api/book` `{hotelId, customerId|contact, name, partySize, pin?}`
   — one token per hotel; many hotels together are fine.
 - `POST /api/my-tokens` `{customerId, lat, lon}` (or `distM`) — every
@@ -203,6 +286,16 @@ hash check and check-in codes cannot drift between app and server.
 - `POST /api/owner/walk-in` `{hotelId, pin, partySize}` — owner adds a
   walk-in party to the queue (allowed while online booking is paused,
   blocked while closed).
+- Bill settlement: `POST /api/owner/upi` `{hotelId, pin, upiId}` (format
+  validated, e.g. `yourhotel@okhdfcbank`), `POST /api/owner/bill`
+  `{hotelId, pin, entryId, amount}`, `POST /api/pay-intent`
+  `{customerId|contact, hotelId, method: upi|cash}` (returns the
+  `upi://pay` link for UPI), `POST /api/owner/confirm-payment`
+  `{hotelId, pin, entryId, method}` — releases the token, frees the
+  table, auto-calls next, returns a receipt. `POST /api/my-tokens`
+  includes the customer's own `bill` (amount/status/UPI link); far/other
+  customers never receive bill or UPI ID fields. Unpaid
+  `/api/finish-table` is rejected while a bill is due/pending.
 
 ## Deploy notes
 
@@ -212,7 +305,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 8, versionName 4.4.0).
+  versionCode 9, versionName 4.5.0).
 
 ## Honest limits
 
@@ -226,8 +319,22 @@ hash check and check-in codes cannot drift between app and server.
 - GPS accuracy varies by device; the near-hotel gate uses the reported
   position. In the Android WebView, geolocation needs the location
   permission granted; the demo simulator works regardless.
-- No payments, no push notifications, no real restaurant data — hotels,
-  ratings, tables and queues are seeded demo data.
+- No payment gateway and no push notifications — GPay opens the
+  customer's own UPI app to pay the hotel's UPI ID directly; TokenTable
+  never touches money and stores no card details. Hotels, ratings,
+  tables and queues are seeded demo data. Registered hotels get default
+  Chennai-centre coordinates/cuisine/rating until real hotel setup
+  (location, menu, hours) is built.
+- Festival dates: fixed dates (Pongal 14 Jan, Tamil New Year 14 Apr,
+  Christmas 25 Dec, New Year 1 Jan) are exact; lunar/moon-sighting
+  festivals (Holi, Eid al-Fitr/Adha, Ganesh Chaturthi, Onam, Navratri,
+  Dussehra, Diwali, Raksha Bandhan, Janmashtami, Maha Shivaratri) use
+  best-known 2026–2028 dates and may shift by a day by region/sighting.
+  Diwali used: 2026-11-08, 2027-10-29, 2028-10-17. Full table is in
+  `TT.FESTIVALS` in `index.html`. Testing override: `?festival=diwali`
+  (hidden, not in normal UI).
+- Customer forgot-PIN recovery is not built yet (owner forgot-PIN is a
+  labelled demo reset; real version sends a code to mobile/email).
 - **Camera QR scanning is the next step.** This build uses table-code
   entry (the scan equivalent): type the code printed on the table. In demo
   mode, free table codes are shown as tappable chips on My Token, clearly

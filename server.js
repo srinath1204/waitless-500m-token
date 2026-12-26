@@ -1,4 +1,4 @@
-// TokenTable by WaitLess v4.4.0 — zero-dependency Node server.
+// TokenTable by WaitLess v4.5.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -82,7 +82,10 @@ function ownerQueueEntry(e) {
   // The owner never sees check-in codes or full customer ids/mobiles.
   return { id: e.id, tokenNo: e.tokenNo, name: e.name, partySize: e.partySize,
     mobileMasked: e.mobileMasked || "•••••", status: e.status, misses: e.misses,
-    holdUntil: e.holdUntil, arrivedAt: e.arrivedAt, walkIn: TT.isWalkIn(e) };
+    holdUntil: e.holdUntil, arrivedAt: e.arrivedAt, walkIn: TT.isWalkIn(e),
+    tableNo: e.tableNo || null,
+    bill: e.bill ? { amount: e.bill.amount, status: e.bill.status,
+      method: e.bill.method } : null };
 }
 function ownerAuth(hotelId, pin, now) {
   const hotel = TT.hotelById(state, hotelId);
@@ -132,7 +135,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(res, 200, html, "text/html; charset=utf-8");
   if (req.method === "GET" && url.pathname === "/api/health")
-    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.4.0" });
+    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.5.0" });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
     const lat = parseFloat(url.searchParams.get("lat")), lon = parseFloat(url.searchParams.get("lon"));
     const dist = parseFloat(url.searchParams.get("dist"));
@@ -162,9 +165,47 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true, isNew: false,
           customer: TT.publicCustomer(acct) });
       }
+      // PIN is optional (v4.5.0): no PIN in body = continue without PIN.
       r = TT.customerAuth(state, { name: str(body.name, 40), contact: body.contact,
         pin: body.pin, confirmPin: body.confirmPin }, now);
       return json(res, r.ok ? 200 : 400, r);
+    }
+    if (url.pathname === "/api/auth/customer/pin") {
+      // Set/change/remove the optional customer PIN (Profile).
+      const parsed2 = TT.parseContact(str(body.contact, 60));
+      const cid = parsed2 ? parsed2.id : str(body.customerId, 60);
+      const acct2 = TT.customerAccount(state, cid);
+      if (!acct2) return json(res, 404, { ok: false, error: "Account not found." });
+      if (acct2.pinHash) {
+        const gate2 = customerPinGate(cid, body.currentPin, now);
+        if (!gate2.ok) return json(res, gate2.status, { ok: false, error: gate2.error });
+      }
+      const rr = body.remove === true
+        ? TT.removeCustomerPin(state, cid)
+        : TT.setCustomerPin(state, cid, body.pin, body.confirmPin, null, now);
+      return json(res, rr.ok ? 200 : 400, rr);
+    }
+    if (url.pathname === "/api/owner/register") {
+      const r0 = TT.registerHotel(state, { name: str(body.name, 60), area: str(body.area, 60),
+        contact: str(body.contact, 60), cuisine: str(body.cuisine, 40),
+        pin: body.pin, confirmPin: body.confirmPin, generatePin: body.generatePin === true }, now);
+      if (!r0.ok) return json(res, 400, r0);
+      // generatedPin is returned ONCE to the registering owner only.
+      return json(res, 200, { ok: true, hotelId: r0.hotel.id, hotelName: r0.hotel.name,
+        generatedPin: r0.generatedPin || undefined });
+    }
+    if (url.pathname === "/api/owner/forgot-pin") {
+      const r0 = TT.resetOwnerPinDemo(state, str(body.hotelId, 10), str(body.contact, 60));
+      if (!r0.ok) return json(res, 400, r0);
+      return json(res, 200, { ok: true, hotelId: r0.hotel.id, generatedPin: r0.generatedPin, demo: true });
+    }
+    if (url.pathname === "/api/owner/change-pin") {
+      const auth0 = ownerAuth(str(body.hotelId, 10), body.currentPin, now);
+      if (!auth0.ok) return json(res, auth0.status, { ok: false, error: auth0.error });
+      const r0 = TT.changeOwnerPin(state, str(body.hotelId, 10),
+        body.currentPin, body.newPin, body.confirmPin);
+      return json(res, r0.ok ? 200 : 400,
+        r0.ok ? { ok: true, hotelId: r0.hotel.id } : r0);
     }
     switch (url.pathname) {
       case "/api/book": {
@@ -197,11 +238,17 @@ const server = http.createServer(async (req, res) => {
           reactivated: r.reactivated.map((x) => ({ hotelId: x.hotel.id,
             entry: customerEntry(x.entry), position: x.position })) });
         break;
+      case "/api/pay-intent": {
+        r = TT.customerPayIntent(state, customerId, str(body.hotelId, 10),
+          str(body.method, 10), now);
+        break;
+      }
       case "/api/my-tokens": {
         const list = TT.tokensFor(state, customerId);
         r = { ok: true, tokens: list.map((f) => ({ hotelId: f.hotel.id,
           hotelName: f.hotel.name, entry: customerEntry(f.entry),
-          details: TT.myTokenDetails(f.hotel, f.entry, distMap[f.hotel.id], now) })) };
+          details: TT.myTokenDetails(f.hotel, f.entry, distMap[f.hotel.id], now),
+          bill: TT.billDetailsFor(f.hotel, f.entry) })) };
         break;
       }
       case "/api/my-token": {
@@ -217,6 +264,9 @@ const server = http.createServer(async (req, res) => {
       case "/api/owner/update":
       case "/api/owner/walk-in":
       case "/api/owner/table":
+      case "/api/owner/bill":
+      case "/api/owner/upi":
+      case "/api/owner/confirm-payment":
       case "/api/owner/queue": {
         const auth = ownerAuth(str(body.hotelId, 10), body.pin, now);
         if (!auth.ok) return json(res, auth.status, { ok: false, error: auth.error });
@@ -252,6 +302,13 @@ const server = http.createServer(async (req, res) => {
           else r = { ok: false, error: "Unknown table action." };
           if (r && r.table) r = Object.assign({}, r, { table: ownerTable(r.table) });
         }
+        else if (url.pathname.endsWith("bill"))
+          r = TT.setBill(state, hotel.id, str(body.entryId, 20), body.amount, now);
+        else if (url.pathname.endsWith("upi"))
+          r = TT.setHotelUpiId(state, hotel.id, str(body.upiId, 60));
+        else if (url.pathname.endsWith("confirm-payment"))
+          r = TT.confirmPayment(state, hotel.id, str(body.entryId, 20),
+            str(body.method, 10), now);
         else r = { ok: true, queue: TT.activeQueue(hotel).map(ownerQueueEntry),
                    tables: TT.normalizeTables(hotel).map(ownerTable),
                    crowd: TT.effectiveCrowd(hotel).label,
@@ -286,4 +343,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("TokenTable v4.4.0 listening on http://localhost:" + PORT));
+server.listen(PORT, () => console.log("TokenTable v4.5.0 listening on http://localhost:" + PORT));
