@@ -33,7 +33,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * Rapid Dine v5.0.1.
+ * Rapid Dine v5.1.0.
  *
  * WebView wrapper with LIVE multi-phone sync: loads the live server
  * (https://tokentable-waitless.onrender.com) first so customer and owner
@@ -59,10 +59,10 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFICATIONS = 2002;
     private static final String CHANNEL_ID = "token-called";
 
-    private static final int COLOR_BG = Color.parseColor("#271347");
-    private static final int COLOR_YELLOW = Color.parseColor("#E8C98A");
-    private static final int COLOR_CREAM = Color.parseColor("#FFF7E8");
-    private static final int COLOR_MUTED = Color.parseColor("#C9A8F2");
+    private static final int COLOR_BG = Color.parseColor("#F5EEE3");
+    private static final int COLOR_YELLOW = Color.parseColor("#189E6A");
+    private static final int COLOR_CREAM = Color.parseColor("#1E2226");
+    private static final int COLOR_MUTED = Color.parseColor("#8A8F94");
 
     private WebView webView;
     private LinearLayout splashView;
@@ -114,14 +114,20 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#120826"), Color.parseColor("#271347"),
-                        Color.parseColor("#47207E")}));
+                new int[]{Color.parseColor("#F9F3E8"), Color.parseColor("#F5EEE3"),
+                        Color.parseColor("#EFE3CF")}));
         layout.setPadding(dp(36), dp(36), dp(36), dp(36));
 
         ImageView logo = new ImageView(this);
         int logoId = getResources().getIdentifier(
                 "ic_launcher_foreground", "drawable", getPackageName());
         if (logoId != 0) logo.setImageResource(logoId);
+        // Black rounded logo tile on the cream splash, like the header mark.
+        GradientDrawable tile = new GradientDrawable();
+        tile.setColor(Color.parseColor("#101214"));
+        tile.setCornerRadius(dp(34));
+        logo.setBackground(tile);
+        logo.setPadding(dp(16), dp(16), dp(16), dp(16));
         logo.setContentDescription("Rapid Dine logo");
         layout.addView(logo, new LinearLayout.LayoutParams(dp(150), dp(150)));
         layout.addView(spacer(dp(8)));
@@ -131,11 +137,11 @@ public class MainActivity extends Activity {
         layout.addView(spacer(dp(6)));
 
         TextView tagline = text("Book your table token.\nNo standing in line.", 18,
-                Color.parseColor("#E8C98A"), true);
+                Color.parseColor("#126E4C"), true);
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("Token Booking · v5.0.1", 13, COLOR_MUTED, false);
+        TextView credit = text("Token Booking · v5.1.0", 13, COLOR_MUTED, false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -193,7 +199,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.0.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.1.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
