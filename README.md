@@ -1,31 +1,66 @@
-# TokenTable by WaitLess — v4.0.0 · 500m Smart Queue
+# TokenTable by WaitLess — v4.1.0
 
-Book a restaurant token from your office. Live queue details unlock only when
-you are near the hotel.
+Book a restaurant token from your office. Live queue details open only when
+you reach near the hotel. Premium "Midnight Aubergine & Champagne" design,
+screenshot protection in the Android app, and strong login/token security.
 
 ## The rules (exactly as specified)
 
 1. **Book from anywhere.** Hotels are listed for everyone, at any distance,
    and a customer can generate a token from the office.
-2. **Outside 500 metres, live details are hidden** — how many customers are
+2. **Far from the hotel, live details are hidden** — how many customers are
    in the hotel, how crowded it is, which token is currently going, and the
-   waiting time are not shown. The card shows *"Live crowd unlocks within
-   500 m"* instead.
-3. **Within 500 metres, details unlock** — members waiting, crowd level,
-   now-serving token, your position and estimated waiting minutes.
-4. **Called token = 5-minute hold.** When your token is called, check in
-   within 5 minutes to get seated.
-5. **Missed hold = reschedule.** If you do not reach within 5 minutes, the
-   token leaves its slot and is rescheduled behind the next **two waiting
+   waiting time are not shown (this applies to the hotel cards *and* the
+   My Token card). The card shows *"Live crowd is locked"* instead.
+3. **Near the hotel (within 500 metres), details open** — members waiting,
+   crowd level, now-serving token, your position and estimated waiting
+   minutes.
+4. **Called token = 5-minute hold.** When your token is called, reach near
+   the hotel and tap **I'm here** within 5 minutes, then show your private
+   **check-in code** at the counter. The owner seats you only after
+   verifying that code.
+5. **Missed hold = reschedule.** If you do not reach in 5 minutes, the token
+   leaves its slot and is rescheduled behind the next **two waiting
    parties** (example: 5th in the waiting line → 8th overall including the
    now-serving token; exactly two waiting parties move ahead of you). If
    fewer than two parties are waiting, it goes to the end. The rescheduled
-   token **reactivates only when you are back within the 500 m radius**.
+   token **reactivates only when you are back near the hotel**.
 6. **Second missed call cancels the token** fully.
-7. **Two logins in one app:** Customer login and Hotel Owner login. The owner
-   manages their hotel queue — call next, seat/check-in, no-show (triggers
-   the reschedule rule), tables-free status and today's counts.
+7. **Two logins in one app:** Customer login and Hotel Owner login. The
+   owner manages their hotel queue — call next, verify code & seat, no-show
+   (triggers the reschedule rule), tables-free status and today's counts.
+   Customer screens are Home / My Token / Profile.
 8. **One active token per customer.** Cancel it before booking another hotel.
+
+## Security (v4.1.0)
+
+- **Android app: screenshots, screen recording and the recents thumbnail
+  are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
+  on resume/window focus, plus an Android 14+ screen-capture callback).
+  The app still appears in recents for normal relaunch, but the thumbnail
+  is blank.
+- **Web / iPhone honest limit:** no web page can block the OS screenshot
+  button. The fallback is a privacy-shield cover that hides content when
+  the tab/app is backgrounded, blurred or printed, plus copy/context-menu
+  restrictions outside form fields.
+- **Owner PINs are never shown in the app** and are stored only as salted
+  SHA-256 hashes. Repeated wrong PINs (5) lock owner login for 5 minutes,
+  in the app and on the server.
+- **Per-token 4-digit check-in code**, generated at booking and shown only
+  on the customer's phone. The owner must verify it to seat a customer, so
+  a token cannot be faked or taken by someone else. (Seeded walk-in guests
+  are seated directly at the counter.)
+- **Auto-lock** after 10 minutes without use (customer re-enters mobile
+  number, owner re-enters PIN).
+- **Masked mobile numbers** everywhere; strict input validation; CSP meta
+  tag in `index.html`; secure headers (CSP, `X-Content-Type-Options`,
+  `Referrer-Policy`, frame protection) in `server.js`; the server API never
+  returns PIN hashes, check-in codes to the owner, or live queue details
+  to a far-away customer. Demo reset on the server is disabled unless
+  `ALLOW_DEMO_RESET=1`.
+- APK hardening: `debuggable=false`, `allowBackup=false`, only INTERNET,
+  ACCESS_NETWORK_STATE and fine/coarse location permissions, no secrets in
+  code.
 
 ## Location: real GPS + demo simulator
 
@@ -34,16 +69,16 @@ you are near the hotel.
   Guindy, Besant Nagar).
 - **Demo Location** (default, clearly labelled) simulates the distance —
   *Office 2 km / Near hotel 400 m / At hotel 50 m* presets plus a slider —
-  so the 500 m unlock can be tested without travelling. Demo distance is
-  simulated, never presented as a real position. `index.html?dist=400`
+  so the near-hotel unlock can be tested without travelling. Demo distance
+  is simulated, never presented as a real position. `index.html?dist=400`
   opens the demo at a given distance.
 
 ## Demo logins
 
 - **Customer:** any name + any 10-digit mobile number.
-- **Hotel Owner (demo PINs, demo only — change before real use):**
-  Saravana Bhavan `1111` · SS Hyderabadi `2222` · Junior Kuppanna `3333` ·
-  Murugan Idli Shop `4444`.
+- **Hotel Owner:** demo PINs exist for the 4 seeded hotels and are
+  unchanged from the previous version, but they are **not printed here or
+  shown in the app** any more. They must be changed before any real use.
 - Owner console has a demo-only **"Simulate 5 min passed"** button so the
   missed-call reschedule can be seen without waiting 5 minutes, and a
   **Reset demo queues** control. Each hotel starts with a seeded waiting
@@ -55,20 +90,22 @@ you are near the hotel.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.0.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.1.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
 `server.js` extracts the queue-logic block from `index.html` and runs that
-exact code, so the 500 m gate, 5-minute hold and reschedule rule cannot
-drift between app and server.
+exact code, so the near-hotel gate, 5-minute hold, reschedule rule, PIN
+hash check and check-in codes cannot drift between app and server.
 
 - `GET /api/hotels?lat=&lon=` (or `?dist=` metres for demo) — hotel list;
-  live details included only inside 500 m.
-- `POST /api/book` `{hotelId, customerId, name, partySize}`
+  live details included only near the hotel.
+- `POST /api/book` `{hotelId, customerId, name, mobile, partySize}`
 - `POST /api/my-token`, `/api/check-in`, `/api/reactivate`, `/api/cancel`
   `{customerId, lat, lon}` (or `distM` for demo)
-- `POST /api/owner/queue|call-next|seat|no-show` `{hotelId, pin, entryId?}`
+- `POST /api/owner/queue|call-next|seat|no-show`
+  `{hotelId, pin, entryId?, code?}` — seat requires the customer's
+  check-in `code`.
 
 ## Deploy notes
 
@@ -76,9 +113,9 @@ drift between app and server.
 - **Render/Railway/etc.:** `npm start` runs `server.js`; set `PORT` if the
   platform provides one. Free tiers may sleep — first open can be slow.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
-  in `~/workspace/android-build`, same debug keystore as v3 so it installs
-  over the previous version; package `com.srinath.waitless`,
-  versionCode 4, versionName 4.0.0).
+  in `~/workspace/android-build`, same debug keystore as before so it
+  installs over the previous version; package `com.srinath.waitless`,
+  versionCode 5, versionName 4.1.0).
 
 ## Honest limits
 
@@ -88,10 +125,10 @@ drift between app and server.
   `server.js` is the path to real multi-phone sync (state is in-memory and
   resets on restart — add a database and real owner authentication before
   using it for an actual restaurant).
-- Demo owner PINs are printed in the app and above. They are for demo only.
-- GPS accuracy varies by device; the 500 m gate uses the reported position.
-  In the Android WebView, geolocation needs the location permission granted;
-  the demo simulator works regardless.
+- Demo owner PINs must be changed before real use (see above).
+- GPS accuracy varies by device; the near-hotel gate uses the reported
+  position. In the Android WebView, geolocation needs the location
+  permission granted; the demo simulator works regardless.
 - No payments, no push notifications, no real restaurant data — hotels,
   ratings and queues are seeded demo data.
 - The APK is debug-signed for sideloading, not a Play Store release, and was

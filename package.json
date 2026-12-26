@@ -1,1 +1,14 @@
-{"description":"TokenTable by WaitLess — 500m Smart Queue. Book a token from anywhere; live crowd unlocks within 500 metres.","engines":{"node":">=14"},"license":"UNLICENSED","main":"server.js","name":"tokentable-waitless","private":true,"scripts":{"start":"node server.js"},"version":"4.0.0"}
+{
+  "description": "TokenTable by WaitLess. Book your table token from anywhere; live crowd opens when you reach near the hotel.",
+  "engines": {
+    "node": ">=14"
+  },
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "name": "tokentable-waitless",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "4.1.0"
+}
