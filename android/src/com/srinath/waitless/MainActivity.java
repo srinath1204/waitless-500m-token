@@ -11,6 +11,8 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.Toast;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
@@ -24,15 +26,17 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * TokenTable by WaitLess v4.0.0 — 500m Smart Queue.
+ * TokenTable by WaitLess v4.1.0.
  *
  * WebView wrapper bundling index.html as an asset: opens instantly and works
  * fully offline (queue state persists in DOM storage on this device).
- * Customer + Hotel Owner logins, the 500 m live-crowd gate, 5-minute hold
- * and reschedule rules all live in the bundled web app. This shell provides
- * branding/splash, back-stack handling, and the Android location permission
- * + WebView geolocation grant so real GPS can drive the 500 m unlock; the
- * in-app Demo Location simulator works with no permission at all.
+ * Customer + Hotel Owner logins, the near-hotel live-crowd gate, 5-minute
+ * hold, reschedule and check-in-code rules all live in the bundled web app.
+ * This shell provides branding/splash, back-stack handling, the Android
+ * location permission + WebView geolocation grant so real GPS can drive
+ * the near-hotel unlock (the in-app Demo Location simulator works with no
+ * permission at all), and FLAG_SECURE capture protection: screenshots,
+ * screen recording and the recents thumbnail are blocked/blanked.
  * No secrets are embedded here.
  */
 public class MainActivity extends Activity {
@@ -40,10 +44,10 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "file:///android_asset/index.html";
     private static final int REQ_LOCATION = 2001;
 
-    private static final int COLOR_BG = Color.parseColor("#053F31");
-    private static final int COLOR_GOLD = Color.parseColor("#D9A441");
-    private static final int COLOR_CREAM = Color.parseColor("#F7F1DF");
-    private static final int COLOR_MUTED = Color.parseColor("#B9CFC4");
+    private static final int COLOR_BG = Color.parseColor("#150C2B");
+    private static final int COLOR_GOLD = Color.parseColor("#C9973F");
+    private static final int COLOR_CREAM = Color.parseColor("#FFF7E8");
+    private static final int COLOR_MUTED = Color.parseColor("#C9A8F2");
 
     private WebView webView;
     private LinearLayout splashView;
@@ -51,10 +55,19 @@ public class MainActivity extends Activity {
     // Pending WebView geolocation prompt waiting on the runtime permission.
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+    // Android 14+ screen-capture callback (screenshot attempt detector).
+    private Object screenCaptureCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Capture protection FIRST, before any content is shown:
+        // FLAG_SECURE blocks screenshots and screen recording and blanks
+        // the recents thumbnail. We deliberately do not set
+        // excludeFromRecents, so relaunch/multitasking still work normally
+        // while the thumbnail itself shows nothing.
+        applySecureFlag();
+        registerCaptureCallback();
         getWindow().setStatusBarColor(COLOR_BG);
         getWindow().setNavigationBarColor(COLOR_BG);
 
@@ -83,8 +96,8 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#065F46"), Color.parseColor("#0B766E"),
-                        Color.parseColor("#0D9488")}));
+                new int[]{Color.parseColor("#150C2B"), Color.parseColor("#341763"),
+                        Color.parseColor("#47207E")}));
         layout.setPadding(dp(36), dp(36), dp(36), dp(36));
 
         ImageView logo = new ImageView(this);
@@ -99,12 +112,12 @@ public class MainActivity extends Activity {
         layout.addView(title);
         layout.addView(spacer(dp(6)));
 
-        TextView tagline = text("Book from anywhere.\nLive crowd unlocks within 500 m.", 18,
-                Color.parseColor("#F2C96B"), true);
+        TextView tagline = text("Book your table token.\nNo standing in line.", 18,
+                Color.parseColor("#E8C98A"), true);
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("by WaitLess · v4.0.0", 13, COLOR_MUTED, false);
+        TextView credit = text("by WaitLess · v4.1.0", 13, COLOR_MUTED, false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -146,7 +159,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);       // queue + session persistence
         settings.setDatabaseEnabled(true);
-        settings.setGeolocationEnabled(true);      // real GPS for the 500 m gate
+        settings.setGeolocationEnabled(true);      // real GPS for the near-hotel gate
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
@@ -162,7 +175,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " TokenTableAndroid/4.0.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " TokenTableAndroid/4.1.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -230,6 +243,43 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ------------------------------------------------- Capture protection
+
+    private void applySecureFlag() {
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
+    private void registerCaptureCallback() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            Activity.ScreenCaptureCallback callback =
+                    new Activity.ScreenCaptureCallback() {
+                        @Override
+                        public void onScreenCaptured() {
+                            Toast.makeText(MainActivity.this,
+                                    "Screenshot blocked for your safety",
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    };
+            screenCaptureCallback = callback;
+            registerScreenCaptureCallback(getMainExecutor(), callback);
+        }
+    }
+
+    private void unregisterCaptureCallback() {
+        if (Build.VERSION.SDK_INT >= 34 && screenCaptureCallback != null) {
+            unregisterScreenCaptureCallback(
+                    (Activity.ScreenCaptureCallback) screenCaptureCallback);
+            screenCaptureCallback = null;
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applySecureFlag();
+    }
+
     // ------------------------------------------------------------- Lifecycle
 
     @Override
@@ -254,11 +304,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        applySecureFlag();
         if (webView != null) webView.onResume();
     }
 
     @Override
     protected void onDestroy() {
+        unregisterCaptureCallback();
         if (webView != null) {
             ViewGroup parent = (ViewGroup) webView.getParent();
             if (parent != null) parent.removeView(webView);
