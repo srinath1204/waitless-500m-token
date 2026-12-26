@@ -1,9 +1,11 @@
-# Rapid Dine — v5.0.1
+# Rapid Dine — v5.1.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Midnight Aubergine & Champagne design (the original theme, restored in
-v5.0.1) with an animated cloche + token-ticket logo (no letters),
+hotel. Cream design from Srinath's reference screenshot (v5.1.0: warm
+cream pages, ivory cards, black pill tabs, green primary buttons,
+charcoal headings, generous margin/padding and wording distance) with
+an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
 
@@ -233,6 +235,25 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Version notes
 
+- **v5.1.0:** **Cream theme from Srinath's reference screenshot.**
+  Srinath shared a reference image and asked to follow its theme and
+  colour, text font, text boxes, margin/padding and wording distance,
+  keeping everything else the same; he approved the cream preview
+  before this build. Whole app restyled: warm cream background
+  (#F5EEE3), ivory cards (#FFFCF6) with beige borders and 26-28px
+  radius, 20px side margins, 22-26px card padding, 20-28px section
+  gaps, black pill Customer/Hotel Owner segment and tabs, green
+  primary buttons (#189E6A) with pale-mint secondary, charcoal bold
+  headings (#1E2226), grey secondary text (#8A8F94), coral accents,
+  clean system sans with airy line-height. Header is cream with the
+  cloche + token-ticket logo (cream cloche, coral knob, green ticket
+  tick, same animation) on a black tile; token card is ivory with a
+  coral TOKEN label, huge charcoal number and dashed perforation;
+  festival animation keeps its rules with a soft tint wash on the
+  cream header. Android icon is black with cream cloche/green check;
+  splash is cream with a black logo tile. All queue/login/payment/
+  live-sync behaviour unchanged; package, storage keys, JS bridge and
+  live URLs kept, installs over v5.0.1. Honest limits unchanged.
 - **v5.0.1:** **Rapid Dine name + pictorial logo kept, old theme
   restored.** v5.0.0 renamed the app to Rapid Dine with a vivid-red
   theme; on seeing it, the red theme was rejected, so v5.0.1 reverts
@@ -323,7 +344,7 @@ owner phones now share **one queue, tables and alerts**.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v5.0.1)
+## Security (v5.1.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -395,7 +416,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.0.1 APK (`rapid-dine-v501.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.1.0 APK (`rapid-dine-v51.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -504,7 +525,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 15, versionName 5.0.1).
+  versionCode 16, versionName 5.1.0).
 
 ## Honest limits
 
