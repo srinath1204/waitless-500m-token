@@ -1,4 +1,4 @@
-// TokenTable by WaitLess v4.3.0 — zero-dependency Node server.
+// TokenTable by WaitLess v4.4.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -23,6 +23,7 @@ const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
+const customerLocks = {}; // customerId -> { fails, lockedUntil }
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; " +
@@ -47,7 +48,8 @@ function send(res, code, body, type) {
 function json(res, code, obj) {
   // Owner PIN hashes/salts never leave the server.
   send(res, code, JSON.stringify(obj, (k, v) =>
-    (k === "ownerPinHash" || k === "ownerPinSalt" || k === "ownerPin" ? undefined : v)));
+    (["ownerPinHash", "ownerPinSalt", "ownerPin", "pinHash", "pinSalt"].includes(k)
+      ? undefined : v)));
 }
 function readBody(req) {
   return new Promise((resolve) => {
@@ -99,6 +101,28 @@ function ownerAuth(hotelId, pin, now) {
   return { ok: true, hotel };
 }
 function str(v, max) { return typeof v === "string" ? v.slice(0, max || 80) : ""; }
+function resolveCustomer(body) {
+  const parsed = body.contact ? TT.parseContact(str(body.contact, 60)) : null;
+  if (parsed) return { id: parsed.id, name: str(body.name, 40) || "Customer",
+    mobile: parsed.type === "phone" ? parsed.value : "",
+    contactMasked: parsed.masked, contactType: parsed.type };
+  return { id: str(body.customerId, 60), name: str(body.name, 40) || "Customer",
+    mobile: str(body.mobile, 15), contactMasked: body.contactMasked ? str(body.contactMasked, 40) : undefined };
+}
+function customerPinGate(customerId, pin, now) {
+  const acct = TT.customerAccount(state, customerId);
+  if (!acct || !acct.pinHash || pin === undefined) return { ok: true };
+  const rec = customerLocks[customerId] || TT.pinRecord();
+  const remain = TT.pinLockRemainingMs(rec, now);
+  if (remain > 0) return { status: 429,
+    error: "Login is locked. Try again in " + Math.ceil(remain / 60000) + " minute(s)." };
+  const ok = TT.validPin(pin) && TT.verifyCustomerPin(state, customerId, pin);
+  const r = TT.registerPinResult(rec, ok, now);
+  customerLocks[customerId] = r.rec;
+  if (!ok) return { status: 401, error: r.locked
+    ? "Too many wrong PINs. Login is locked for 5 minutes." : "Wrong PIN." };
+  return { ok: true };
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -108,7 +132,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(res, 200, html, "text/html; charset=utf-8");
   if (req.method === "GET" && url.pathname === "/api/health")
-    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.3.0" });
+    return json(res, 200, { ok: true, app: "TokenTable by WaitLess", version: "4.4.0" });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
     const lat = parseFloat(url.searchParams.get("lat")), lon = parseFloat(url.searchParams.get("lon"));
     const dist = parseFloat(url.searchParams.get("dist"));
@@ -118,9 +142,8 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "POST") {
     const body = await readBody(req);
-    const customerId = str(body.customerId, 40);
-    const customer = { id: customerId, name: str(body.name, 40) || "Customer",
-      mobile: str(body.mobile, 15) };
+    const customer = resolveCustomer(body);
+    const customerId = customer.id;
     const distMap = {};
     state.hotels.forEach((h) => {
       distMap[h.id] = Number.isFinite(body.lat) && Number.isFinite(body.lon)
@@ -128,22 +151,59 @@ const server = http.createServer(async (req, res) => {
         : Number.isFinite(body.distM) ? body.distM : null;
     });
     let r;
+    if (url.pathname === "/api/auth/customer") {
+      const parsed = TT.parseContact(str(body.contact, 60));
+      if (!parsed) return json(res, 400, { ok: false,
+        error: "Please enter a valid Email ID or 10-digit phone number." });
+      const acct = TT.customerAccount(state, parsed.id);
+      if (acct && acct.pinHash) {
+        const gate = customerPinGate(parsed.id, body.pin, now);
+        if (!gate.ok) return json(res, gate.status, { ok: false, error: gate.error });
+        return json(res, 200, { ok: true, isNew: false,
+          customer: TT.publicCustomer(acct) });
+      }
+      r = TT.customerAuth(state, { name: str(body.name, 40), contact: body.contact,
+        pin: body.pin, confirmPin: body.confirmPin }, now);
+      return json(res, r.ok ? 200 : 400, r);
+    }
     switch (url.pathname) {
-      case "/api/book":
+      case "/api/book": {
         if (!TT.validName(customer.name))
           return json(res, 400, { ok: false, error: "Please enter a valid name." });
+        const gate = customerPinGate(customerId, body.pin, now);
+        if (!gate.ok) return json(res, gate.status, { ok: false, error: gate.error });
         r = TT.bookToken(state, str(body.hotelId, 10), customer, body.partySize, now);
         break;
-      case "/api/cancel": r = TT.cancelToken(state, customerId); break;
-      case "/api/check-in": r = TT.checkIn(state, customerId, distMap, now); break;
+      }
+      case "/api/cancel":
+        r = TT.cancelToken(state, customerId, now, body.hotelId ? str(body.hotelId, 10) : undefined);
+        break;
+      case "/api/check-in":
+        r = TT.checkIn(state, customerId, distMap, now, body.hotelId ? str(body.hotelId, 10) : undefined);
+        break;
       case "/api/scan-table":
-        r = TT.scanTableCode(state, customerId, str(body.tableCode, 30), distMap, now);
+        r = TT.scanTableCode(state, customerId, str(body.tableCode, 30), distMap, now,
+          body.hotelId ? str(body.hotelId, 10) : undefined);
         break;
       case "/api/finish-table":
         r = TT.finishTable(state, customerId,
-          body.tableCode ? str(body.tableCode, 30) : null, now);
+          body.tableCode ? str(body.tableCode, 30) : null, now,
+          body.hotelId ? str(body.hotelId, 10) : undefined);
         break;
-      case "/api/reactivate": r = TT.reactivateIfWithin(state, customerId, distMap); break;
+      case "/api/reactivate":
+        r = TT.reactivateIfWithin(state, customerId, distMap,
+          body.hotelId ? str(body.hotelId, 10) : undefined);
+        if (r && r.reactivated) r = Object.assign({}, r, {
+          reactivated: r.reactivated.map((x) => ({ hotelId: x.hotel.id,
+            entry: customerEntry(x.entry), position: x.position })) });
+        break;
+      case "/api/my-tokens": {
+        const list = TT.tokensFor(state, customerId);
+        r = { ok: true, tokens: list.map((f) => ({ hotelId: f.hotel.id,
+          hotelName: f.hotel.name, entry: customerEntry(f.entry),
+          details: TT.myTokenDetails(f.hotel, f.entry, distMap[f.hotel.id], now) })) };
+        break;
+      }
       case "/api/my-token": {
         const found = TT.currentTokenFor(state, customerId);
         if (!found) { r = { ok: false, error: "No active token." }; break; }
@@ -207,9 +267,11 @@ const server = http.createServer(async (req, res) => {
       case "/api/reset":
         if (process.env.ALLOW_DEMO_RESET !== "1")
           return json(res, 403, { ok: false, error: "Reset is disabled on this server." });
-        state = TT.seedState(now); r = { ok: true, reset: true }; break;
+        const customers = state.customers || {}; state = TT.seedState(now); state.customers = customers; r = { ok: true, reset: true }; break;
       default: return json(res, 404, { ok: false, error: "Not found." });
     }
+    if (r && r.existing) r = Object.assign({}, r, { existing: {
+      hotelId: r.existing.hotel.id, tokenNo: r.existing.entry.tokenNo } });
     if (r && r.entry && !url.pathname.startsWith("/api/owner/"))
       r = Object.assign({}, r, { entry: customerEntry(r.entry) });
     if (r && r.hotel && url.pathname !== "/api/book" && url.pathname !== "/api/check-in" &&
@@ -224,4 +286,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("TokenTable v4.3.0 listening on http://localhost:" + PORT));
+server.listen(PORT, () => console.log("TokenTable v4.4.0 listening on http://localhost:" + PORT));

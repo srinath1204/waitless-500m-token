@@ -1,4 +1,4 @@
-# TokenTable by WaitLess — v4.3.0
+# TokenTable by WaitLess — v4.4.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -38,8 +38,20 @@ protection in the Android app, and strong login/token security.
 7. **Two logins in one app:** Customer login and Hotel Owner login. The
    owner manages their hotel queue — call next, verify code & seat, no-show
    (triggers the reschedule rule), add walk-in tokens, and today's counts.
-   Customer screens are Home / My Token / Profile.
-8. **One active token per customer.** Cancel it before booking another hotel.
+   Customer screens are Home / My Tokens / Profile. **Customer entry asks
+   for an Email ID or phone number, name, and a PIN** — first time, set
+   the PIN and confirm it; returning customers enter Email ID / phone +
+   PIN. PINs are stored only as salted SHA-256 hashes, wrong PINs lock
+   login for 5 minutes, and the contact is always shown masked
+   (`t•••@gmail.com` / `••••• 43210`). Pre-v4.4 users are prompted to set
+   a PIN on next entry and keep their tokens.
+8. **One active token per hotel.** Book tokens at many hotels together
+   without cancelling; a second token at the *same* hotel is blocked.
+   My Tokens lists every token with its own status, hold countdown,
+   check-in code, table-code scan and cancel, each gated by the distance
+   to its own hotel. **Party size** is set with big − / + buttons or by
+   typing the number of members (1–12) on the hotel card (walk-in party
+   size works the same way in the owner console).
 9. **Tables + automatic crowd (v4.3.0).** Each hotel has real tables
    (8–12 seeded, 2/4/6 seats), each with a unique code. Table states:
    **Free / Reserved** (kept for the called token) / **Occupied** (token,
@@ -69,6 +81,13 @@ protection in the Android app, and strong login/token security.
 
 ## Version notes
 
+- **v4.4.0:** party-size fix (the + / − buttons had a broken click handler
+  and stayed at 2 — now big buttons **and** a type-in members field, 1–12,
+  on hotel cards and the owner walk-in stepper), **one token per hotel**
+  (book many hotels together, My Tokens lists them all), and **Email ID
+  or phone number + set-PIN login** with confirm PIN, hashed storage,
+  wrong-PIN lockout, masked contact and migration for existing users.
+
 - **v4.3.0:** table-code scan auto-updates (seat/finish/auto-call), owner
   Tables grid + printable codes, automatic crowd formula, manual crowd
   override and hand-edited tables-free removed, and **premium attractive
@@ -80,7 +99,7 @@ protection in the Android app, and strong login/token security.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v4.3.0)
+## Security (v4.4.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -98,9 +117,12 @@ protection in the Android app, and strong login/token security.
   on the customer's phone. The owner must verify it to seat a customer, so
   a token cannot be faked or taken by someone else. (Seeded walk-in guests
   are seated directly at the counter.)
-- **Auto-lock** after 10 minutes without use (customer re-enters mobile
-  number, owner re-enters PIN).
-- **Masked mobile numbers** everywhere; strict input validation; CSP meta
+- **Customer PIN login** (Email ID or phone): salted SHA-256 hash only,
+  confirm-PIN on first entry, 5 wrong PINs lock login for 5 minutes in
+  the app and on the server; the server never returns PIN hashes/salts.
+- **Auto-lock** after 10 minutes without use (customer and owner re-enter
+  their PIN).
+- **Masked Email ID / phone number** everywhere; strict input validation; CSP meta
   tag in `index.html`; secure headers (CSP, `X-Content-Type-Options`,
   `Referrer-Policy`, frame protection) in `server.js`; the server API never
   returns PIN hashes, check-in codes to the owner, or live queue /
@@ -125,7 +147,8 @@ protection in the Android app, and strong login/token security.
 
 ## Demo logins
 
-- **Customer:** any name + any 10-digit mobile number.
+- **Customer:** name + Email ID or 10-digit phone number + set a PIN
+  (confirm it). Returning: same Email ID / phone + PIN.
 - **Hotel Owner:** demo PINs exist for the 4 seeded hotels and are
   unchanged from the previous version, but they are **not printed here or
   shown in the app** any more. They must be changed before any real use.
@@ -140,7 +163,7 @@ protection in the Android app, and strong login/token security.
 |---|---|
 | Static / GitHub Pages | Open or host `index.html` as-is. Single file, inline CSS+JS, no CDN, works offline once loaded. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus a JSON queue API. |
-| Android | Install the v4.3.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
+| Android | Install the v4.4.0 APK (debug-signed sideload). It bundles `index.html` as an asset, opens instantly with no network, blocks screenshots/recording, and requests location permission for real GPS. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -150,12 +173,20 @@ hash check and check-in codes cannot drift between app and server.
 
 - `GET /api/hotels?lat=&lon=` (or `?dist=` metres for demo) — hotel list;
   live details included only near the hotel.
-- `POST /api/book` `{hotelId, customerId, name, mobile, partySize}`
-- `POST /api/my-token`, `/api/check-in`, `/api/reactivate`, `/api/cancel`
-  `{customerId, lat, lon}` (or `distM` for demo)
-- `POST /api/scan-table` `{customerId, tableCode, lat, lon}` (or `distM`)
+- `POST /api/auth/customer` `{name, contact, pin, confirmPin}` — Email ID
+  or phone + PIN (set/confirm first time, verify after); returns the
+  masked customer, never a PIN hash. Wrong PIN → 401, lockout → 429.
+- `POST /api/book` `{hotelId, customerId|contact, name, partySize, pin?}`
+  — one token per hotel; many hotels together are fine.
+- `POST /api/my-tokens` `{customerId, lat, lon}` (or `distM`) — every
+  token the customer holds, each gated by its own hotel's distance.
+  `POST /api/my-token` still returns the first token (backwards
+  compatible).
+- `POST /api/check-in`, `/api/reactivate`, `/api/cancel`
+  `{customerId, hotelId, lat, lon}` — `hotelId` picks which token acts.
+- `POST /api/scan-table` `{customerId, hotelId, tableCode, lat, lon}` (or `distM`)
   — called + near customer seats by table code; wrong/occupied/other-hotel
-  codes are rejected. `POST /api/finish-table` `{customerId, tableCode?}`
+  codes are rejected. `POST /api/finish-table` `{customerId, hotelId, tableCode?}`
   frees the table and auto-calls the next token.
 - `POST /api/owner/queue|call-next|seat|no-show`
   `{hotelId, pin, entryId?, code?, tableId?}` — seat requires the
@@ -181,7 +212,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 7, versionName 4.2.0).
+  versionCode 8, versionName 4.4.0).
 
 ## Honest limits
 
