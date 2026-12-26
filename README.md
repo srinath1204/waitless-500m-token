@@ -1,4 +1,4 @@
-# Rapid Dine — v5.1.0
+# Rapid Dine — v5.1.1
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -235,6 +235,19 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Version notes
 
+- **v5.1.1:** **Keyboard fix (reported on iPhone).** Typing a phone
+  number at login flipped the keyboard back to alphabetic after a few
+  digits: the 4-second live-sync poll re-rendered the screen,
+  destroying the focused input node, and iOS resets the keyboard when
+  a fresh node is focused. Background re-renders (sync poll, GPS,
+  expiry) are now deferred while the user is typing in any field and
+  applied on blur; toasts/called-token alerts still fire immediately.
+  Email-or-phone fields (customer login, hotel register, forgot PIN)
+  start on the email keyboard and switch once to a phone pad
+  (`inputmode="tel"`) if the first character is a digit/+; name field
+  uses word capitalisation; code/UTR/UPI fields disable autocorrect.
+  Cream theme and all behaviour otherwise unchanged; installs over
+  v5.1.0.
 - **v5.1.0:** **Cream theme from Srinath's reference screenshot.**
   Srinath shared a reference image and asked to follow its theme and
   colour, text font, text boxes, margin/padding and wording distance,
@@ -344,7 +357,7 @@ owner phones now share **one queue, tables and alerts**.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v5.1.0)
+## Security (v5.1.1)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -416,7 +429,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.1.0 APK (`rapid-dine-v51.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.1.1 APK (`rapid-dine-v511.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -525,7 +538,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 16, versionName 5.1.0).
+  versionCode 17, versionName 5.1.1).
 
 ## Honest limits
 
