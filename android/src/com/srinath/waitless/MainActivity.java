@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFICATIONS = 2002;
     private static final String CHANNEL_ID = "token-called";
 
-    // Light cream / dark night chrome (v5.2.0). The web app theme
+    // Light cream / Midnight Blue-Grey dark chrome (v5.2.0). The web app theme
     // defaults to System, so splash + bars follow the phone mode.
     private boolean nightMode() {
         return (getResources().getConfiguration().uiMode
@@ -68,13 +68,13 @@ public class MainActivity extends Activity {
                 == Configuration.UI_MODE_NIGHT_YES;
     }
     private int colorBg() {
-        return Color.parseColor(nightMode() ? "#14100D" : "#F5EEE3");
+        return Color.parseColor(nightMode() ? "#0B1220" : "#F5EEE3");
     }
     private int colorText() {
-        return Color.parseColor(nightMode() ? "#F5EEE3" : "#1E2226");
+        return Color.parseColor(nightMode() ? "#F2F7FF" : "#1E2226");
     }
     private int colorMuted() {
-        return Color.parseColor(nightMode() ? "#BAAEA0" : "#8A8F94");
+        return Color.parseColor(nightMode() ? "#AFC2DA" : "#8A8F94");
     }
     private static final int COLOR_YELLOW = Color.parseColor("#189E6A");
 
@@ -140,9 +140,9 @@ public class MainActivity extends Activity {
         layout.setGravity(Gravity.CENTER);
         layout.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 nightMode()
-                        ? new int[]{Color.parseColor("#211A15"),
-                                Color.parseColor("#14100D"),
-                                Color.parseColor("#2C231C")}
+                        ? new int[]{Color.parseColor("#162033"),
+                                Color.parseColor("#0B1220"),
+                                Color.parseColor("#1C2A42")}
                         : new int[]{Color.parseColor("#F9F3E8"),
                                 Color.parseColor("#F5EEE3"),
                                 Color.parseColor("#EFE3CF")}));
@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
         layout.addView(spacer(dp(6)));
 
         TextView tagline = text("Book your table token.\nNo standing in line.", 18,
-                Color.parseColor(nightMode() ? "#84E4B6" : "#126E4C"), true);
+                Color.parseColor(nightMode() ? "#7CF0BE" : "#126E4C"), true);
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
