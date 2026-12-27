@@ -1,10 +1,14 @@
-# Rapid Dine — v5.3.0
+# Rapid Dine — v5.4.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Cream design from Srinath's reference screenshot (warm cream
-pages, ivory cards, black pill tabs, green primary buttons, charcoal
-headings, generous margin/padding) plus a warm **dark/night theme**
+hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026):
+colour in between black/white — cream-peach gradient wash, deep-green
+selected pills instead of pure black, coral/gold/mint accent chips,
+icons, labels and badges, colourful hotel icon tiles (Pure Veg
+mint/green, Non-Veg peach/coral), black logo tile with colourful
+steam/ticket — plus a warm **dark/night theme** (warm-brown wash,
+green selected pill, cream text)
 (v5.2.0; **System is the default** — phone dark mode = app dark, phone
 light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
@@ -236,6 +240,26 @@ owner phones now share **one queue, tables and alerts**.
   restaurant.
 
 ## Version notes
+
+- **v5.4.0:** **Colour in between black/white + bright single festival
+  food** (Srinath approved preview 3, 27 Dec 2026; his v5.3.0 phone
+  photo looked black-and-white only). Cream-peach gradient wash at the
+  top (dark: warm-brown wash), deep-green selected pills (`#0E6B4A`
+  light / green `#189E6A` dark with dark text for contrast) instead of
+  pure black, coral/gold/mint accents on chips, icons, field labels,
+  badges, search icon, nav dot and hero bar, colourful hotel icon
+  tiles by type (Pure Veg mint/green, Non-Veg peach/coral), logo tile
+  stays black with mint/gold/coral steam. Festival header: **one
+  single major festival food only** — the previous premium cake design
+  kept/enhanced for New Year (orange dome gradient, icing drips, two
+  cherries on the cake with stems/leaves, cream slice with red stripe,
+  gold-rim plate), bright saturated with glow halo, clearly visible in
+  **both** light and dark; every festival's major food gets the same
+  treatment. Nothing floating/scattered, no gold dust. 7-day window,
+  1-minute fade, replay, no label, pointer-events none, reduced-motion
+  respected. All v5.3.0 features unchanged. Contrast test updated for
+  the new accent pairs, all >=4.5 both modes. APK
+  `rapid-dine-v54.apk`, versionCode 22, installs over v5.3.0.
 
 - **v5.3.0:** **Persistent login, reference-style header, search +
   filters** (Srinath approved preview 3, 27 Dec 2026). Customer
@@ -506,7 +530,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.3.0 APK (`rapid-dine-v53.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.4.0 APK (`rapid-dine-v54.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
