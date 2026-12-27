@@ -1,8 +1,8 @@
-# Rapid Dine — v5.4.0
+# Rapid Dine — v5.5.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026):
+hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026; v5.5.0 party vehicle + swipe fix, preview 5):
 colour in between black/white — cream-peach gradient wash, deep-green
 selected pills instead of pure black, coral/gold/mint accent chips,
 icons, labels and badges, colourful hotel icon tiles (Pure Veg
@@ -240,6 +240,27 @@ owner phones now share **one queue, tables and alerts**.
   restaurant.
 
 ## Version notes
+
+- **v5.5.0:** **Party vehicle animation only + swipe-back shield fix +
+  one font everywhere** (Srinath approved preview 5, 27 Dec 2026).
+  Party-people selector shows a large flat animated-illustration
+  vehicle that swaps with bounce + moving road dashes on +/−/typing:
+  **1 person Cycle, 2 Bike, 3 Auto, 4 Car, 5+ Bus**
+  (`assets/vehicles-flat/*.webp`, ~140 KB total; served by Render
+  allowlist route, GitHub Pages repo assets, and bundled in the APK
+  at `android/assets/assets/vehicles-flat/` for offline fallback).
+  Crowd / tables free / kitchen / token / waiting time stay
+  **wording-only** clean premium stat cards in the previous v5.4.0
+  theme — no crowd/table animation, not overdone. **Swipe-back fix:**
+  My Tokens swipe lands on Home; the Protected privacy shield now
+  triggers only on real backgrounding (`visibilitychange` hidden /
+  `pagehide` / print) — the old window blur/focus triggers that
+  flashed the shield during the iOS edge-swipe are removed, and
+  swipe/history back clears any shield. Android `FLAG_SECURE`
+  unchanged. **Font:** the v5.3 preview-3 font maintained on all
+  pages via one `--font` family for body, headings, buttons, inputs,
+  nav, owner console and account. Reduced-motion: vehicle static.
+  APK `rapid-dine-v55.apk`, versionCode 23, installs over v5.4.0.
 
 - **v5.4.0:** **Colour in between black/white + bright single festival
   food** (Srinath approved preview 3, 27 Dec 2026; his v5.3.0 phone
@@ -530,7 +551,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.4.0 APK (`rapid-dine-v54.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.5.0 APK (`rapid-dine-v55.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
