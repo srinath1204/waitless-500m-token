@@ -1,4 +1,4 @@
-# Rapid Dine — v5.8.0
+# Rapid Dine — v5.9.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -7,20 +7,48 @@ colour in between black/white — cream-peach gradient wash, deep-green
 selected pills instead of pure black, coral/gold/mint accent chips,
 icons, labels and badges, colourful hotel icon tiles (Pure Veg
 mint/green, Non-Veg peach/coral), black logo tile with colourful
-steam/ticket — plus a warm **dark/night theme** (warm-brown wash,
-green selected pill, cream text)
+steam/ticket — plus the **Midnight Blue-Grey dark/night theme**
+(Srinath chose option 1, 27 Dec 2026: `#0B1220` background,
+`#162033` cards, blue-grey borders, mint/green accents; the old
+cream/brown dark tokens are removed)
 (v5.2.0; **System is the default** — phone dark mode = app dark, phone
 light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
 
+## v5.9.0 (27 Dec 2026, approved support preview + dark option 1)
+
+Header shows pin + name with the **saved address** below it
+("Add your address" until set); phone/email is in Account Settings
+only. Dark theme is now **Midnight Blue-Grey** everywhere (header, account,
+Customer Care, owner console, bottom nav, toast, privacy shield and
+Android splash/status/navigation): `#0B1220` background, `#162033`
+cards, blue-grey borders, mint/green accents. Light theme unchanged.
+
+
+Customer Care / Help & Support: entry card on Home and in Account
+Settings opens a support chat (topics Token issue / Table / Payment /
+Other, chat bubbles, typing indicator, send box; Back/swipe returns,
+typing is never interrupted by live-sync). Messages are saved on the
+server per customer (auth-scoped `POST /api/support/send`, thread in
+`/api/sync`; demo fallback keeps the chat on-device). Instant
+auto-replies answer common token/table/payment questions. When the
+customer holds a token, the thread is tagged to that hotel and its
+owner sees it in the console **Customer Care inbox** and can reply
+(`POST /api/owner/support-reply`, owner-auth, own-hotel threads only).
+Owners can optionally set a support phone/email in the console;
+call/email rows show in Customer Care only when set — no fake contact
+details. General chats without a token get auto-replies until a Rapid
+Dine admin console exists; support state is in-memory on the free
+server like the queue.
+
 ## v5.8.0 (27 Dec 2026, approved preview 2)
 
 Elegant compact fit fixes from Srinath's phone photos: header account
-icon 40px in theme colour (mint/deep-green light, tan dark, no red
-circle), masked phone/contact below the name (address stays in
-Account), festival food small (~42px) inside the header with no
+icon 40px in theme colour (mint/deep-green light and dark, no red
+circle), saved address below the name ("Add your address" until
+set; phone stays in Account Settings), festival food small (~42px) inside the header with no
 overlap; party furniture medium and centred (96px stage) with the
 seating-name label removed; Live Queue cards elegant and compact —
 17px semibold values, 17px padding, 10.5px chips, equal-height cards,

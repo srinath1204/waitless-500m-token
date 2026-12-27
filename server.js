@@ -1,4 +1,4 @@
-// Rapid Dine v5.8.0 — zero-dependency Node server.
+// Rapid Dine v5.9.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -27,7 +27,7 @@ const end = html.indexOf("// === QUEUE LOGIC END ===");
 if (start < 0 || end < 0) throw new Error("Queue logic block not found in index.html");
 const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
-const VERSION = "5.8.0";
+const VERSION = "5.9.0";
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
 const customerLocks = {}; // customerId -> { fails, lockedUntil }
@@ -113,6 +113,8 @@ function publicHotel(hotel, distM) {
     rating: hotel.rating, priceForTwo: hotel.priceForTwo, hours: hotel.hours,
     lat: hotel.lat, lon: hotel.lon, prefix: hotel.prefix,
     avgServeMins: TT.effectiveServeMins(hotel),
+    supportPhone: hotel.supportPhone || null,
+    supportEmail: hotel.supportEmail || null,
     bookingStatus: TT.bookingStatusOf(hotel),
     details: TT.visibleDetails(hotel, distM, Date.now()) };
 }
@@ -161,6 +163,8 @@ function ownerHotelSnapshot(hotel, now) {
     priceForTwo: hotel.priceForTwo, hours: hotel.hours,
     lat: hotel.lat, lon: hotel.lon, prefix: hotel.prefix,
     avgServeMins: TT.effectiveServeMins(hotel), upiId: hotel.upiId || null,
+    supportPhone: hotel.supportPhone || null,
+    supportEmail: hotel.supportEmail || null,
     ownerUpdate: TT.normalizeOwnerUpdate(hotel),
     bookingStatus: TT.bookingStatusOf(hotel),
     queue: queue.map((e) => ownerQueueEntry(e, hotel)),
@@ -239,7 +243,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(req, res, 204, "");
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(req, res, 200, html, "text/html; charset=utf-8");
-  // Party furniture seating images (v5.8.0): light green + dark tan/cognac
+  // Party furniture seating images (v5.9.0): light green + dark tan/cognac
   // variants, strict allowlist, no traversal.
   const seatMatch = url.pathname.match(
     /^\/assets\/(furniture|furniture-dark)\/(stool|cafe2|square4|rect6|family8|banquet10)\.webp$/);
@@ -338,7 +342,10 @@ const server = http.createServer(async (req, res) => {
             return { hotelId: f.hotel.id, hotelName: f.hotel.name,
               entry, details, bill: TT.billDetailsFor(f.hotel, f.entry) };
           }),
-          receipt: TT.latestReceiptFor(state, customerId) };
+          receipt: TT.latestReceiptFor(state, customerId),
+          support: TT.supportThread(state,
+            { id: customerId, name: acct.name,
+              contactMasked: acct.contactMasked }, now) };
       }
       const ownerSess = tokenAuth(req, "x-owner-token");
       const ownerHotelId = ownerSess && ownerSess.role === "owner"
@@ -349,7 +356,8 @@ const server = http.createServer(async (req, res) => {
           if (auth.code === "auth-expired") out.ownerAuthExpired = true;
           else return json(req, res, auth.status,
             { ok: false, error: auth.error });
-        } else out.owner = { hotel: ownerHotelSnapshot(auth.hotel, now) };
+        } else out.owner = { hotel: ownerHotelSnapshot(auth.hotel, now),
+          supportThreads: TT.supportThreadsForOwner(state, auth.hotel.id) };
       }
       return json(req, res, 200, out);
     }
@@ -367,7 +375,7 @@ const server = http.createServer(async (req, res) => {
       if (!parsed) return json(req, res, 400, { ok: false,
         error: "Please enter a valid Email ID or 10-digit phone number." });
       const acct = TT.customerAccount(state, parsed.id);
-      // v5.8.0: fresh login is name + mobile/Email only, PIN never asked.
+      // v5.9.0: fresh login is name + mobile/Email only, PIN never asked.
       // Only auto-lock UNLOCK (unlock:true) verifies a Settings-set PIN.
       if (body.unlock === true && acct && acct.pinHash) {
         const gate = customerPinGate(parsed.id, body.pin, now);
@@ -397,6 +405,20 @@ const server = http.createServer(async (req, res) => {
         ? TT.removeCustomerPin(state, cid)
         : TT.setCustomerPin(state, cid, body.pin, body.confirmPin, null, now);
       return json(req, res, rr.ok ? 200 : 400, rr);
+    }
+    if (url.pathname === "/api/support/send") {
+      // Customer Care chat: customer session token required, thread is
+      // scoped to that customer only. Auto-reply is instant; the token
+      // hotel's owner can also reply from the console inbox.
+      if (!customer.viaToken || !TT.customerAccount(state, customerId))
+        return json(req, res, 401, { ok: false, code: "auth-expired",
+          error: "Please log in again to chat with support." });
+      const sr = TT.supportSend(state,
+        { id: customerId, name: customer.name,
+          contactMasked: customer.contactMasked },
+        str(body.topic, 20), str(body.text, 500), now);
+      return json(req, res, sr.ok ? 200 : 400,
+        sr.ok ? { ok: true, thread: sr.thread, reply: sr.reply } : sr);
     }
     if (url.pathname === "/api/owner/register") {
       const r0 = TT.registerHotel(state, { name: str(body.name, 60), area: str(body.area, 60),
@@ -487,6 +509,7 @@ const server = http.createServer(async (req, res) => {
       case "/api/owner/confirm-payment":
       case "/api/owner/cancel":
       case "/api/owner/reactivate":
+      case "/api/owner/support-reply":
       case "/api/owner/simulate-gpay":
       case "/api/owner/queue": {
         const auth = ownerAuth(str(body.hotelId, 10), body.pin, now, req);
@@ -508,6 +531,8 @@ const server = http.createServer(async (req, res) => {
             if (body[k] !== undefined) patch[k] = Number(body[k]);
           });
           if (body.note !== undefined) patch.note = str(body.note, 200);
+          if (body.supportPhone !== undefined) patch.supportPhone = str(body.supportPhone, 20);
+          if (body.supportEmail !== undefined) patch.supportEmail = str(body.supportEmail, 60);
           // Public listing facts: Pure Veg / Non-Veg + cuisine tags.
           if (body.vegType !== undefined) patch.vegType = str(body.vegType, 20);
           if (body.cuisineTags !== undefined)
@@ -546,6 +571,9 @@ const server = http.createServer(async (req, res) => {
             str(body.method, 10), now);
         else if (url.pathname.endsWith("cancel"))
           r = TT.cancelEntryByOwner(state, hotel.id, str(body.entryId, 20), now);
+        else if (url.pathname.endsWith("support-reply"))
+          r = TT.supportOwnerReply(state, hotel.id,
+            str(body.customerId, 80), str(body.text, 500), now);
         else if (url.pathname.endsWith("simulate-gpay"))
           r = TT.simulateGpaySuccess(state, hotel.id, str(body.entryId, 20), now);
         else if (url.pathname.endsWith("reactivate")) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rapid Dine v5.4.0 contrast test.
+"""Rapid Dine v5.9.0 contrast test.
 
 Parses the light (:root) and dark (html[data-theme="dark"]) CSS variable
 blocks in index.html and asserts every text/background pair passes WCAG
@@ -68,7 +68,25 @@ PAIRS = [
     ("text", "wash", 4.5), ("muted", "wash", 4.5),
     ("text", "peach", 4.5), ("muted", "peach", 4.5),
     ("coral-text", "peach", 4.5),
+    # v5.8/v5.9 account icon + Customer Care support surfaces
+    ("acct-fg", "acct-bg", 4.5), ("text", "mint-soft", 4.5),
+    ("muted", "mint-soft", 4.5),
 ]
+# v5.9.0 Midnight Blue-Grey dark theme (Srinath option 1): exact
+# background/card, blue-grey borders, and no old cream/brown dark tokens.
+for k, want in (("bg", "#0B1220"), ("card", "#162033"),
+                ("rest-card", "#162033"), ("border", "#35506E"),
+                ("chip-border", "#35506E"), ("rest-border", "#3B5878")):
+    if dark.get(k, "").upper() != want:
+        fails.append(f"dark --{k} is {dark.get(k)}, want {want}")
+for old in ("#171008", "#2A1A10", "#33271E", "#A67C52", "#403226",
+            "#E4D6C2", "#C9BBA6", "#C0AB90", "#6B5138", "#4A3826",
+            "#7A5F40"):
+    if old in {v.upper() for v in dark.values()}:
+        fails.append(f"old cream/brown dark token remains: {old}")
+if "rgba(51,39,30" in dark.get("nav-bg", ""):
+    fails.append("old brown dark nav background remains")
+
 results = []
 for mode, v in (("light", light), ("dark", dark)):
     for fg, bg, need in PAIRS:
