@@ -1,4 +1,4 @@
-# Rapid Dine — v5.2.0
+# Rapid Dine — v5.2.1
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -233,6 +233,20 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Version notes
 
+- **v5.2.1:** **Dark-mode invisible-text fix.** Srinath's iPhone photo
+  (27 Dec 2026, System/dark) showed the brand title, Protected/LIVE
+  SYNC chips, hero heading and selected/unselected pills black-on-dark.
+  Root cause: v5.2.0 shipped self-referential CSS variables
+  (`--text:var(--text)`) and dark `--text:var(--bg)`. All theme tokens
+  are now literal per-mode values (dark text cream `#F5EEE3`, selected
+  pill cream + dark text in dark mode, black + white in light), muted/
+  placeholder/footer greys darkened to pass contrast, primary/warm
+  button gradients and status chips darkened for white text, and an
+  automated contrast test asserts every text/background pair in both
+  modes (>=4.5, large bold >=3) plus no hardcoded dark text colours
+  outside the logo tile / white QR card. APK `rapid-dine-v521.apk`,
+  versionCode 20, installs over v5.2.0.
+
 - **v5.2.0:** **Login toggle + no PIN at login, dark/system theme,
   festival food header** (Srinath approved preview 27 Dec 2026).
   Customer login: name + **Mobile | Email** toggle (Mobile default,
@@ -456,7 +470,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.2.0 APK (`rapid-dine-v52.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.2.1 APK (`rapid-dine-v521.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 

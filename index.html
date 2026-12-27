@@ -10,7 +10,7 @@
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <meta name="theme-color" id="themeColorMeta" content="#F5EEE3">
 <script>
-/* Theme before first paint (v5.2.0): System is the default — phone dark
+/* Theme before first paint (v5.2.1): System is the default — phone dark
    mode = app dark, phone light = app light. A saved Light/Dark choice in
    Settings overrides. Runs in <head> so there is no light flash. */
 (function(){try{
@@ -26,7 +26,7 @@
   document.documentElement.dataset.themePref="system";}})();
 </script>
 <style>
-/* Rapid Dine v5.2.0 — cream light theme (Srinath's reference) + warm
+/* Rapid Dine v5.2.1 — cream light theme (Srinath's reference) + warm
    dark/night theme, System default. All colours are CSS variables so
    Light / Dark / System switch app-wide. Light tokens: bg var(--bg),
    card var(--card), border var(--border), chip var(--chip), charcoal var(--text), grey
@@ -34,27 +34,30 @@
    #F2654C. Dark tokens: bg #14100D, card #211A15, border #3E3228,
    chip #2C231C, cream text var(--bg), secondary #BAAEA0, green #189E6A,
    mint #173E2F/#84E4B6, cream pill with dark text. */
+/* v5.2.1 contrast fix: every token below is a literal per-mode value.
+   (v5.2.1 shipped self-referential vars like --text:var(--text) and dark
+   --text:var(--bg), which made headings/pills black-on-dark.) */
 :root{color-scheme:light;
-  --bg:var(--bg);--card:var(--card);--border:var(--border);--chip:var(--chip);
-  --text:var(--text);--text2:var(--text2);--muted:var(--muted);--faint:var(--faint);
-  --pill:var(--pill);--on-pill:#fff;--green:#189E6A;--mint:var(--mint);
-  --mint-text:var(--mint-text);--mint-soft:var(--mint-soft);--mint-border:var(--mint-border);
-  --amber-bg:var(--amber-bg);--amber-text:var(--amber-text);--amber-border:var(--amber-border);
-  --coral-bg:var(--coral-bg);--coral-text:var(--coral-text);--coral-border:var(--coral-border);
-  --chip-border:var(--chip-border);--hairline:var(--hairline);--dash:var(--dash);
-  --progress:var(--progress);--footer:var(--footer);--nav-bg:var(--nav-bg);
-  --alert-bg:var(--alert-bg);--alert-border:var(--alert-border);
-  --alert-text:var(--alert-text);--tcard-free:var(--tcard-free);--tcard-occ:var(--tcard-occ);
-  --shadow:var(--shadow);--shadow2:var(--shadow2)}
+  --bg:#F5EEE3;--card:#FFFCF6;--border:#E8DDCB;--chip:#FAF4E9;
+  --text:#1E2226;--text2:#3E454B;--muted:#5F686E;--faint:#6B747A;
+  --pill:#101214;--on-pill:#FFFFFF;--green:#189E6A;--mint:#D8EAE3;
+  --mint-text:#126E4C;--mint-soft:#E7F3EE;--mint-border:#B9D8CC;
+  --amber-bg:#FDF0DC;--amber-text:#7A4E0B;--amber-border:#E8C98A;
+  --coral-bg:#FDE8E2;--coral-text:#B23A24;--coral-border:#F2B8A6;
+  --chip-border:#E8DDCB;--hairline:#EFE5D3;--dash:#C9BBA3;
+  --progress:#E8DDCB;--footer:#5F686E;--nav-bg:rgba(255,252,246,.97);
+  --alert-bg:linear-gradient(135deg,#E7F3EE,#FDF0DC);--alert-border:#E8C98A;
+  --alert-text:#6B4A08;--tcard-free:#EAF5F0;--tcard-occ:#FDF0DC;
+  --shadow:rgba(90,70,40,.10);--shadow2:rgba(90,70,40,.16)}
 html[data-theme="dark"]{color-scheme:dark;
   --bg:#14100D;--card:#211A15;--border:#3E3228;--chip:#2C231C;
-  --text:var(--bg);--text2:#D8CCBC;--muted:#BAAEA0;--faint:#8A7B68;
-  --pill:var(--bg);--on-pill:#14100D;--green:#189E6A;--mint:#173E2F;
+  --text:#F5EEE3;--text2:#D8CCBC;--muted:#BAAEA0;--faint:#A8947C;
+  --pill:#F5EEE3;--on-pill:#14100D;--green:#189E6A;--mint:#173E2F;
   --mint-text:#84E4B6;--mint-soft:#173E2F;--mint-border:#24513F;
   --amber-bg:#3A2A14;--amber-text:#F5CD82;--amber-border:#5A431F;
   --coral-bg:#3D1E16;--coral-text:#FF9A82;--coral-border:#5E2E20;
   --chip-border:#3E3228;--hairline:#33291F;--dash:#4A3A2A;
-  --progress:#33291F;--footer:#8A7B68;--nav-bg:rgba(33,26,21,.97);
+  --progress:#33291F;--footer:#A8947C;--nav-bg:rgba(33,26,21,.97);
   --alert-bg:linear-gradient(135deg,#173E2F,#3A2A14);--alert-border:#5A431F;
   --alert-text:#F5CD82;--tcard-free:#16281F;--tcard-occ:#2E2113;
   --shadow:rgba(0,0,0,.35);--shadow2:rgba(0,0,0,.45)}
@@ -73,11 +76,11 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 /* ---------- header: cream, black logo tile, charcoal brand ---------- */
 header.top{position:relative;padding:28px 20px 20px;color:var(--text);overflow:hidden;
   transition:background 1.2s ease;background:transparent}
-/* Festival wash (v5.2.0): very soft tint only — the festival's special
+/* Festival wash (v5.2.1): very soft tint only — the festival's special
    food sits minimal in the header background right edge (below). */
 header.top[class*="fest-"]{background:radial-gradient(300px 170px at 96% 0%,rgba(255,183,71,.30),transparent 65%)}
 html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(300px 170px at 96% 0%,rgba(255,170,60,.22),transparent 65%)}
-/* Festival food layer (v5.2.0): that festival's special rich food,
+/* Festival food layer (v5.2.1): that festival's special rich food,
    very minimal, background right-edge cluster only, behind text
    (z-index 0, pointer-events none). Gentle steam + glow + float.
    Shows ONLY within one week of a festival, 1 minute, then fades. */
@@ -138,7 +141,7 @@ html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 14px rgba(255,180,80,.
   color:var(--text);font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:999px}
 .ver{display:block;font-size:11px;color:var(--muted);letter-spacing:.8px;font-weight:600}
 .hello{margin-top:26px;font-size:25px;font-weight:800;color:var(--text);letter-spacing:-.2px}
-.hello .slot{color:#189E6A}
+.hello .slot{color:var(--mint-text)}
 .hellosub{margin-top:5px;font-size:14.5px;color:var(--muted)}
 /* ---------- cards & common ---------- */
 .card{background:var(--card);border:1px solid var(--border);border-radius:27px;
@@ -152,21 +155,21 @@ html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 14px rgba(255,180,80,.
 .tile.berry{background:linear-gradient(150deg,#FF9A7A,#F2654C)}
 .tile.amber{background:linear-gradient(150deg,#F5BE55,#E8930C)}
 .tile.mint{background:linear-gradient(150deg,#35C08E,#189E6A)}
-.tile.flame{background:linear-gradient(150deg,#2B2F33,var(--pill))}
+.tile.flame{background:linear-gradient(150deg,#2B2F33,#101214)}
 .tile.rose{background:linear-gradient(150deg,#FFB08A,#F2654C)}
 .tile.sage{background:linear-gradient(150deg,#4CC79A,#159A7C)}
 .tile.gold{background:linear-gradient(150deg,#F2C96B,#D9930D)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:18px;min-height:54px;
   padding:15px 20px;font-weight:800;font-size:16px;letter-spacing:.1px;transition:transform .08s,opacity .15s;width:100%}
 .btn:active{transform:scale(.98)}
-.btn-primary{color:#fff;background:linear-gradient(160deg,#1DA873,#189E6A 55%,#148A5B);box-shadow:0 12px 24px rgba(24,158,106,.32)}
-.btn-warm{color:#fff;background:linear-gradient(160deg,#FF8563,#F2654C 55%,#E04A38);box-shadow:0 12px 24px rgba(242,101,76,.32)}
+.btn-primary{color:#fff;background:linear-gradient(160deg,#147A52,#0F6B47 55%,#0C5C3D);box-shadow:0 12px 24px rgba(24,158,106,.32)}
+.btn-warm{color:#fff;background:linear-gradient(160deg,#C23B26,#A93220 55%,#932A1A);box-shadow:0 12px 24px rgba(242,101,76,.32)}
 .btn-gold{color:var(--mint-text);background:var(--mint);box-shadow:0 8px 18px rgba(24,158,106,.14)}
 .btn-ghost{border:1px solid var(--border);background:var(--card);color:var(--text);box-shadow:0 6px 16px var(--shadow)}
 .btn-danger{background:var(--coral-bg);color:var(--coral-text);box-shadow:none}
-.btn-teal{color:#fff;background:linear-gradient(160deg,#1DA873,#148A5B);box-shadow:0 12px 24px rgba(24,158,106,.32)}
+.btn-teal{color:#fff;background:linear-gradient(160deg,#147A52,#0C5C3D);box-shadow:0 12px 24px rgba(24,158,106,.32)}
 .btn-sm{min-height:46px;padding:10px 15px;font-size:13.5px;border-radius:14px;width:auto}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[disabled]{opacity:.7;cursor:not-allowed}
 .chip-sm{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;min-height:30px}
 .chip-mint{background:var(--mint);color:var(--mint-text)}.chip-amber{background:var(--amber-bg);color:var(--amber-text)}
 .chip-coral{background:var(--coral-bg);color:var(--coral-text)}.chip-violet{background:var(--chip);color:var(--text)}
@@ -189,8 +192,8 @@ html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 14px rgba(255,180,80,.
 .step{flex:1;text-align:center;position:relative}
 .step .num{width:40px;height:40px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:var(--on-pill);font-weight:800;font-size:16px;
   background:var(--pill);position:relative;z-index:1}
-.step.s2 .num{background:#189E6A}
-.step.s3 .num{background:#F2654C}
+.step.s2 .num{background:#0F6B47;color:#fff}
+.step.s3 .num{background:#C23B26;color:#fff}
 .step b{display:block;margin-top:9px;font-size:13px;color:var(--text)}
 .step span{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.45;padding:0 3px}
 .stepline{flex:0 0 26px;border-top:2px dashed var(--dash);margin-top:19px}
@@ -214,7 +217,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 /* my token */
 .token{position:relative;color:var(--text);border:1px solid var(--border);overflow:hidden;padding:24px;background:var(--card)}
 .token .top{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
-.token .top h2{font-size:13px;letter-spacing:2.6px;text-transform:uppercase;color:#F2654C;margin:0}
+.token .top h2{font-size:13px;letter-spacing:2.6px;text-transform:uppercase;color:var(--coral-text);margin:0}
 .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--mint-text);
   background:var(--mint);padding:6px 11px;border-radius:999px}
 .live i{width:7px;height:7px;border-radius:50%;background:#189E6A;box-shadow:0 0 0 4px rgba(24,158,106,.20)}
@@ -257,7 +260,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .hotelhead{display:flex;gap:13px;align-items:flex-start}
 .hotelhead h3{font-size:20px;font-weight:800;line-height:1.25;color:var(--text)}
 .meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
-.meta .star{color:#D9930D;font-weight:800}
+.meta .star{color:var(--amber-text);font-weight:800}
 .dist{margin-left:auto;text-align:center;flex:0 0 auto;background:var(--chip);border:1px solid var(--border);border-radius:16px;padding:9px 11px}
 .dist b{display:block;font-size:15px;color:var(--text)}
 .dist span{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -266,7 +269,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
   border:1.5px dashed var(--dash);border-radius:18px;padding:15px}
 .locked b{font-size:14px;display:block;color:var(--text)}
 .locked p{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
-.dots{margin-left:auto;text-align:right;font-size:15px;letter-spacing:3px;color:#D8C9A8;font-weight:800;flex:0 0 auto}
+.dots{margin-left:auto;text-align:right;font-size:15px;letter-spacing:3px;color:var(--faint);font-weight:800;flex:0 0 auto}
 .chips{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
 .hchip{flex:1;min-width:96px;display:flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--chip-border);
   border-radius:15px;padding:11px;font-size:12.5px;font-weight:800;color:var(--text);line-height:1.45}
@@ -314,7 +317,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .seg button{flex:1;min-width:54px;min-height:50px;padding:11px 7px;border-radius:16px;border:1px solid var(--border);
   background:var(--card);font-weight:800;font-size:13.5px;color:var(--text)}
 .seg button.on{background:var(--pill);color:var(--on-pill);border-color:var(--pill)}
-.seg button.on.warn{background:#F2654C;color:#fff;border-color:#F2654C}
+.seg button.on.warn{background:#C23B26;color:#fff;border-color:#C23B26}
 .stepper{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
 .stepper button{width:50px;height:50px;border-radius:15px;border:1px solid var(--border);background:var(--chip);font-size:21px;font-weight:800;color:var(--text);flex:0 0 auto}
 .stepper b{font-size:19px;color:var(--text);min-width:96px;text-align:center}
@@ -350,8 +353,8 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
   background:var(--mint);border-radius:10px;padding:7px 9px;text-align:center}
 .tstate{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
   padding:5px 10px;border-radius:999px;color:#fff;margin-top:9px}
-.tstate.free{background:#189E6A}
-.tstate.occupied{background:#F2654C}
+.tstate.free{background:#0F6B47}
+.tstate.occupied{background:#C23B26}
 .tstate.reserved{background:var(--pill);color:var(--on-pill)}
 .tcard .tactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .tcard .tactions .btn{min-height:40px;padding:8px 12px;font-size:12.5px;border-radius:12px}
@@ -370,7 +373,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
   font-weight:700;color:var(--text);min-height:46px}
 .payqr{background:#fff;border:1px solid var(--border);border-radius:19px;padding:16px;text-align:center;margin:14px auto;max-width:280px;box-shadow:0 10px 24px var(--shadow2)}
 .payqr svg{display:block;margin:0 auto;width:100%;height:auto}
-.payqr .payqr-cap{color:var(--text);font-weight:800;font-size:13.5px;margin-top:9px;line-height:1.55}
+.payqr .payqr-cap{color:#1E2226;/* white QR card both modes */font-weight:800;font-size:13.5px;margin-top:9px;line-height:1.55}
 .paydetails{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
 .paydetails div{background:var(--chip);border:1px solid var(--chip-border);border-radius:14px;padding:11px 12px}
 .paydetails span{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800}
@@ -430,7 +433,7 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 #shield p{color:var(--muted);font-size:14.5px;max-width:320px;margin:0 auto;line-height:1.6}
 @media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 
-/* v5.2.0 additions: phone field, theme setting, dark polish */
+/* v5.2.1 additions: phone field, theme setting, dark polish */
 html[data-theme="dark"] body{background:radial-gradient(560px 320px at 112% -4%,rgba(255,180,80,.10),transparent 62%),radial-gradient(520px 340px at -14% 22%,rgba(24,158,106,.10),transparent 62%),var(--bg)}
 .field input::placeholder,.note-input::placeholder{color:var(--faint)}
 .phone-field{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;min-height:54px}
@@ -478,7 +481,7 @@ select{color:var(--text)}
         Protected
       </span>
       <span class="modechip connecting" id="modeChip"><i></i><span id="modeChipText">Connecting…</span></span>
-      <span class="ver">v5.2.0</span>
+      <span class="ver">v5.2.1</span>
     </div>
   </div>
   <p class="hello" id="helloLine">Welcome</p>
@@ -699,7 +702,7 @@ var TT = (function () {
     acct.pinSalt = null; acct.pinHash = null;
     return { ok: true, customer: publicCustomer(acct) };
   }
-  /* Customer entry (v5.2.0, Srinath's rule): name + mobile number OR
+  /* Customer entry (v5.2.1, Srinath's rule): name + mobile number OR
      Email ID only. NO PIN is asked or set at login — a PIN, if wanted,
      is set later in Settings/Profile after login. A PIN set in Settings
      still protects auto-lock unlock (verifyCustomerPin), but a fresh
@@ -758,7 +761,7 @@ var TT = (function () {
       if (FESTIVALS[i].id === id || FESTIVALS[i].theme === id) return FESTIVALS[i];
     return null;
   }
-  // Festival -> its special rich food shown minimal in the header (v5.2.0).
+  // Festival -> its special rich food shown minimal in the header (v5.2.1).
   var FESTIVAL_FOOD = { newyear: "cake", pongal: "pongal", diwali: "sweets",
     christmas: "plumcake", ramzan: "dates-biryani", bakrid: "biryani",
     onam: "sadya", holi: "gujiya", navratri: "sundal", ugadi: "pachadi",
@@ -2309,7 +2312,7 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* Theme (v5.2.0): Light | Dark | System, System default. Head script
+  /* Theme (v5.2.1): Light | Dark | System, System default. Head script
      applied it before first paint; here we keep it live. */
   var themePref = (document.documentElement.dataset.themePref) ||
     lsGet("tt-theme") || "system";
@@ -2469,7 +2472,7 @@ var TT = (function () {
   var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
 
 
-  /* ---------------- festival food header (v5.2.0) ----------------
+  /* ---------------- festival food header (v5.2.1) ----------------
      Food booking token app, so the festival header shows that
      festival's special rich FOOD — very minimal, background right-edge
      cluster only (z-index 0, pointer-events none), behind/away from
@@ -2724,7 +2727,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.2.0<br>" +
+    return "<footer>Rapid Dine · v5.2.1<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -3525,7 +3528,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.2.0) ----------------
+  /* ---------------- live multi-phone sync (v5.2.1) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -3843,7 +3846,7 @@ var TT = (function () {
       if (el.value !== d) el.value = d;
     },
     /* Owner register/forgot contact field keyboard (customer login uses
-       the Mobile|Email toggle instead, v5.2.0): starts as email
+       the Mobile|Email toggle instead, v5.2.1): starts as email
        keyboard; first digit/+ switches once to tel pad. */
     contactInput: function (el) {
       if (!el) return;
