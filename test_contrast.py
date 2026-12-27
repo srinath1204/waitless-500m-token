@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rapid Dine v5.2.1 contrast test.
+"""Rapid Dine v5.3.0 contrast test.
 
 Parses the light (:root) and dark (html[data-theme="dark"]) CSS variable
 blocks in index.html and asserts every text/background pair passes WCAG
@@ -58,6 +58,11 @@ PAIRS = [
     ("text", "tcard-free", 4.5), ("text", "tcard-occ", 4.5),
     ("muted", "tcard-free", 4.5), ("muted", "tcard-occ", 4.5),
     ("mint-text", "tcard-free", 4.5),
+    # v5.3.0 restaurant boxes (search, filter chips, hotel cards) + nav
+    ("text", "rest-card", 4.5), ("muted", "rest-card", 4.5),
+    ("faint", "rest-card", 4.5), ("text2", "rest-card", 4.5),
+    ("mint-text", "rest-card", 4.5), ("amber-text", "rest-card", 4.5),
+    ("coral-text", "rest-card", 4.5),
 ]
 results = []
 for mode, v in (("light", light), ("dark", dark)):
@@ -72,7 +77,8 @@ for mode, v in (("light", light), ("dark", dark)):
 # White text on hardcoded button/status backgrounds (both modes).
 for sel in (".btn-primary", ".btn-warm", ".btn-teal",
             ".tstate.free", ".tstate.occupied", ".seg button.on.warn",
-            ".step.s2 .num", ".step.s3 .num"):
+            ".step.s2 .num", ".step.s3 .num",
+            ".filter-chip.on.veg", ".filter-chip.on.nonveg"):
     m = re.search(re.escape(sel) + r"\{([^}]*)\}", css)
     assert m, sel
     for hexcol in re.findall(r"#[0-9A-Fa-f]{6}", m.group(1)):
@@ -101,7 +107,12 @@ for sel, needle in ((".brand h1", "color:var(--text)"),
                     (".theme-seg button.on", "color:var(--on-pill)"),
                     ("nav.bottom button.on", "color:var(--text)"),
                     (".bignum", "color:var(--text)"),
-                    (".hotelhead h3", "color:var(--text)")):
+                    (".hotelhead h3", "color:var(--text)"),
+                    (".brandname", "color:var(--text)"),
+                    (".locmain b", "color:var(--text)"),
+                    (".locmain small", "color:var(--muted)"),
+                    (".searchbox input", "color:var(--text)"),
+                    (".filter-chip", "color:var(--text)")):
     m = re.search(re.escape(sel) + r"\{([^}]*)\}", css)
     if not m or needle not in m.group(1):
         fails.append(f"{sel} does not use {needle}")
