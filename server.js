@@ -1,4 +1,4 @@
-// Rapid Dine v5.4.0 — zero-dependency Node server.
+// Rapid Dine v5.5.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -27,7 +27,7 @@ const end = html.indexOf("// === QUEUE LOGIC END ===");
 if (start < 0 || end < 0) throw new Error("Queue logic block not found in index.html");
 const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
-const VERSION = "5.4.0";
+const VERSION = "5.5.0";
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
 const customerLocks = {}; // customerId -> { fails, lockedUntil }
@@ -239,6 +239,16 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(req, res, 204, "");
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(req, res, 200, html, "text/html; charset=utf-8");
+  // Party vehicle images (v5.5.0): strict allowlist, no path traversal.
+  const vehMatch = url.pathname.match(
+    /^\/assets\/vehicles-flat\/(cycle|bike|auto|car|bus)\.webp$/);
+  if (req.method === "GET" && vehMatch) {
+    try {
+      const buf = fs.readFileSync(path.join(__dirname, "assets",
+        "vehicles-flat", vehMatch[1] + ".webp"));
+      return send(req, res, 200, buf, "image/webp");
+    } catch (e) { return json(req, res, 404, { ok: false, error: "Not found." }); }
+  }
   if (req.method === "GET" && url.pathname === "/api/health")
     return json(req, res, 200, { ok: true, app: "Rapid Dine", version: VERSION });
   if (req.method === "GET" && url.pathname === "/api/hotels") {
@@ -356,7 +366,7 @@ const server = http.createServer(async (req, res) => {
       if (!parsed) return json(req, res, 400, { ok: false,
         error: "Please enter a valid Email ID or 10-digit phone number." });
       const acct = TT.customerAccount(state, parsed.id);
-      // v5.4.0: fresh login is name + mobile/Email only, PIN never asked.
+      // v5.5.0: fresh login is name + mobile/Email only, PIN never asked.
       // Only auto-lock UNLOCK (unlock:true) verifies a Settings-set PIN.
       if (body.unlock === true && acct && acct.pinHash) {
         const gate = customerPinGate(parsed.id, body.pin, now);
