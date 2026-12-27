@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rapid Dine v5.9.0 contrast test.
+"""Rapid Dine v5.10.0 contrast test.
 
 Parses the light (:root) and dark (html[data-theme="dark"]) CSS variable
 blocks in index.html and asserts every text/background pair passes WCAG
@@ -72,7 +72,7 @@ PAIRS = [
     ("acct-fg", "acct-bg", 4.5), ("text", "mint-soft", 4.5),
     ("muted", "mint-soft", 4.5),
 ]
-# v5.9.0 Midnight Blue-Grey dark theme (Srinath option 1): exact
+# v5.10.0 Midnight Blue-Grey dark theme (Srinath option 1): exact
 # background/card, blue-grey borders, and no old cream/brown dark tokens.
 for k, want in (("bg", "#0B1220"), ("card", "#162033"),
                 ("rest-card", "#162033"), ("border", "#35506E"),

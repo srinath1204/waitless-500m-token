@@ -1,4 +1,4 @@
-# Rapid Dine — v5.9.0
+# Rapid Dine — v5.10.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -16,6 +16,23 @@ light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
+
+## v5.10.0 (27 Dec 2026, approved preview 2)
+
+Header festival cake is a little bigger (~64px) in a reserved fixed
+slot left of the account icon — fixed header height, no overlap with
+the account icon, name or address. Furniture images replaced with
+cleaned cutouts (light green + dark tan): no white/grey floor patches
+under the furniture in either mode. Customer Care composer fits
+inside its card: readable typing box with example placeholder
+("Type your message… e.g. My token is late") and a compact Send
+button inside the padding. Support routing: **Report to hotel**
+selector auto-selects the customer's token hotel (else the customer
+chooses); every send carries that hotel, the thread is tagged only
+to that hotel, its owner gets an unread badge + notification in the
+console Customer Care inbox and replies to the customer there.
+Threads are per customer per hotel, so one hotel never sees another
+hotel's reports.
 
 ## v5.9.0 (27 Dec 2026, approved support preview + dark option 1)
 

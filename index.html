@@ -10,7 +10,7 @@
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <meta name="theme-color" id="themeColorMeta" content="#F5EEE3">
 <script>
-/* Theme before first paint (v5.9.0): System is the default — phone dark
+/* Theme before first paint (v5.10.0): System is the default — phone dark
    mode = app dark, phone light = app light. A saved Light/Dark choice in
    Settings overrides. Runs in <head> so there is no light flash. */
 (function(){try{
@@ -26,7 +26,7 @@
   document.documentElement.dataset.themePref="system";}})();
 </script>
 <style>
-/* Rapid Dine v5.9.0 — light cream-peach wash + deep-green selected
+/* Rapid Dine v5.10.0 — light cream-peach wash + deep-green selected
    pills; dark Midnight Blue-Grey (Srinath chose option 1, 27 Dec
    2026): #0B1220 background, #162033 cards, blue-grey borders and
    mint/green accents, no cream/brown dark tokens. System default.
@@ -68,7 +68,7 @@ html[data-theme="dark"]{color-scheme:dark;
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 :root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-/* v5.9.0 font: the v5.3 preview-3 font maintained on ALL pages —
+/* v5.10.0 font: the v5.3 preview-3 font maintained on ALL pages —
    one family (--font) for body, headings, buttons, inputs, nav,
    owner console and account; weights/sizes from the same scale. */
 body{font-family:var(--font);
@@ -86,11 +86,11 @@ h1,h2,h3,h4,p,span,b,small,label,footer,nav,header,section,div{font-family:var(-
 /* ---------- header: cream, black logo tile, charcoal brand ---------- */
 header.top{position:relative;padding:28px 20px 20px;color:var(--text);overflow:hidden;
   transition:background 1.2s ease;background:transparent}
-/* Festival wash (v5.9.0): warm glow behind the single bright festival
+/* Festival wash (v5.10.0): warm glow behind the single bright festival
    food at the header right edge (below). */
 header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(255,170,40,.38),transparent 65%)}
 html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(56,130,246,.24),transparent 65%)}
-/* Festival food layer (v5.9.0): ONE single major festival food only
+/* Festival food layer (v5.10.0): ONE single major festival food only
    (previous premium cake design for New Year), bright saturated +
    glow halo, clearly visible in BOTH light and dark, header right,
    behind text (z-index 0, pointer-events none). Nothing floating or
@@ -99,12 +99,16 @@ html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(32
 #festLayer{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.4s ease}
 #festLayer.show{opacity:1}
 #festLayer.faded{opacity:0}
-.fest-food{position:absolute;right:8px;bottom:4px;width:48px;opacity:1;
+.fest-food{position:absolute;right:16px;bottom:8px;width:64px;opacity:1;
   filter:drop-shadow(0 6px 14px rgba(200,110,0,.45)) saturate(1.15);
   animation:festFoodFloat 4.2s ease-in-out infinite alternate}
 html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 18px rgba(255,170,50,.55)) saturate(1.15)}
 .fest-food svg{display:block;width:100%;height:auto}
-header.top[data-kind="customer"] .fest-food{right:56px;bottom:8px;width:42px;opacity:1}
+/* v5.10.0: cake ~64px in the reserved fixed slot left of the
+   account icon (20px page pad + 40px account + 12px gap = 72px);
+   locrow height is fixed so the header never jumps or overlaps. */
+header.top[data-kind="customer"] .fest-food{right:72px;bottom:26px;width:64px;opacity:1}
+.fest-slot{flex:0 0 64px;width:64px;height:64px;pointer-events:none}
 .fest-glow{animation:festGlowPulse 2.6s ease-in-out infinite alternate;transform-origin:60px 52px}
 .fest-steam path{animation:festSteamRise 2.8s ease-in-out infinite}
 .fest-steam .fs2{animation-delay:.7s}.fest-steam .fs3{animation-delay:1.4s}
@@ -293,10 +297,10 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .hchip .hlab{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--muted)}
 .hchip .hval{display:block;margin-top:3px;font-size:18.5px;font-weight:800;color:var(--text);line-height:1.3}
 .hchip.wide{grid-column:1/-1}
-/* v5.9.0: status text BIG, circular red/green dot SMALL (9px) */
+/* v5.10.0: status text BIG, circular red/green dot SMALL (9px) */
 .sdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;display:inline-block}
 
-/* Live Queue Status (v5.9.0, Srinath reference): ticket wait card,
+/* Live Queue Status (v5.10.0, Srinath reference): ticket wait card,
    crowd bars, tables segments, kitchen/waiting chips, owner quote.
    Colours are per-mode vars so dark and light both adapt. */
 .lq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -360,7 +364,7 @@ html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50%
 .stepper input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
 .actions .btn{flex:1}
 
-/* Party furniture seating (v5.9.0): people count -> furniture that
+/* Party furniture seating (v5.10.0): people count -> furniture that
    mirrors how they will sit together. Alpha-cutout image alone,
    merged with the box — no photo rectangle/background scene. */
 .partybox{margin-top:16px}
@@ -526,8 +530,8 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 #shield p{color:var(--muted);font-size:14.5px;max-width:320px;margin:0 auto;line-height:1.6}
 @media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 
-/* v5.9.0 additions: phone field, theme setting, dark polish */
-/* v5.9.0: wash/glows are per-mode vars, one body rule both modes */
+/* v5.10.0 additions: phone field, theme setting, dark polish */
+/* v5.10.0: wash/glows are per-mode vars, one body rule both modes */
 .field input::placeholder,.note-input::placeholder{color:var(--faint)}
 .phone-field{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;min-height:54px}
 .phone-field:focus-within{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
@@ -539,7 +543,7 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 .login-toggle{margin-bottom:16px}
 select{color:var(--text)}
 
-/* v5.9.0: boxless customer header, search, filters, veg badge.
+/* v5.10.0: boxless customer header, search, filters, veg badge.
    Highlighted box separation ONLY for restaurant things (search box,
    filter chips, hotel cards) + bottom nav — never the upper header. */
 .brandline{display:flex;align-items:center;gap:10px}
@@ -547,7 +551,7 @@ select{color:var(--text)}
 .brandname{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.2px}
 .brandline .ver{margin-left:2px}
 .brandline .modechip{margin-left:auto}
-.locrow{display:flex;align-items:center;gap:12px;margin-top:16px}
+.locrow{display:flex;align-items:center;gap:12px;margin-top:16px;min-height:64px}
 .locmain{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;flex:1;min-height:48px}
 .locmain .pinwrap{flex:0 0 auto;display:grid;place-items:center}
 .locmain .loctext{min-width:0}
@@ -598,7 +602,7 @@ select{color:var(--text)}
   background:var(--card);color:var(--text);font-weight:800;font-size:13.5px}
 .tagchips button.on{background:var(--pill);color:var(--on-pill);border-color:var(--pill)}
 
-/* Customer Care support chat (v5.9.0) */
+/* Customer Care support chat (v5.10.0) */
 .support-entry{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px 18px;box-shadow:0 8px 20px var(--shadow);margin-bottom:18px;color:var(--text)}
 .support-entry .se-ic{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mint-text);border:1px solid var(--mint-border)}
 .support-entry b{font-size:16px;display:block}
@@ -622,11 +626,19 @@ select{color:var(--text)}
 .sup-typing i:nth-child(2){animation-delay:.18s}.sup-typing i:nth-child(3){animation-delay:.36s}
 @keyframes supBlink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.sup-typing i{animation:none}}
-.sup-send{display:flex;gap:10px;margin-top:14px;align-items:stretch}
-.sup-send input{flex:1;min-width:0;padding:13px 16px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:16px;outline:none;min-height:50px;color:var(--text)}
+.sup-hotel{margin-top:14px}
+.sup-hotel label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:7px}
+.sup-hotel select{width:100%;box-sizing:border-box;min-height:50px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--chip);color:var(--text);font-size:15px;font-weight:700;outline:none}
+.sup-hotel select:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
+.sup-hotel small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:6px}
+.sup-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#C23B26;color:#fff;font-size:12px;font-weight:800;vertical-align:middle;margin-left:8px}
+.sup-send{display:flex;gap:10px;margin-top:14px;align-items:stretch;width:100%;box-sizing:border-box}
+.sup-send input{flex:1 1 auto;min-width:0;width:auto;box-sizing:border-box;padding:13px 16px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:15px;outline:none;min-height:50px;color:var(--text)}
 .sup-send input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
 .sup-send input::placeholder{color:var(--faint)}
-.sup-send .btn{flex:0 0 auto;border-radius:999px;min-height:50px;padding:10px 22px}
+/* .btn is width:100% app-wide; in the composer Send/Reply must stay
+   a compact fixed width inside the card (v5.10.0 overflow fix). */
+.sup-send .btn{flex:0 0 72px;width:72px;box-sizing:border-box;border-radius:999px;min-height:50px;padding:10px 0;font-size:15px}
 .sup-contact{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--hairline);color:var(--text);text-decoration:none}
 .sup-contact b{font-size:14.5px;display:block}
 .sup-contact small{color:var(--muted);font-size:12.5px;line-height:1.5;display:block}
@@ -851,7 +863,7 @@ var TT = (function () {
     acct.pinSalt = null; acct.pinHash = null;
     return { ok: true, customer: publicCustomer(acct) };
   }
-  /* Customer entry (v5.9.0, Srinath's rule): name + mobile number OR
+  /* Customer entry (v5.10.0, Srinath's rule): name + mobile number OR
      Email ID only. NO PIN is asked or set at login — a PIN, if wanted,
      is set later in Settings/Profile after login. A PIN set in Settings
      still protects auto-lock unlock (verifyCustomerPin), but a fresh
@@ -910,7 +922,7 @@ var TT = (function () {
       if (FESTIVALS[i].id === id || FESTIVALS[i].theme === id) return FESTIVALS[i];
     return null;
   }
-  // Festival -> its special rich food shown minimal in the header (v5.9.0).
+  // Festival -> its special rich food shown minimal in the header (v5.10.0).
   var FESTIVAL_FOOD = { newyear: "cake", pongal: "pongal", diwali: "sweets",
     christmas: "plumcake", ramzan: "dates-biryani", bakrid: "biryani",
     onam: "sadya", holi: "gujiya", navratri: "sundal", ugadi: "pachadi",
@@ -1659,12 +1671,12 @@ var TT = (function () {
   }
 
 
-  /* ---- hotel type, cuisine tags, search + filters (v5.9.0) ----
+  /* ---- hotel type, cuisine tags, search + filters (v5.10.0) ----
      Veg/Non-Veg and cuisine tags are public listing facts set by the
      owner (register + console). Table Available / Short Wait read ONLY
      the already-gated visibleDetails object, so a far customer can
      never learn crowd/wait/table numbers through filter results. */
-  /* Party furniture seating (v5.9.0): people count -> furniture that
+  /* Party furniture seating (v5.10.0): people count -> furniture that
      mirrors how they will sit together. 1 bar stool, 2 cafe table,
      3-4 square table, 5-6 dining table, 7-10 family table,
      11-12 extra-long table. */
@@ -2408,19 +2420,22 @@ var TT = (function () {
              autoCalledAlert: ac ? calledAlert(found.hotel, ac) : null };
   }
 
-  /* ---- Customer Care support chat (v5.9.0) ----
-     One thread per customer. Messages are saved on the server in live
-     mode (auth-scoped endpoints) and on-device in demo fallback. An
-     instant auto-reply answers common topics; when the customer holds
-     a token, the thread is tagged to that hotel so its owner can see
-     and reply from the console inbox. General threads (no token) get
-     auto-replies only until a Rapid Dine admin console exists. */
+  /* ---- Customer Care support chat (v5.10.0) ----
+     One thread per customer PER HOTEL: every report is routed to the
+     respective hotel (auto from the customer's token, else the hotel
+     the customer chooses) and tagged only to that hotel, so its owner
+     gets the message in the console inbox (unread badge) and replies
+     to the customer to fix it. A thread for Hotel A is never visible
+     to Hotel B. Messages are saved on the server in live mode
+     (auth-scoped endpoints) and on-device in demo fallback. An
+     instant auto-reply answers common topics. */
   var SUPPORT_TOPICS = ["Token issue", "Table", "Payment", "Other"];
   function ensureSupport(state) {
     if (!state.supportThreads || typeof state.supportThreads !== "object")
       state.supportThreads = {};
     return state.supportThreads;
   }
+  function supportKey(customerId, hotelId) { return customerId + "|" + hotelId; }
   function supportAutoReply(topic, text) {
     var t = String(text || "").toLowerCase();
     if (/late|miss|reschedul|5 min|five min/.test(t) || topic === "Token issue")
@@ -2434,16 +2449,32 @@ var TT = (function () {
     if (/crowd|wait|queue|live/.test(t))
       return "Live crowd, tables free and waiting time open when you reach near the hotel. From far away you can still book a token from anywhere.";
     return "Thanks for writing to Rapid Dine Support. We have saved your message" +
-      " — if it is about a hotel where you hold a token, that hotel can also reply here. Support hours: 9 AM – 9 PM.";
+      " and sent it to the hotel you chose — the hotel owner can reply here. Support hours: 9 AM – 9 PM.";
   }
-  function supportThread(state, customer, now) {
+  function supportThread(state, customer, now, hotelId) {
     var threads = ensureSupport(state);
-    var th = threads[customer.id];
+    if (!hotelId) { // legacy/general lookup: most recent thread of customer
+      var mine = supportThreadsForCustomer(state, customer.id);
+      if (mine.length) return mine[0];
+      hotelId = "general";
+    }
+    var key = supportKey(customer.id, hotelId);
+    var th = threads[key];
+    if (!th && threads[customer.id] &&
+        (threads[customer.id].hotelId === hotelId ||
+         !threads[customer.id].hotelId)) {
+      // Migrate a v5.9.0 single thread to its hotel key.
+      th = threads[key] = threads[customer.id];
+      delete threads[customer.id];
+      th.hotelId = hotelId === "general" ? null : hotelId;
+    }
     if (!th) {
-      th = threads[customer.id] = { customerId: customer.id,
+      th = threads[key] = { customerId: customer.id,
         name: customer.name || "Customer",
         contactMasked: customer.contactMasked || "",
-        topic: "Token issue", hotelId: null, messages: [],
+        topic: "Token issue",
+        hotelId: hotelId === "general" ? null : hotelId,
+        ownerUnread: 0, customerUnread: 0, messages: [],
         createdAt: now || Date.now(), updatedAt: now || Date.now() };
       th.messages.push({ id: "m" + (++state.seq), from: "support",
         text: "Vanakkam! How can we help you today? Choose a topic or type your message.",
@@ -2451,18 +2482,34 @@ var TT = (function () {
     }
     if (customer.name) th.name = customer.name;
     if (customer.contactMasked) th.contactMasked = customer.contactMasked;
+    if (typeof th.ownerUnread !== "number") th.ownerUnread = 0;
+    if (typeof th.customerUnread !== "number") th.customerUnread = 0;
     return th;
   }
-  function supportSend(state, customer, topic, text, now) {
+  function supportThreadsForCustomer(state, customerId) {
+    var threads = ensureSupport(state);
+    return Object.keys(threads).map(function (k) { return threads[k]; })
+      .filter(function (th) { return th.customerId === customerId; })
+      .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+  }
+  function supportSend(state, customer, topic, text, now, hotelId) {
     text = String(text || "").trim().slice(0, 500);
     if (!customer || !customer.id) return { ok: false, error: "Please log in first." };
     if (!text) return { ok: false, error: "Type a message first." };
-    var th = supportThread(state, customer, now);
+    // Routing: explicit hotel wins; else auto-route to the token hotel.
+    if (!hotelId) {
+      var found = tokensFor(state, customer.id);
+      if (found.length) hotelId = found[found.length - 1].hotel.id;
+    }
+    if (!hotelId || !hotelById(state, hotelId))
+      return { ok: false, code: "choose-hotel",
+        error: "Please choose the hotel for this report first." };
+    var th = supportThread(state, customer, now, hotelId);
     if (SUPPORT_TOPICS.indexOf(topic) >= 0) th.topic = topic;
-    var found = tokensFor(state, customer.id);
-    if (found.length) th.hotelId = found[found.length - 1].hotel.id;
+    th.hotelId = hotelId;
     th.messages.push({ id: "m" + (++state.seq), from: "customer",
       text: text, at: now || Date.now() });
+    th.ownerUnread = (th.ownerUnread || 0) + 1; // owner badge/notification
     var reply = { id: "m" + (++state.seq), from: "support",
       text: supportAutoReply(th.topic, text), at: now || Date.now() };
     th.messages.push(reply);
@@ -2473,12 +2520,17 @@ var TT = (function () {
   function supportOwnerReply(state, hotelId, customerId, text, now) {
     text = String(text || "").trim().slice(0, 500);
     if (!text) return { ok: false, error: "Type a reply first." };
-    var th = ensureSupport(state)[customerId];
+    var th = ensureSupport(state)[supportKey(customerId, hotelId)];
+    if (!th && ensureSupport(state)[customerId] &&
+        ensureSupport(state)[customerId].hotelId === hotelId)
+      th = ensureSupport(state)[customerId]; // v5.9.0 legacy thread
     if (!th || th.hotelId !== hotelId)
       return { ok: false, error: "Support thread not found for this hotel." };
     var hotel = hotelById(state, hotelId);
     th.messages.push({ id: "m" + (++state.seq), from: "owner",
       text: text, hotelName: hotel ? hotel.name : "", at: now || Date.now() });
+    th.ownerUnread = 0;
+    th.customerUnread = (th.customerUnread || 0) + 1;
     if (th.messages.length > 100) th.messages = th.messages.slice(-100);
     th.updatedAt = now || Date.now();
     return { ok: true, thread: th };
@@ -2488,6 +2540,10 @@ var TT = (function () {
     return Object.keys(threads).map(function (k) { return threads[k]; })
       .filter(function (th) { return th.hotelId === hotelId; })
       .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+  }
+  function supportOwnerUnread(state, hotelId) {
+    return supportThreadsForOwner(state, hotelId).reduce(function (n, th) {
+      return n + (th.ownerUnread || 0); }, 0);
   }
   function validSupportPhone(v) {
     v = String(v || "").trim();
@@ -2681,6 +2737,8 @@ var TT = (function () {
     supportThread: supportThread, supportSend: supportSend,
     supportOwnerReply: supportOwnerReply,
     supportThreadsForOwner: supportThreadsForOwner,
+    supportThreadsForCustomer: supportThreadsForCustomer,
+    supportOwnerUnread: supportOwnerUnread,
     supportAutoReply: supportAutoReply,
     validSupportPhone: validSupportPhone, setSupportContact: setSupportContact };
 })();
@@ -2703,6 +2761,8 @@ var TT = (function () {
   var loginTab = "customer", loginContactMode = "mobile", partyChoice = {}, lastCalledIds = {}, walkInPartyChoice = 1, newTableSeatChoice = 4;
   var customerTab = "home"; // home | token | profile | support (Customer Care)
   var supportTopic = "Token issue", supportTyping = false;
+  var supportHotelId = null; // chosen Report-to hotel (auto = token hotel)
+  var lastOwnerUnread = null; // owner support badge/notification tracking
   var hotelSearch = "", hotelFilter = "all", filterScroll = 0;
   var navStack = []; // [{tab, scrollY}] for Back button / swipe-back / browser back
   var festCurrent = null, festShownAt = 0, festTimer = null;
@@ -2712,7 +2772,7 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* Theme (v5.9.0): Light | Dark | System, System default. Head script
+  /* Theme (v5.10.0): Light | Dark | System, System default. Head script
      applied it before first paint; here we keep it live. */
   var themePref = (document.documentElement.dataset.themePref) ||
     lsGet("tt-theme") || "system";
@@ -2794,7 +2854,7 @@ var TT = (function () {
     [sessions.customer, sessions.owner].forEach(function (sess) {
       if (sess && !sess.lastActive) sess.lastActive = Date.now();
     });
-    // Persistent customer login (v5.9.0): once logged in with name +
+    // Persistent customer login (v5.10.0): once logged in with name +
     // phone/email, the app opens straight to customer home every time.
     // Login (and PIN) is asked again ONLY after explicit Logout. A
     // Settings PIN still auto-locks after 10 min idle while the app
@@ -2810,7 +2870,7 @@ var TT = (function () {
           : TT.maskMobile(sessions.customer.mobile || sessions.customer.customerId);
       sessions.customer.hasPin = !!(acct && acct.pinHash);
       sessions.customer.needsPinSetup = false; // PIN is optional (v4.5.0)
-      sessions.customer.locked = false; // persistent login (v5.9.0)
+      sessions.customer.locked = false; // persistent login (v5.10.0)
     }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
@@ -2895,7 +2955,7 @@ var TT = (function () {
   var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
 
 
-  /* ---------------- festival food header (v5.9.0) ----------------
+  /* ---------------- festival food header (v5.10.0) ----------------
      ONE single major festival food only, bright + glow, visible in
      both modes, header right behind text (pointer-events none).
      Nothing floating/scattered. Shows on login/open within 7 days
@@ -3106,7 +3166,7 @@ var TT = (function () {
         : live.mode === "connecting" ? "Connecting…" : "Demo · single phone") +
       "</span></span>";
   }
-  // Boxless header (v5.9.0): no surrounding box/border on the upper
+  // Boxless header (v5.10.0): no surrounding box/border on the upper
   // header. Customer: brand a little bigger, pin + entered name +
   // saved address, account icon top-right. Festival food stays minimal
   // background, left of the account icon.
@@ -3122,7 +3182,7 @@ var TT = (function () {
       inner.innerHTML =
         '<div class="brandline"><div class="mark small" aria-hidden="true">' +
         LOGO_SVG(30) + '</div><span class="brandname">Rapid Dine</span>' +
-        '<span class="ver">v5.9.0</span>' + modeChipHtml() + "</div>" +
+        '<span class="ver">v5.10.0</span>' + modeChipHtml() + "</div>" +
         '<div class="locrow"><button class="locmain" onclick="TTUI.goTab(\'profile\')" ' +
         'aria-label="Your account">' +
         '<span class="pinwrap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
@@ -3132,6 +3192,7 @@ var TT = (function () {
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
         '<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b>' +
         "<small>" + esc(addressLine) + "</small></span></button>" +
+        '<span class="fest-slot" aria-hidden="true"></span>' +
         '<button class="accountbtn" onclick="TTUI.goTab(\'profile\')" aria-label="Account settings">' +
         '<svg width="24" height="24" viewBox="0 0 24 24" fill="none">' +
         '<circle cx="12" cy="8.2" r="3.8" fill="currentColor"/>' +
@@ -3144,7 +3205,7 @@ var TT = (function () {
       '<div class="headright"><span class="shieldchip">' +
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#189E6A"/>' +
       '<path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.9.0</span></div></div>' +
+      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.10.0</span></div></div>' +
       '<p class="hello">' + hello + '</p><p class="hellosub">' + esc(sub) + "</p>";
   }
   function render(opts) {
@@ -3225,7 +3286,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.9.0<br>" +
+    return "<footer>Rapid Dine · v5.10.0<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -3402,7 +3463,7 @@ var TT = (function () {
   }
   // Owner-updated details — rendered only from the gated logic object, so
   // nothing here can appear for a far-away customer.
-  // v5.9.0: small circular status dot; the wording beside it is big.
+  // v5.10.0: small circular status dot; the wording beside it is big.
   function sdot(color) {
     return '<span class="sdot" aria-hidden="true" style="background:' + color + '"></span>';
   }
@@ -3781,10 +3842,36 @@ var TT = (function () {
       '<small>Chat with support — token, table or payment help</small></span>' +
       '<span class="chev" aria-hidden="true">›</span></button>';
   }
-  function supportThreadNow() {
-    if (live.mode === "live" && live.support) return live.support;
+  function supportHotelChoice() {
+    // Auto-route: the customer's token hotel; else their chosen hotel;
+    // else the hotel of their most recent thread; else none (must choose).
+    var found = TT.tokensFor(state, session.customerId);
+    if (supportHotelId && TT.hotelById(state, supportHotelId))
+      return { hotelId: supportHotelId, auto: false,
+        token: found.find(function (f) { return f.hotel.id === supportHotelId; }) || null };
+    if (found.length) {
+      var last = found[found.length - 1];
+      return { hotelId: last.hotel.id, auto: true, token: last };
+    }
+    var th = live.mode === "live" ? live.support
+      : TT.supportThreadsForCustomer(state, session.customerId)[0];
+    if (th && th.hotelId && TT.hotelById(state, th.hotelId))
+      return { hotelId: th.hotelId, auto: false, token: null };
+    return { hotelId: null, auto: false, token: null };
+  }
+  function supportThreadNow(hotelId) {
+    if (live.mode === "live") {
+      var list = live.supportThreads || (live.support ? [live.support] : []);
+      var hit = list.find(function (t) { return t.hotelId === hotelId; });
+      if (hit) return hit;
+      if (!hotelId && live.support) return live.support;
+      // No thread yet for this hotel: greeting-only local shell; the
+      // real thread is created server-side on first send.
+      return { topic: supportTopic, hotelId: hotelId, messages: [
+        { from: "support", text: "Vanakkam! How can we help you today? Choose a topic or type your message." }] };
+    }
     return TT.supportThread(state, { id: session.customerId, name: session.name,
-      contactMasked: session.contactMasked }, Date.now());
+      contactMasked: session.contactMasked }, Date.now(), hotelId || undefined);
   }
   function supMsgHtml(m) {
     var who = m.from === "customer" ? "You"
@@ -3793,12 +3880,29 @@ var TT = (function () {
       esc(m.text) + "</div>";
   }
   function supportView() {
-    var th = supportThreadNow();
+    var choice = supportHotelChoice();
+    var th = supportThreadNow(choice.hotelId);
     if (th.topic && TT.SUPPORT_TOPICS.indexOf(th.topic) >= 0 && !supportTopicTouched)
       supportTopic = th.topic;
-    var found = TT.tokensFor(state, session.customerId);
-    var hotel = found.length ? found[found.length - 1].hotel : null;
+    var hotel = choice.hotelId ? TT.hotelById(state, choice.hotelId) : null;
     var phone = hotel && hotel.supportPhone, email = hotel && hotel.supportEmail;
+    var hotelSelect = '<div class="sup-hotel"><label for="supportHotel">Report to hotel</label>' +
+      '<select id="supportHotel" aria-label="Report to hotel" ' +
+      'onchange="TTUI.supportHotel(this.value)">' +
+      '<option value=""' + (choice.hotelId ? "" : " selected") +
+      '>Choose the hotel…</option>' +
+      state.hotels.map(function (h) {
+        return '<option value="' + h.id + '"' +
+          (h.id === choice.hotelId ? " selected" : "") + ">" +
+          esc(h.name) + " · " + esc(h.area) + "</option>";
+      }).join("") + "</select><small>" +
+      (hotel
+        ? "Your message goes to <b>" + esc(hotel.name) + "</b> owner" +
+          (choice.token ? " · Token " + esc(choice.token.entry.tokenNo) +
+            (choice.auto ? " (auto)" : "") : "") +
+          ". The owner can reply here to fix it."
+        : "Choose the hotel first — your report goes to that hotel owner.") +
+      "</small></div>";
     var contactRows =
       (phone
         ? '<a class="sup-contact" href="tel:' + esc(phone.replace(/[^+0-9]/g, "")) + '"><span><b>Call support</b><small>' +
@@ -3812,6 +3916,7 @@ var TT = (function () {
       '<div class="card"><div class="sup-head"><span class="sup-avatar">' + ICON.headset + "<i></i></span>" +
       "<span><b>Rapid Dine Support</b><small>Online · replies in a few minutes" +
       (live.mode === "live" ? "" : " · demo chat on this phone") + "</small></span></div>" +
+      hotelSelect +
       '<div class="sup-topics" role="group" aria-label="Support topic">' +
       TT.SUPPORT_TOPICS.map(function (t) {
         return '<button class="' + (supportTopic === t ? "on" : "") +
@@ -3822,21 +3927,25 @@ var TT = (function () {
       th.messages.map(supMsgHtml).join("") +
       (supportTyping ? '<div class="sup-typing" aria-label="Support is typing"><i></i><i></i><i></i></div>' : "") +
       "</div>" +
-      '<div class="sup-send"><input id="supportInput" placeholder="Type your message…" maxlength="500" ' +
+      '<div class="sup-send"><input id="supportInput" placeholder="Type your message… e.g. My token is late" maxlength="500" ' +
       'autocomplete="off" autocapitalize="sentences" aria-label="Type your message to support" ' +
       'onkeydown="if(event.key===\'Enter\'){event.preventDefault();TTUI.supportSend();}">' +
       '<button class="btn btn-primary" onclick="TTUI.supportSend()">Send</button></div>' +
       contactRows + "</div>" +
       secureNote("<b>Your chat is private.</b> Only you, Rapid Dine Support" +
-        (hotel ? " and " + esc(hotel.name) + " (your token hotel)" : "") +
+        (hotel ? " and " + esc(hotel.name) + " owner" : "") +
         " can see these messages.") + footer();
   }
   var supportTopicTouched = false;
   function ownerSupportCard(hotel) {
     var threads = (live.mode === "live" && live.ownerSupport) ||
       TT.supportThreadsForOwner(state, hotel.id);
+    var unread = threads.reduce(function (n, th) { return n + (th.ownerUnread || 0); }, 0);
     var body = threads.length ? threads.map(function (th, i) {
-      return '<div class="sup-thread"><b>' + esc(th.name) + '</b> <span class="sub">' +
+      return '<div class="sup-thread"><b>' + esc(th.name) + '</b>' +
+        (th.ownerUnread ? '<span class="sup-badge" aria-label="' + th.ownerUnread +
+          ' new">' + th.ownerUnread + " new</span>" : "") +
+        ' <span class="sub">' +
         esc(th.contactMasked || "") + " · " + esc(th.topic || "Other") + "</span>" +
         '<div class="sup-chat">' + th.messages.map(supMsgHtml).join("") + "</div>" +
         '<div class="sup-send"><input id="supReply-' + i + '" placeholder="Reply to ' +
@@ -3844,10 +3953,13 @@ var TT = (function () {
         'aria-label="Reply to customer">' +
         '<button class="btn btn-primary" onclick="TTUI.ownerSupportReply(' + i + ')">Reply</button></div></div>';
     }).join("") : '<p class="sub" style="margin-top:8px">No customer support messages for your hotel yet. ' +
-      "When a customer holding your token chats with support, it appears here.</p>";
-    return '<div class="card"><h2>Customer Care inbox</h2>' +
-      '<p class="sub">Support chats from customers holding your token. ' +
-      "Instant auto-replies answer common questions; you can reply here too.</p>" + body + "</div>";
+      "When a customer reports an issue to your hotel, it appears here with a badge.</p>";
+    return '<div class="card"><h2>Customer Care inbox' +
+      (unread ? '<span class="sup-badge" aria-label="' + unread +
+        ' unread support messages">' + unread + "</span>" : "") + "</h2>" +
+      '<p class="sub">Reports routed to your hotel. Reply here and the ' +
+      "customer sees it in Customer Care. Instant auto-replies answer " +
+      "common questions too.</p>" + body + "</div>";
   }
   function ownerSupportContactCard(hotel) {
     return '<div class="card"><h2>Customer Care contact</h2>' +
@@ -4257,7 +4369,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.9.0) ----------------
+  /* ---------------- live multi-phone sync (v5.10.0) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -4292,7 +4404,7 @@ var TT = (function () {
     mode: liveForcedDemo() ? "demo" : "connecting",
     apiBase: liveApiBase(),
     hotelDetails: {}, myDetails: {}, bill: {}, receipt: null,
-    support: null, ownerSupport: null,
+    support: null, supportThreads: null, ownerSupport: null,
     failures: 0, syncing: false, connectingSince: Date.now(),
     lastStatuses: {}, everLive: false
   };
@@ -4342,7 +4454,8 @@ var TT = (function () {
     try { state = TT.migrateState(JSON.parse(lsGet(LS_KEY)), Date.now()); }
     catch (e) { state = TT.seedState(Date.now()); }
     live.hotelDetails = {}; live.myDetails = {}; live.bill = {};
-    live.receipt = null; live.lastStatuses = {}; live.support = null; live.ownerSupport = null;
+    live.receipt = null; live.lastStatuses = {}; live.support = null;
+      live.supportThreads = null; live.ownerSupport = null; lastOwnerUnread = null;
   }
   function applySync(data) {
     var wasLive = live.mode === "live";
@@ -4394,6 +4507,7 @@ var TT = (function () {
           " released · Table " + newReceipt.tableNo + " is free.");
       live.receipt = newReceipt;
       if (data.customer.support) live.support = data.customer.support;
+      if (data.customer.supportThreads) live.supportThreads = data.customer.supportThreads;
     }
     if (data.reactivated && data.reactivated.length && sessions.customer)
       data.reactivated.forEach(function (x) {
@@ -4418,6 +4532,13 @@ var TT = (function () {
       });
       if (idx >= 0) state.hotels[idx] = oh; else state.hotels.push(oh);
       live.ownerSupport = data.owner.supportThreads || [];
+      var unreadNow = live.ownerSupport.reduce(function (n, th) {
+        return n + (th.ownerUnread || 0); }, 0);
+      if (lastOwnerUnread !== null && unreadNow > lastOwnerUnread &&
+          session && session.role === "owner")
+        alerts.push({ support: true, title: "Customer Care report",
+          message: "New support report for your hotel — open Customer Care inbox to reply." });
+      lastOwnerUnread = unreadNow;
     }
     if (data.ownerAuthExpired && sessions.owner) {
       sessions.owner = null;
@@ -4453,6 +4574,7 @@ var TT = (function () {
     updateModeChip();
     render({ preserveInputs: true, background: true });
     alerts.forEach(function (a) {
+      if (a.support) { firePhoneAlert(a.title, a.message); return; }
       lastCalledIds[a.entry.id] = true;
       var b = document.getElementById("calledBanner-" + a.hotel.id);
       if (b) { b.innerHTML = "<b>" + esc(a.alert.title) + "</b><br>" +
@@ -4603,7 +4725,7 @@ var TT = (function () {
       if (el.value !== d) el.value = d;
     },
     /* Owner register/forgot contact field keyboard (customer login uses
-       the Mobile|Email toggle instead, v5.9.0): starts as email
+       the Mobile|Email toggle instead, v5.10.0): starts as email
        keyboard; first digit/+ switches once to tel pad. */
     contactInput: function (el) {
       if (!el) return;
@@ -4652,18 +4774,32 @@ var TT = (function () {
       var el = document.getElementById("supportInput");
       if (el) el.focus({ preventScroll: true });
     },
+    supportHotel: function (id) {
+      supportHotelId = id || null; touch();
+      render({ preserveInputs: true });
+    },
     supportSend: function () {
       touch();
       var input = document.getElementById("supportInput");
       var text = input ? input.value.trim() : "";
+      var choice = supportHotelChoice();
+      if (!choice.hotelId) {
+        var sel = document.getElementById("supportHotel");
+        if (sel) sel.focus({ preventScroll: true });
+        return toast("Please choose the hotel for this report first.");
+      }
       if (!text) return toast("Type a message first.");
       if (input) input.value = "";
       supportTyping = true;
       if (live.mode === "live") {
         render({ preserveInputs: true });
-        return api("/api/support/send", { topic: supportTopic, text: text })
+        return api("/api/support/send", { topic: supportTopic, text: text,
+            hotelId: choice.hotelId })
           .then(function (r) {
-            if (r.thread) live.support = r.thread;
+            if (r.thread) { live.support = r.thread;
+              live.supportThreads = (live.supportThreads || [])
+                .filter(function (t) { return t.hotelId !== r.thread.hotelId; })
+                .concat([r.thread]); }
             return new Promise(function (res) { setTimeout(res, 700); });
           })
           .then(function () { supportTyping = false; return syncNow(); })
@@ -4676,7 +4812,7 @@ var TT = (function () {
       var r = TT.supportSend(state,
         { id: session.customerId, name: session.name,
           contactMasked: session.contactMasked },
-        supportTopic, text, Date.now());
+        supportTopic, text, Date.now(), choice.hotelId);
       if (!r.ok) { supportTyping = false; return toast(r.error); }
       save(); render({ preserveInputs: true });
       setTimeout(function () {
@@ -5483,7 +5619,7 @@ var TT = (function () {
   var shield = document.getElementById("shield");
   function showShield() { shield.classList.add("show"); }
   function hideShield() { shield.classList.remove("show"); }
-  /* v5.9.0 swipe fix: shield ONLY on real backgrounding. The old
+  /* v5.10.0 swipe fix: shield ONLY on real backgrounding. The old
      window blur/focus triggers fired during the iOS edge-swipe /
      app-switch gesture, flashing "Protected" instead of going back
      (My Tokens swipe must land on Home). Blur/focus removed;
