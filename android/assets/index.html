@@ -10,7 +10,7 @@
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <meta name="theme-color" id="themeColorMeta" content="#F5EEE3">
 <script>
-/* Theme before first paint (v5.11.1): System is the default — phone dark
+/* Theme before first paint (v5.11.2): System is the default — phone dark
    mode = app dark, phone light = app light. A saved Light/Dark choice in
    Settings overrides. Runs in <head> so there is no light flash. */
 (function(){try{
@@ -26,7 +26,7 @@
   document.documentElement.dataset.themePref="system";}})();
 </script>
 <style>
-/* Rapid Dine v5.11.1 — light cream-peach wash + deep-green selected
+/* Rapid Dine v5.11.2 — light cream-peach wash + deep-green selected
    pills; dark Midnight Blue-Grey (Srinath chose option 1, 27 Dec
    2026): #0B1220 background, #162033 cards, blue-grey borders and
    mint/green accents, no cream/brown dark tokens. System default.
@@ -68,7 +68,7 @@ html[data-theme="dark"]{color-scheme:dark;
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 :root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-/* v5.11.1 font: the v5.3 preview-3 font maintained on ALL pages —
+/* v5.11.2 font: the v5.3 preview-3 font maintained on ALL pages —
    one family (--font) for body, headings, buttons, inputs, nav,
    owner console and account; weights/sizes from the same scale. */
 body{font-family:var(--font);
@@ -86,11 +86,11 @@ h1,h2,h3,h4,p,span,b,small,label,footer,nav,header,section,div{font-family:var(-
 /* ---------- header: cream, black logo tile, charcoal brand ---------- */
 header.top{position:relative;padding:28px 20px 20px;color:var(--text);overflow:hidden;
   transition:background 1.2s ease;background:transparent}
-/* Festival wash (v5.11.1): warm glow behind the single bright festival
+/* Festival wash (v5.11.2): warm glow behind the single bright festival
    food at the header right edge (below). */
 header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(255,170,40,.38),transparent 65%)}
 html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(56,130,246,.24),transparent 65%)}
-/* Festival food layer (v5.11.1): ONE single major festival food only
+/* Festival food layer (v5.11.2): ONE single major festival food only
    (previous premium cake design for New Year), bright saturated +
    glow halo, clearly visible in BOTH light and dark, header right,
    behind text (z-index 0, pointer-events none). Nothing floating or
@@ -104,7 +104,7 @@ html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(32
   animation:festFoodFloat 4.2s ease-in-out infinite alternate}
 html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 18px rgba(255,170,50,.55)) saturate(1.15)}
 .fest-food svg{display:block;width:100%;height:auto}
-/* v5.11.1: cake ~64px in the reserved fixed slot left of the
+/* v5.11.2: cake ~64px in the reserved fixed slot left of the
    account icon (20px page pad + 40px account + 12px gap = 72px);
    locrow height is fixed so the header never jumps or overlaps. */
 header.top[data-kind="customer"] .fest-food{right:72px;bottom:26px;width:64px;opacity:1}
@@ -297,10 +297,10 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .hchip .hlab{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--muted)}
 .hchip .hval{display:block;margin-top:3px;font-size:18.5px;font-weight:800;color:var(--text);line-height:1.3}
 .hchip.wide{grid-column:1/-1}
-/* v5.11.1: status text BIG, circular red/green dot SMALL (9px) */
+/* v5.11.2: status text BIG, circular red/green dot SMALL (9px) */
 .sdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;display:inline-block}
 
-/* Live Queue Status (v5.11.1, Srinath reference): ticket wait card,
+/* Live Queue Status (v5.11.2, Srinath reference): ticket wait card,
    crowd bars, tables segments, kitchen/waiting chips, owner quote.
    Colours are per-mode vars so dark and light both adapt. */
 .lq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -364,7 +364,7 @@ html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50%
 .stepper input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
 .actions .btn{flex:none;width:100%;min-width:0;box-sizing:border-box}
 
-/* Party furniture seating (v5.11.1): people count -> furniture that
+/* Party furniture seating (v5.11.2): people count -> furniture that
    mirrors how they will sit together. Alpha-cutout image alone,
    merged with the box — no photo rectangle/background scene. */
 .partybox{margin-top:16px}
@@ -485,7 +485,7 @@ html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50%
 .print-grid div{text-align:center;border:1px solid var(--border);border-radius:15px;padding:13px 9px;background:var(--chip)}
 .print-grid b{display:block;font-size:16px;color:var(--text)}
 .print-grid span{font-size:13px;font-weight:800;letter-spacing:.7px;color:var(--mint-text)}
-/* v5.11.1 overflow + order bill */
+/* v5.11.2 overflow + order bill */
 .card{overflow:hidden;min-width:0}img{max-width:100%}
 .hotel-name,.brand h1,.hello,.print-grid b,.alert-banner b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hotelhead .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -553,8 +553,8 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 #shield p{color:var(--muted);font-size:14.5px;max-width:320px;margin:0 auto;line-height:1.6}
 @media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 
-/* v5.11.1 additions: phone field, theme setting, dark polish */
-/* v5.11.1: wash/glows are per-mode vars, one body rule both modes */
+/* v5.11.2 additions: phone field, theme setting, dark polish */
+/* v5.11.2: wash/glows are per-mode vars, one body rule both modes */
 .field input::placeholder,.note-input::placeholder{color:var(--faint)}
 .phone-field{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;min-height:54px}
 .phone-field:focus-within{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
@@ -566,7 +566,7 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 .login-toggle{margin-bottom:16px}
 select{color:var(--text)}
 
-/* v5.11.1: boxless customer header, search, filters, veg badge.
+/* v5.11.2: boxless customer header, search, filters, veg badge.
    Highlighted box separation ONLY for restaurant things (search box,
    filter chips, hotel cards) + bottom nav — never the upper header. */
 .brandline{display:flex;align-items:center;gap:10px}
@@ -625,7 +625,7 @@ select{color:var(--text)}
   background:var(--card);color:var(--text);font-weight:800;font-size:13.5px}
 .tagchips button.on{background:var(--pill);color:var(--on-pill);border-color:var(--pill)}
 
-/* Customer Care support chat (v5.11.1) */
+/* Customer Care support chat (v5.11.2) */
 .support-entry{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px 18px;box-shadow:0 8px 20px var(--shadow);margin-bottom:18px;color:var(--text)}
 .support-entry .se-ic{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mint-text);border:1px solid var(--mint-border)}
 .support-entry b{font-size:16px;display:block}
@@ -660,7 +660,7 @@ select{color:var(--text)}
 .sup-send input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
 .sup-send input::placeholder{color:var(--faint)}
 /* .btn is width:100% app-wide; in the composer Send/Reply must stay
-   a compact fixed width inside the card (v5.11.1 overflow fix). */
+   a compact fixed width inside the card (v5.11.2 overflow fix). */
 .sup-send .btn{flex:0 0 72px;width:72px;box-sizing:border-box;border-radius:999px;min-height:50px;padding:10px 0;font-size:15px}
 .sup-contact{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--hairline);color:var(--text);text-decoration:none}
 .sup-contact b{font-size:14.5px;display:block}
@@ -886,7 +886,7 @@ var TT = (function () {
     acct.pinSalt = null; acct.pinHash = null;
     return { ok: true, customer: publicCustomer(acct) };
   }
-  /* Customer entry (v5.11.1, Srinath's rule): name + mobile number OR
+  /* Customer entry (v5.11.2, Srinath's rule): name + mobile number OR
      Email ID only. NO PIN is asked or set at login — a PIN, if wanted,
      is set later in Settings/Profile after login. A PIN set in Settings
      still protects auto-lock unlock (verifyCustomerPin), but a fresh
@@ -945,7 +945,7 @@ var TT = (function () {
       if (FESTIVALS[i].id === id || FESTIVALS[i].theme === id) return FESTIVALS[i];
     return null;
   }
-  // Festival -> its special rich food shown minimal in the header (v5.11.1).
+  // Festival -> its special rich food shown minimal in the header (v5.11.2).
   var FESTIVAL_FOOD = { newyear: "cake", pongal: "pongal", diwali: "sweets",
     christmas: "plumcake", ramzan: "dates-biryani", bakrid: "biryani",
     onam: "sadya", holi: "gujiya", navratri: "sundal", ugadi: "pachadi",
@@ -1784,12 +1784,12 @@ var TT = (function () {
   }
 
 
-  /* ---- hotel type, cuisine tags, search + filters (v5.11.1) ----
+  /* ---- hotel type, cuisine tags, search + filters (v5.11.2) ----
      Veg/Non-Veg and cuisine tags are public listing facts set by the
      owner (register + console). Table Available / Short Wait read ONLY
      the already-gated visibleDetails object, so a far customer can
      never learn crowd/wait/table numbers through filter results. */
-  /* Party furniture seating (v5.11.1): people count -> furniture that
+  /* Party furniture seating (v5.11.2): people count -> furniture that
      mirrors how they will sit together. 1 bar stool, 2 cafe table,
      3-4 square table, 5-6 dining table, 7-10 family table,
      11-12 extra-long table. */
@@ -2533,7 +2533,7 @@ var TT = (function () {
              autoCalledAlert: ac ? calledAlert(found.hotel, ac) : null };
   }
 
-  /* ---- Customer Care support chat (v5.11.1) ----
+  /* ---- Customer Care support chat (v5.11.2) ----
      One thread per customer PER HOTEL: every report is routed to the
      respective hotel (auto from the customer's token, else the hotel
      the customer chooses) and tagged only to that hotel, so its owner
@@ -2887,7 +2887,7 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* Theme (v5.11.1): Light | Dark | System, System default. Head script
+  /* Theme (v5.11.2): Light | Dark | System, System default. Head script
      applied it before first paint; here we keep it live. */
   var themePref = (document.documentElement.dataset.themePref) ||
     lsGet("tt-theme") || "system";
@@ -2969,7 +2969,7 @@ var TT = (function () {
     [sessions.customer, sessions.owner].forEach(function (sess) {
       if (sess && !sess.lastActive) sess.lastActive = Date.now();
     });
-    // Persistent customer login (v5.11.1): once logged in with name +
+    // Persistent customer login (v5.11.2): once logged in with name +
     // phone/email, the app opens straight to customer home every time.
     // Login (and PIN) is asked again ONLY after explicit Logout. A
     // Settings PIN still auto-locks after 10 min idle while the app
@@ -2985,7 +2985,7 @@ var TT = (function () {
           : TT.maskMobile(sessions.customer.mobile || sessions.customer.customerId);
       sessions.customer.hasPin = !!(acct && acct.pinHash);
       sessions.customer.needsPinSetup = false; // PIN is optional (v4.5.0)
-      sessions.customer.locked = false; // persistent login (v5.11.1)
+      sessions.customer.locked = false; // persistent login (v5.11.2)
     }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
@@ -3070,7 +3070,7 @@ var TT = (function () {
   var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
 
 
-  /* ---------------- festival food header (v5.11.1) ----------------
+  /* ---------------- festival food header (v5.11.2) ----------------
      ONE single major festival food only, bright + glow, visible in
      both modes, header right behind text (pointer-events none).
      Nothing floating/scattered. Shows on login/open within 7 days
@@ -3281,7 +3281,7 @@ var TT = (function () {
         : live.mode === "connecting" ? "Connecting…" : "Demo · single phone") +
       "</span></span>";
   }
-  // Boxless header (v5.11.1): no surrounding box/border on the upper
+  // Boxless header (v5.11.2): no surrounding box/border on the upper
   // header. Customer: brand a little bigger, pin + entered name +
   // saved address, account icon top-right. Festival food stays minimal
   // background, left of the account icon.
@@ -3297,7 +3297,7 @@ var TT = (function () {
       inner.innerHTML =
         '<div class="brandline"><div class="mark small" aria-hidden="true">' +
         LOGO_SVG(30) + '</div><span class="brandname">Rapid Dine</span>' +
-        '<span class="ver">v5.11.1</span>' + modeChipHtml() + "</div>" +
+        '<span class="ver">v5.11.2</span>' + modeChipHtml() + "</div>" +
         '<div class="locrow"><button class="locmain" onclick="TTUI.goTab(\'profile\')" ' +
         'aria-label="Your account">' +
         '<span class="pinwrap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
@@ -3320,7 +3320,7 @@ var TT = (function () {
       '<div class="headright"><span class="shieldchip">' +
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#189E6A"/>' +
       '<path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.11.1</span></div></div>' +
+      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.11.2</span></div></div>' +
       '<p class="hello">' + hello + '</p><p class="hellosub">' + esc(sub) + "</p>";
   }
   function render(opts) {
@@ -3401,7 +3401,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.11.1<br>" +
+    return "<footer>Rapid Dine · v5.11.2<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -3578,7 +3578,7 @@ var TT = (function () {
   }
   // Owner-updated details — rendered only from the gated logic object, so
   // nothing here can appear for a far-away customer.
-  // v5.11.1: small circular status dot; the wording beside it is big.
+  // v5.11.2: small circular status dot; the wording beside it is big.
   function sdot(color) {
     return '<span class="sdot" aria-hidden="true" style="background:' + color + '"></span>';
   }
@@ -4523,7 +4523,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.11.1) ----------------
+  /* ---------------- live multi-phone sync (v5.11.2) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -4879,7 +4879,7 @@ var TT = (function () {
       if (el.value !== d) el.value = d;
     },
     /* Owner register/forgot contact field keyboard (customer login uses
-       the Mobile|Email toggle instead, v5.11.1): starts as email
+       the Mobile|Email toggle instead, v5.11.2): starts as email
        keyboard; first digit/+ switches once to tel pad. */
     contactInput: function (el) {
       if (!el) return;
@@ -5815,7 +5815,7 @@ var TT = (function () {
   var shield = document.getElementById("shield");
   function showShield() { shield.classList.add("show"); }
   function hideShield() { shield.classList.remove("show"); }
-  /* v5.11.1 swipe fix: shield ONLY on real backgrounding. The old
+  /* v5.11.2 swipe fix: shield ONLY on real backgrounding. The old
      window blur/focus triggers fired during the iOS edge-swipe /
      app-switch gesture, flashing "Protected" instead of going back
      (My Tokens swipe must land on Home). Blur/focus removed;
