@@ -1,8 +1,8 @@
-# Rapid Dine — v5.5.0
+# Rapid Dine — v5.6.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026; v5.5.0 party vehicle + swipe fix, preview 5):
+hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026; v5.6.0 party furniture seating, approved furniture preview):
 colour in between black/white — cream-peach gradient wash, deep-green
 selected pills instead of pure black, coral/gold/mint accent chips,
 icons, labels and badges, colourful hotel icon tiles (Pure Veg
@@ -240,6 +240,20 @@ owner phones now share **one queue, tables and alerts**.
   restaurant.
 
 ## Version notes
+
+- **v5.6.0:** **Party furniture seating replaces the vehicle** (Srinath
+  approved furniture preview, 27 Dec 2026). People count shows the
+  furniture they will sit at, alpha-cutout image alone merged with
+  the box (no photo rectangle/background): **1 Bar stool, 2 Café
+  table, 3–4 Square table, 5–6 Dining table, 7–10 Family table,
+  11–12 Extra-long table** (`assets/furniture/*.webp`, ~221 KB;
+  Render allowlist route, GitHub Pages repo assets, bundled in the
+  APK at `android/assets/assets/furniture/`; vehicle images
+  removed). Gentle pop on swap, seating name label, reduced-motion
+  static. **Crowd / serving / tables / kitchen status: wording BIG
+  and bold, circular red/green dot small (9 px)** — applied to the
+  live stat cards and the owner-update rows. APK
+  `rapid-dine-v56.apk`, versionCode 24, installs over v5.5.0.
 
 - **v5.5.0:** **Party vehicle animation only + swipe-back shield fix +
   one font everywhere** (Srinath approved preview 5, 27 Dec 2026).
@@ -551,7 +565,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.5.0 APK (`rapid-dine-v55.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.6.0 APK (`rapid-dine-v56.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 

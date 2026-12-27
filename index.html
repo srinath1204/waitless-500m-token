@@ -10,7 +10,7 @@
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <meta name="theme-color" id="themeColorMeta" content="#F5EEE3">
 <script>
-/* Theme before first paint (v5.5.0): System is the default — phone dark
+/* Theme before first paint (v5.6.0): System is the default — phone dark
    mode = app dark, phone light = app light. A saved Light/Dark choice in
    Settings overrides. Runs in <head> so there is no light flash. */
 (function(){try{
@@ -26,7 +26,7 @@
   document.documentElement.dataset.themePref="system";}})();
 </script>
 <style>
-/* Rapid Dine v5.5.0 — colour in between black/white (Srinath approved
+/* Rapid Dine v5.6.0 — colour in between black/white (Srinath approved
    preview 3, 27 Dec 2026): cream-peach wash, deep-green selected pills
    (not pure black), coral/gold/mint accents; dark warm-brown wash +
    green selected pill. System default. Every token is a literal
@@ -65,7 +65,7 @@ html[data-theme="dark"]{color-scheme:dark;
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 :root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-/* v5.5.0 font: the v5.3 preview-3 font maintained on ALL pages —
+/* v5.6.0 font: the v5.3 preview-3 font maintained on ALL pages —
    one family (--font) for body, headings, buttons, inputs, nav,
    owner console and account; weights/sizes from the same scale. */
 body{font-family:var(--font);
@@ -83,11 +83,11 @@ h1,h2,h3,h4,p,span,b,small,label,footer,nav,header,section,div{font-family:var(-
 /* ---------- header: cream, black logo tile, charcoal brand ---------- */
 header.top{position:relative;padding:28px 20px 20px;color:var(--text);overflow:hidden;
   transition:background 1.2s ease;background:transparent}
-/* Festival wash (v5.5.0): warm glow behind the single bright festival
+/* Festival wash (v5.6.0): warm glow behind the single bright festival
    food at the header right edge (below). */
 header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(255,170,40,.38),transparent 65%)}
 html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(255,160,40,.30),transparent 65%)}
-/* Festival food layer (v5.5.0): ONE single major festival food only
+/* Festival food layer (v5.6.0): ONE single major festival food only
    (previous premium cake design for New Year), bright saturated +
    glow halo, clearly visible in BOTH light and dark, header right,
    behind text (z-index 0, pointer-events none). Nothing floating or
@@ -284,11 +284,14 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .locked b{font-size:14px;display:block;color:var(--text)}
 .locked p{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
 .dots{margin-left:auto;text-align:right;font-size:15px;letter-spacing:3px;color:var(--faint);font-weight:800;flex:0 0 auto}
-.chips{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
-.hchip{flex:1;min-width:96px;display:flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--chip-border);
-  border-radius:15px;padding:11px;font-size:12.5px;font-weight:800;color:var(--text);line-height:1.45}
-.hchip small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
-.hchip svg{flex:0 0 auto}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hchip{background:var(--chip);border:1px solid var(--chip-border);
+  border-radius:16px;padding:13px 14px;color:var(--text);line-height:1.4}
+.hchip .hlab{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--muted)}
+.hchip .hval{display:block;margin-top:3px;font-size:18.5px;font-weight:800;color:var(--text);line-height:1.3}
+.hchip.wide{grid-column:1/-1}
+/* v5.6.0: status text BIG, circular red/green dot SMALL (9px) */
+.sdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;display:inline-block}
 .actions{display:flex;gap:12px;margin-top:16px;align-items:stretch}
 .party{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:18px;padding:5px;background:var(--card)}
 .party button{width:42px;height:46px;border-radius:13px;background:var(--pill);color:var(--on-pill);font-size:19px;font-weight:800}
@@ -301,31 +304,28 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .stepper input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
 .actions .btn{flex:1}
 
-/* Party vehicle (v5.5.0): ONLY the party-people vehicle animates.
-   Crowd/tables/kitchen/token/wait stay wording-only premium cards. */
+/* Party furniture seating (v5.6.0): people count -> furniture that
+   mirrors how they will sit together. Alpha-cutout image alone,
+   merged with the box — no photo rectangle/background scene. */
 .partybox{margin-top:16px}
-.vehstage{position:relative;background:var(--chip);border:1px solid var(--chip-border);
-  border-radius:18px;padding:10px 14px 18px;overflow:hidden;text-align:center}
-.vehstage img{display:block;margin:0 auto;width:min(300px,86%);height:104px;object-fit:contain;
-  animation:vehBounce 1.6s ease-in-out infinite alternate}
-.vehstage img.veh-pop{animation:vehPop .45s cubic-bezier(.2,1.5,.4,1),vehBounce 1.6s .45s ease-in-out infinite alternate}
-.vehroad{position:absolute;left:0;right:0;bottom:8px;height:5px;border-radius:3px;
-  background:repeating-linear-gradient(90deg,var(--dash) 0 26px,transparent 26px 46px);
-  animation:vehRoad .7s linear infinite}
-.vehtag{display:inline-block;margin-top:2px;background:var(--mint);color:var(--mint-text);
-  font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px}
-@keyframes vehBounce{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-@keyframes vehPop{0%{transform:translateX(26px) scale(.92);opacity:.3}100%{transform:translateX(0) scale(1);opacity:1}}
-@keyframes vehRoad{from{background-position-x:0}to{background-position-x:-46px}}
+.seatstage{position:relative;background:transparent;border:1px solid var(--chip-border);
+  border-radius:18px;padding:13px 16px 8px;overflow:hidden}
+.seathead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.seathead b{font-size:15px;font-weight:800;color:var(--muted)}
+.seattag{font-size:15px;font-weight:800;color:var(--mint-text);white-space:nowrap}
+.seatstage img{display:block;margin:2px auto 0;width:min(320px,92%);height:148px;object-fit:contain;
+  filter:drop-shadow(0 10px 10px var(--shadow))}
+.seatstage img.seat-pop{animation:seatPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes seatPop{0%{transform:translateY(8px) scale(.94);opacity:.3}100%{transform:translateY(0) scale(1);opacity:1}}
 @media (prefers-reduced-motion: reduce){
-  .vehstage img,.vehroad{animation:none!important}
+  .seatstage img{animation:none!important}
 }
 
 /* owner */
 .owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}
 .stat{background:var(--chip);border:1px solid var(--chip-border);border-radius:16px;padding:13px 7px;text-align:center}
-.stat b{display:block;font-size:17.5px;color:var(--text);line-height:1.25}
-.stat span{font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.stat b{display:block;font-size:20px;font-weight:800;color:var(--text);line-height:1.25}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .tables-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);
   border:1px solid var(--border);border-radius:17px;padding:14px 16px;margin-bottom:16px}
 .tables-row .ctl{display:flex;align-items:center;gap:11px}
@@ -346,7 +346,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
   font-size:13px;font-weight:700;border-radius:15px;padding:12px 14px;margin:12px 0 4px;line-height:1.55}
 .upd-group{padding:15px 0;border-bottom:1px solid var(--hairline)}
 .upd-group:last-of-type{border-bottom:none}
-.upd-group>b{display:block;font-size:15px;margin-bottom:4px}
+.upd-group>b{display:block;font-size:16.5px;font-weight:800;margin-bottom:4px}
 .upd-group>p{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.55}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{flex:1;min-width:54px;min-height:50px;padding:11px 7px;border-radius:16px;border:1px solid var(--border);
@@ -363,15 +363,17 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .owner-update{margin-top:16px;background:var(--chip);border:1px solid var(--chip-border);
   border-radius:18px;padding:15px}
 .owner-update .ou-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.owner-update .ou-head b{font-size:14px;color:var(--text)}
+.owner-update .ou-head b{font-size:16.5px;font-weight:800;color:var(--text)}
 .owner-update .ou-when{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
-.ou-rows{margin-top:12px;display:grid;gap:8px}
-.ou-row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--text2)}
-.ou-row b{color:var(--text);text-align:right}
+.owner-update .ou-head svg{width:15px;height:15px}
+.ou-rows{margin-top:12px;display:grid;gap:10px}
+.ou-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15.5px;color:var(--text2)}
+.ou-row .olab{display:flex;align-items:center;gap:8px}
+.ou-row b{color:var(--text);text-align:right;font-size:16.5px;font-weight:800}
 .ou-note{margin-top:12px;background:var(--card);border-left:3.5px solid #189E6A;border-radius:10px;
   padding:10px 12px;font-size:14px;color:var(--text);line-height:1.6}
 .token .owner-update{position:relative;z-index:1}
-.statusline{margin-top:14px;display:flex;gap:9px;align-items:center;font-size:13.5px;font-weight:800;
+.statusline{margin-top:14px;display:flex;gap:9px;align-items:center;font-size:15px;font-weight:800;
   border-radius:15px;padding:12px 14px;line-height:1.5}
 .statusline.paused{background:var(--amber-bg);color:var(--amber-text);border:1px solid var(--amber-border)}
 .statusline.closed{background:var(--coral-bg);color:var(--coral-text);border:1px solid var(--coral-border)}
@@ -469,8 +471,8 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 #shield p{color:var(--muted);font-size:14.5px;max-width:320px;margin:0 auto;line-height:1.6}
 @media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 
-/* v5.5.0 additions: phone field, theme setting, dark polish */
-/* v5.5.0: wash/glows are per-mode vars, one body rule both modes */
+/* v5.6.0 additions: phone field, theme setting, dark polish */
+/* v5.6.0: wash/glows are per-mode vars, one body rule both modes */
 .field input::placeholder,.note-input::placeholder{color:var(--faint)}
 .phone-field{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;min-height:54px}
 .phone-field:focus-within{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
@@ -482,7 +484,7 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 .login-toggle{margin-bottom:16px}
 select{color:var(--text)}
 
-/* v5.5.0: boxless customer header, search, filters, veg badge.
+/* v5.6.0: boxless customer header, search, filters, veg badge.
    Highlighted box separation ONLY for restaurant things (search box,
    filter chips, hotel cards) + bottom nav — never the upper header. */
 .brandline{display:flex;align-items:center;gap:10px}
@@ -759,7 +761,7 @@ var TT = (function () {
     acct.pinSalt = null; acct.pinHash = null;
     return { ok: true, customer: publicCustomer(acct) };
   }
-  /* Customer entry (v5.5.0, Srinath's rule): name + mobile number OR
+  /* Customer entry (v5.6.0, Srinath's rule): name + mobile number OR
      Email ID only. NO PIN is asked or set at login — a PIN, if wanted,
      is set later in Settings/Profile after login. A PIN set in Settings
      still protects auto-lock unlock (verifyCustomerPin), but a fresh
@@ -818,7 +820,7 @@ var TT = (function () {
       if (FESTIVALS[i].id === id || FESTIVALS[i].theme === id) return FESTIVALS[i];
     return null;
   }
-  // Festival -> its special rich food shown minimal in the header (v5.5.0).
+  // Festival -> its special rich food shown minimal in the header (v5.6.0).
   var FESTIVAL_FOOD = { newyear: "cake", pongal: "pongal", diwali: "sweets",
     christmas: "plumcake", ramzan: "dates-biryani", bakrid: "biryani",
     onam: "sadya", holi: "gujiya", navratri: "sundal", ugadi: "pachadi",
@@ -1561,25 +1563,27 @@ var TT = (function () {
   }
 
 
-  /* ---- hotel type, cuisine tags, search + filters (v5.5.0) ----
+  /* ---- hotel type, cuisine tags, search + filters (v5.6.0) ----
      Veg/Non-Veg and cuisine tags are public listing facts set by the
      owner (register + console). Table Available / Short Wait read ONLY
      the already-gated visibleDetails object, so a far customer can
      never learn crowd/wait/table numbers through filter results. */
-  /* Party vehicle (v5.5.0): people count -> vehicle, flat animated
-     illustration style (Srinath reference). 1 cycle, 2 bike, 3 auto,
-     4 car, 5+ bus. */
-  var PARTY_VEHICLES = [
-    { max: 1, id: "cycle", label: "Cycle" },
-    { max: 2, id: "bike", label: "Bike" },
-    { max: 3, id: "auto", label: "Auto" },
-    { max: 4, id: "car", label: "Car" },
-    { max: 12, id: "bus", label: "Bus" }];
-  function vehicleForParty(n) {
+  /* Party furniture seating (v5.6.0): people count -> furniture that
+     mirrors how they will sit together. 1 bar stool, 2 cafe table,
+     3-4 square table, 5-6 dining table, 7-10 family table,
+     11-12 extra-long table. */
+  var PARTY_SEATING = [
+    { max: 1, id: "stool", label: "Bar stool" },
+    { max: 2, id: "cafe2", label: "Café table" },
+    { max: 4, id: "square4", label: "Square table" },
+    { max: 6, id: "rect6", label: "Dining table" },
+    { max: 10, id: "family8", label: "Family table" },
+    { max: 12, id: "banquet10", label: "Extra-long table" }];
+  function seatingForParty(n) {
     n = Math.max(1, Math.min(12, parseInt(n, 10) || 1));
-    for (var i = 0; i < PARTY_VEHICLES.length; i++)
-      if (n <= PARTY_VEHICLES[i].max) return PARTY_VEHICLES[i];
-    return PARTY_VEHICLES[PARTY_VEHICLES.length - 1];
+    for (var i = 0; i < PARTY_SEATING.length; i++)
+      if (n <= PARTY_SEATING[i].max) return PARTY_SEATING[i];
+    return PARTY_SEATING[PARTY_SEATING.length - 1];
   }
   var CUISINE_TAGS = ["Biryani", "South Indian", "North Indian", "Chinese"];
   var HOTEL_FILTERS = [
@@ -2471,8 +2475,8 @@ var TT = (function () {
     CUISINE_TAGS: CUISINE_TAGS, HOTEL_FILTERS: HOTEL_FILTERS,
     sanitizeCuisineTags: sanitizeCuisineTags, normalizeHotelMeta: normalizeHotelMeta,
     setHotelMeta: setHotelMeta, hotelMatchesSearch: hotelMatchesSearch,
-    filterHotels: filterHotels, vehicleForParty: vehicleForParty,
-    PARTY_VEHICLES: PARTY_VEHICLES,
+    filterHotels: filterHotels, seatingForParty: seatingForParty,
+    PARTY_SEATING: PARTY_SEATING,
     hotelById: hotelById, activeTokenFor: activeTokenFor,
     bookToken: bookToken, addWalkIn: addWalkIn, callNext: callNext, seatToken: seatToken, missToken: missToken,
     expireCalled: expireCalled, reactivateIfWithin: reactivateIfWithin, checkIn: checkIn,
@@ -2505,7 +2509,7 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* Theme (v5.5.0): Light | Dark | System, System default. Head script
+  /* Theme (v5.6.0): Light | Dark | System, System default. Head script
      applied it before first paint; here we keep it live. */
   var themePref = (document.documentElement.dataset.themePref) ||
     lsGet("tt-theme") || "system";
@@ -2587,7 +2591,7 @@ var TT = (function () {
     [sessions.customer, sessions.owner].forEach(function (sess) {
       if (sess && !sess.lastActive) sess.lastActive = Date.now();
     });
-    // Persistent customer login (v5.5.0): once logged in with name +
+    // Persistent customer login (v5.6.0): once logged in with name +
     // phone/email, the app opens straight to customer home every time.
     // Login (and PIN) is asked again ONLY after explicit Logout. A
     // Settings PIN still auto-locks after 10 min idle while the app
@@ -2603,7 +2607,7 @@ var TT = (function () {
           : TT.maskMobile(sessions.customer.mobile || sessions.customer.customerId);
       sessions.customer.hasPin = !!(acct && acct.pinHash);
       sessions.customer.needsPinSetup = false; // PIN is optional (v4.5.0)
-      sessions.customer.locked = false; // persistent login (v5.5.0)
+      sessions.customer.locked = false; // persistent login (v5.6.0)
     }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
@@ -2687,7 +2691,7 @@ var TT = (function () {
   var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
 
 
-  /* ---------------- festival food header (v5.5.0) ----------------
+  /* ---------------- festival food header (v5.6.0) ----------------
      ONE single major festival food only, bright + glow, visible in
      both modes, header right behind text (pointer-events none).
      Nothing floating/scattered. Shows on login/open within 7 days
@@ -2898,7 +2902,7 @@ var TT = (function () {
         : live.mode === "connecting" ? "Connecting…" : "Demo · single phone") +
       "</span></span>";
   }
-  // Boxless header (v5.5.0): no surrounding box/border on the upper
+  // Boxless header (v5.6.0): no surrounding box/border on the upper
   // header. Customer: brand a little bigger, pin + entered name +
   // saved address, account icon top-right. Festival food stays minimal
   // background, left of the account icon.
@@ -2912,7 +2916,7 @@ var TT = (function () {
       inner.innerHTML =
         '<div class="brandline"><div class="mark small" aria-hidden="true">' +
         LOGO_SVG(30) + '</div><span class="brandname">Rapid Dine</span>' +
-        '<span class="ver">v5.5.0</span>' + modeChipHtml() + "</div>" +
+        '<span class="ver">v5.6.0</span>' + modeChipHtml() + "</div>" +
         '<div class="locrow"><button class="locmain" onclick="TTUI.goTab(\'profile\')" ' +
         'aria-label="Your account and saved address">' +
         '<span class="pinwrap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
@@ -2934,7 +2938,7 @@ var TT = (function () {
       '<div class="headright"><span class="shieldchip">' +
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#189E6A"/>' +
       '<path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.5.0</span></div></div>' +
+      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.6.0</span></div></div>' +
       '<p class="hello">' + hello + '</p><p class="hellosub">' + esc(sub) + "</p>";
   }
   function render(opts) {
@@ -3011,7 +3015,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.5.0<br>" +
+    return "<footer>Rapid Dine · v5.6.0<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -3188,6 +3192,13 @@ var TT = (function () {
   }
   // Owner-updated details — rendered only from the gated logic object, so
   // nothing here can appear for a far-away customer.
+  // v5.6.0: small circular status dot; the wording beside it is big.
+  function sdot(color) {
+    return '<span class="sdot" aria-hidden="true" style="background:' + color + '"></span>';
+  }
+  function crowdDot(crowd) {
+    return crowd === "Low" ? "#189E6A" : crowd === "Medium" ? "#E4573D" : "#C23B26";
+  }
   function ownerUpdateSection(ou) {
     if (!ou || ou.locked) return "";
     var crowdText = ou.crowdStatus + " crowd (auto from tables)";
@@ -3196,9 +3207,12 @@ var TT = (function () {
     return '<div class="owner-update"><div class="ou-head">' + ICON.mega +
       "<b>Owner update</b><span class=\"ou-when\">" + esc(updatedAgoText(ou)) + "</span></div>" +
       '<div class="ou-rows">' +
-      '<div class="ou-row"><span>Crowd now</span><b>' + esc(crowdText) + "</b></div>" +
-      '<div class="ou-row"><span>Tables free</span><b>' + ou.tablesFree + " of " + ou.tablesTotal + "</b></div>" +
-      '<div class="ou-row"><span>Kitchen</span><b>' + esc(delayText) + "</b></div></div>" +
+      '<div class="ou-row"><span class="olab">' + sdot(crowdDot(ou.crowdStatus)) +
+      'Crowd now</span><b>' + esc(crowdText) + "</b></div>" +
+      '<div class="ou-row"><span class="olab">' + sdot(ou.tablesFree > 0 ? "#189E6A" : "#C23B26") +
+      'Tables free</span><b>' + ou.tablesFree + " of " + ou.tablesTotal + "</b></div>" +
+      '<div class="ou-row"><span class="olab">' + sdot(ou.kitchenDelayMins > 0 ? "#C23B26" : "#D9A441") +
+      'Kitchen</span><b>' + esc(delayText) + "</b></div></div>" +
       (ou.note ? '<p class="ou-note">“' + esc(ou.note) + "”</p>" : "") + "</div>";
   }
   function bookingStatusLine(status) {
@@ -3426,11 +3440,19 @@ var TT = (function () {
         (d.bookingStatus === "open" ? " Token booking is open now." : "") + "</p></div>" +
         '<div class="dots">•••</div></div>' + bookingStatusLine(d.bookingStatus);
     } else {
+      var ou = d.ownerUpdate || {};
       h += '<div class="chips">' +
-        '<div class="hchip">' + ICON.crowd + "<div>" + esc(d.crowd) + " crowd<small>" + d.waitingCount +
-        " waiting · " + d.tablesFree + "/" + d.tablesTotal + " tables free</small></div></div>" +
-        '<div class="hchip">' + ICON.ticketCoral + "<div>" + esc(d.nowServing || "—") + "<small>Now serving</small></div></div>" +
-        '<div class="hchip">' + ICON.clock + "<div>~" + d.estWaitMins + " min<small>Waiting time</small></div></div></div>" +
+        '<div class="hchip"><span class="hlab">' + sdot(crowdDot(d.crowd)) + esc(d.crowd) +
+        ' crowd</span><span class="hval">' + d.waitingCount + " waiting now</span></div>" +
+        '<div class="hchip"><span class="hlab">' + sdot(d.tablesFree > 0 ? "#189E6A" : "#C23B26") +
+        'Tables free</span><span class="hval">' + d.tablesFree + " of " + d.tablesTotal + " free</span></div>" +
+        '<div class="hchip"><span class="hlab">' + sdot(ou.kitchenDelayMins > 0 ? "#C23B26" : "#D9A441") +
+        'Kitchen</span><span class="hval">' + (ou.kitchenDelayMins > 0
+          ? "+" + ou.kitchenDelayMins + " min delay" : "No kitchen delay") + "</span></div>" +
+        '<div class="hchip"><span class="hlab">' + sdot("#E4573D") +
+        'Now serving</span><span class="hval">' + (d.nowServing ? "Token " + esc(d.nowServing) : "—") + "</span></div>" +
+        '<div class="hchip wide"><span class="hlab">' + sdot("#189E6A") +
+        'Waiting time</span><span class="hval">~' + d.estWaitMins + " min</span></div></div>" +
         ownerUpdateSection(d.ownerUpdate) + bookingStatusLine(d.bookingStatus);
     }
     if (mine) {
@@ -3441,13 +3463,12 @@ var TT = (function () {
       h += '<div class="actions"><button class="btn btn-ghost" disabled>' +
         (d.bookingStatus === "paused" ? "Booking paused — try again soon" : "Booking closed") + "</button></div>";
     } else {
-      var veh = TT.vehicleForParty(party);
-      h += '<div class="partybox"><div class="vehstage">' +
-        '<img id="veh-' + hotel.id + '" src="assets/vehicles-flat/' + veh.id + '.webp" ' +
-        'alt="' + party + (party === 1 ? " person" : " people") + " — " + veh.label + '">' +
-        '<span class="vehtag" id="vehtag-' + hotel.id + '">' + party +
-        (party === 1 ? " person · " : " people · ") + veh.label + "</span>" +
-        '<div class="vehroad"></div></div>' +
+      var seat = TT.seatingForParty(party);
+      h += '<div class="partybox"><div class="seatstage">' +
+        '<div class="seathead"><b>How many people?</b>' +
+        '<span class="seattag" id="seattag-' + hotel.id + '">' + seat.label + "</span></div>" +
+        '<img id="seat-' + hotel.id + '" src="assets/furniture/' + seat.id + '.webp" ' +
+        'alt="' + party + (party === 1 ? " person" : " people") + " — " + seat.label + '"></div>' +
         '<div class="actions" style="margin-top:12px"><div class="party"><button type="button" onclick="TTUI.party(\'' + hotel.id + '\',-1)" aria-label="Fewer people">−</button>' +
         '<input id="party-' + hotel.id + '" type="number" inputmode="numeric" min="1" max="12" value="' + party + '" ' +
         'aria-label="How many members" oninput="TTUI.partyInput(\'' + hotel.id + '\',this.value)" ' +
@@ -3909,7 +3930,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.5.0) ----------------
+  /* ---------------- live multi-phone sync (v5.6.0) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -4197,18 +4218,18 @@ var TT = (function () {
   }
 
 
-  function updateVehicle(hotelId) {
-    var n = partyChoice[hotelId] || 2, veh = TT.vehicleForParty(n);
-    var img = document.getElementById("veh-" + hotelId);
-    var tag = document.getElementById("vehtag-" + hotelId);
-    if (tag) tag.textContent = n + (n === 1 ? " person · " : " people · ") + veh.label;
+  function updateSeating(hotelId) {
+    var n = partyChoice[hotelId] || 2, seat = TT.seatingForParty(n);
+    var img = document.getElementById("seat-" + hotelId);
+    var tag = document.getElementById("seattag-" + hotelId);
+    if (tag) tag.textContent = seat.label;
     if (!img) return;
-    var src = "assets/vehicles-flat/" + veh.id + ".webp";
-    img.alt = n + (n === 1 ? " person" : " people") + " — " + veh.label;
+    var src = "assets/furniture/" + seat.id + ".webp";
+    img.alt = n + (n === 1 ? " person" : " people") + " — " + seat.label;
     if (img.getAttribute("src") !== src) {
       img.src = src;
-      img.classList.remove("veh-pop"); void img.offsetWidth;
-      img.classList.add("veh-pop");
+      img.classList.remove("seat-pop"); void img.offsetWidth;
+      img.classList.add("seat-pop");
     }
   }
   window.TTUI = {
@@ -4243,7 +4264,7 @@ var TT = (function () {
       if (el.value !== d) el.value = d;
     },
     /* Owner register/forgot contact field keyboard (customer login uses
-       the Mobile|Email toggle instead, v5.5.0): starts as email
+       the Mobile|Email toggle instead, v5.6.0): starts as email
        keyboard; first digit/+ switches once to tel pad. */
     contactInput: function (el) {
       if (!el) return;
@@ -4585,11 +4606,11 @@ var TT = (function () {
       touch();
       var input = document.getElementById("party-" + hotelId);
       if (input) input.value = partyChoice[hotelId]; // in place: no re-render, no scroll jump
-      updateVehicle(hotelId);
+      updateSeating(hotelId);
     },
     partyInput: function (hotelId, value) {
       var n = parseInt(value, 10);
-      if (isFinite(n)) { partyChoice[hotelId] = Math.max(1, Math.min(12, n)); updateVehicle(hotelId); }
+      if (isFinite(n)) { partyChoice[hotelId] = Math.max(1, Math.min(12, n)); updateSeating(hotelId); }
       touch();
     },
     partySet: function (hotelId, value) {
@@ -4598,7 +4619,7 @@ var TT = (function () {
       touch();
       var input = document.getElementById("party-" + hotelId);
       if (input) input.value = partyChoice[hotelId];
-      updateVehicle(hotelId);
+      updateSeating(hotelId);
     },
     book: function (hotelId) {
       touch(); requestAlertPermission();
@@ -5058,7 +5079,7 @@ var TT = (function () {
   var shield = document.getElementById("shield");
   function showShield() { shield.classList.add("show"); }
   function hideShield() { shield.classList.remove("show"); }
-  /* v5.5.0 swipe fix: shield ONLY on real backgrounding. The old
+  /* v5.6.0 swipe fix: shield ONLY on real backgrounding. The old
      window blur/focus triggers fired during the iOS edge-swipe /
      app-switch gesture, flashing "Protected" instead of going back
      (My Tokens swipe must land on Home). Blur/focus removed;
