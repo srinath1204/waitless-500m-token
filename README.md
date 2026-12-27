@@ -1,10 +1,12 @@
-# Rapid Dine — v5.1.2
+# Rapid Dine — v5.2.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Cream design from Srinath's reference screenshot (v5.1.0: warm
-cream pages, ivory cards, black pill tabs, green primary buttons,
-charcoal headings, generous margin/padding and wording distance) with
+hotel. Cream design from Srinath's reference screenshot (warm cream
+pages, ivory cards, black pill tabs, green primary buttons, charcoal
+headings, generous margin/padding) plus a warm **dark/night theme**
+(v5.2.0; **System is the default** — phone dark mode = app dark, phone
+light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
@@ -42,17 +44,15 @@ security.
 7. **Two logins in one app:** Customer login and Hotel Owner login. The
    owner manages their hotel queue — call next, verify code & seat, no-show
    (triggers the reschedule rule), add walk-in tokens, and today's counts.
-   Customer screens are Home / My Tokens / Profile. **Customer entry asks
-   for an Email ID or phone number and name. PIN is optional (v4.5.0)** —
-   "Set PIN (optional)" + confirm only if you type one, or tap **Skip PIN
-   — continue without PIN**. Set it only if you want extra safety. If a
-   PIN is set, returning entry verifies it; if none is set, Email ID /
-   phone alone is enough. Profile can set / change / remove the PIN
-   later; auto-lock asks for a PIN only if one is set. PINs are stored
-   only as salted SHA-256 hashes, wrong PINs lock login for 5 minutes,
-   and the contact is always shown masked (`t•••@gmail.com` /
-   `••••• 43210`). Existing PIN users keep their PIN; nobody is forced
-   to set one.
+   Customer screens are Home / My Tokens / Profile. **Customer login
+   (v5.2.0) is name + Mobile | Email toggle only** (Mobile default, +91
+   prefix, numeric keypad from the first tap, digits only, keyboard
+   never switches mid-typing). **No PIN at login** — a PIN, if wanted,
+   is set later in **Settings** (Profile) and then protects auto-lock
+   unlock only; a fresh login never asks for it. PINs are stored only
+   as salted SHA-256 hashes, wrong unlock PINs lock for 5 minutes, and
+   the contact is always shown masked (`t•••@gmail.com` /
+   `••••• 43210`).
 8. **One active token per hotel.** Book tokens at many hotels together
    without cancelling; a second token at the *same* hotel is blocked.
    My Tokens lists every token with its own status, hold countdown,
@@ -142,26 +142,24 @@ security.
     (demo)** in the console to test the exact webhook path on one
     device. Cash is unchanged: owner confirms cash received → same
     automatic release/free/call-next.
-15. **Indian festival header (v4.5.0, lively animation v4.6.0).** When an
-    Indian festival is within one week (7 days before through the festival
-    day) — and only then; otherwise the normal premium header shows with
-    no festival elements — the top header gets a festival-tinted premium
-    gradient and real-time moving animation: falling snow/sparks/petals or
-    rising embers across the header background, hanging festival lights
-    along the top edge, flickering diya flames, bursting cracker sparks,
-    twinkling stars, swaying lanterns/sugarcane, spinning sun/flowers,
-    Holi colour puffs (inline SVG + CSS keyframes, transform/opacity
-    only, `prefers-reduced-motion` respected; larger elements at header
-    edges only, never over text/buttons, no banner photos):
-    Christmas Santa/stars/snowflakes, Diwali diya/crackers/lights,
-    Pongal pot/sugarcane/sun, Holi colours, Eid crescent/lantern,
-    Ganesh Chaturthi modak/lamp, Onam flowers/boat, Navratri/Dussehra
-    diya/garba sticks, Raksha Bandhan rakhi, Janmashtami flute/peacock
-    feather, Tamil New Year mango leaves/kolam, Maha Shivaratri
-    lamp/trishul, New Year fireworks. On login/app open it shows, then
-    **fades off after 1 minute (60 seconds)**; Profile has a discreet replay (also 1 minute).
-    Nearest upcoming festival within 7 days wins. **Theme/animation only — no festival name or days text is shown in the header (v4.7.0).**
-
+15. **Indian festival food header (v5.2.0).** Food booking token app,
+    so when an Indian festival is within one week (7 days before
+    through the festival day) — and only then — the header background
+    shows **that festival's special rich food**, very minimal, in the
+    right-edge background cluster only, behind/away from text, with
+    gentle steam + golden glow + slight float (inline SVG + CSS,
+    `prefers-reduced-motion` respected, no banner/photo/cartoon, no
+    lantern/fireworks/diya elements): New Year celebration cake,
+    Pongal sakkarai pongal pot + sugarcane + banana leaf, Diwali
+    laddu/jalebi/mysore pak, Christmas plum cake, Ramzan dates +
+    biryani handi, Bakrid biryani handi, Onam banana-leaf sadya +
+    payasam, Holi gujiya + thandai, Navratri sundal, Ugadi pachadi +
+    mango, Tamil New Year mango pachadi, Ganesh Chaturthi modak,
+    Raksha Bandhan kaju katli/laddu, Independence/Republic tricolour
+    idli/vada/sweet plate. On login/app open it shows, then **fades
+    off after 1 minute (60 seconds)**; Profile replay also 1 minute.
+    Nearest upcoming festival within 7 days wins. **No festival name
+    or days text is shown in the header.**
 16. **Fully automatic token/table flow + table-number alert (v4.7.0).**
     Example: Token 4 finishes and the bill is settled (GPay/Cash, owner
     confirms) → the table frees → **Token 5 is called automatically**
@@ -235,6 +233,23 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Version notes
 
+- **v5.2.0:** **Login toggle + no PIN at login, dark/system theme,
+  festival food header** (Srinath approved preview 27 Dec 2026).
+  Customer login: name + **Mobile | Email** toggle (Mobile default,
+  +91 prefix, `type=tel` numeric keypad from first tap, digits only
+  max 10, no mid-typing keyboard switch); **PIN fields removed from
+  login** — PIN set/change/remove only in Settings/Profile after
+  login, protecting auto-lock unlock; fresh login never asks PIN
+  (server verifies PIN only on `unlock:true`). **Theme Light | Dark
+  (night) | System, System default**, saved on-device, follows phone
+  appearance live, applied before first paint (no light flash), dark
+  palette bg `#14100D` / card `#211A15` / cream text, app-wide CSS
+  variables (header, cards, inputs, pills, bottom nav, owner console,
+  token card, toast, privacy shield). **Festival header = festival's
+  special rich food**, very minimal background right-edge cluster,
+  gentle steam/glow/float; old lantern/fireworks/diya/sparkle elements
+  removed; 7-day window, 1-minute fade, Profile replay, no label.
+  APK `rapid-dine-v52.apk`, versionCode 19, installs over v5.1.2.
 - **v5.1.2:** **Festival header visible on cream theme.** The festival
   wash/elements were too pale on the cream background (reported
   missing): stronger festival-tinted cream gradient wash, saturated
@@ -366,7 +381,7 @@ owner phones now share **one queue, tables and alerts**.
 - **v4.1.0:** Midnight Aubergine & Champagne redesign, screenshot/recording
   block in the APK, hashed hidden owner PINs, check-in codes.
 
-## Security (v5.1.2)
+## Security (v5.2.0)
 
 - **Android app: screenshots, screen recording and the recents thumbnail
   are blocked** (`FLAG_SECURE`, applied before content shows and re-applied
@@ -384,10 +399,13 @@ owner phones now share **one queue, tables and alerts**.
   on the customer's phone. The owner must verify it to seat a customer, so
   a token cannot be faked or taken by someone else. (Seeded walk-in guests
   are seated directly at the counter.)
-- **Customer PIN is optional** (Email ID or phone): if set, salted
-  SHA-256 hash only, confirm-PIN when setting, 5 wrong PINs lock login
-  for 5 minutes in the app and on the server; the server never returns
-  PIN hashes/salts. Owner PINs (registered or generated) are likewise
+- **Customer PIN lives in Settings only** (v5.2.0): login is name +
+  mobile/Email, never a PIN. If a PIN is set in Settings it protects
+  auto-lock unlock (salted SHA-256 hash only, confirm-PIN when
+  setting, 5 wrong unlock PINs lock for 5 minutes in app and server;
+  server verifies PIN only for unlock, never returns hashes/salts).
+  Honest note: because fresh login needs only name + contact, the PIN
+  is a device auto-lock guard, not a login credential. Owner PINs (registered or generated) are likewise
   hash-only and shown once only at generation/reset.
 - **Bill/payment privacy:** bill amount and payment status are visible
   only to that seated customer and the hotel owner — never to far-away
@@ -420,8 +438,8 @@ owner phones now share **one queue, tables and alerts**.
 
 ## Demo logins
 
-- **Customer:** name + Email ID or 10-digit phone number. PIN optional —
-  set one only if you want extra safety, or Skip PIN.
+- **Customer:** name + Mobile (10-digit, +91) or Email ID toggle. No
+  PIN at login; set one later in Settings if you want auto-lock.
 - **Hotel Owner:** demo PINs exist for the 4 seeded hotels and are
   unchanged from the previous version, but they are **not printed here or
   shown in the app** any more. They must be changed before any real use.
@@ -438,7 +456,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.1.2 APK (`rapid-dine-v512.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.2.0 APK (`rapid-dine-v52.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
@@ -547,7 +565,7 @@ hash check and check-in codes cannot drift between app and server.
 - **Android APK:** rebuild with `android/build.sh` (uses the local toolchain
   in `~/workspace/android-build`, same debug keystore as before so it
   installs over the previous version; package `com.srinath.waitless`,
-  versionCode 18, versionName 5.1.2).
+  versionCode 19, versionName 5.2.0).
 
 ## Honest limits
 
