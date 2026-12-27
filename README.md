@@ -1,4 +1,4 @@
-# Rapid Dine — v5.11.0
+# Rapid Dine — v5.11.1
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -16,6 +16,14 @@ light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
+
+## v5.11.1 (27 Dec 2026, bug fix)
+
+Pay button fix: the customer bill button now shows the real amount
+("Pay with GPay ₹580") instead of literal template text. Audited the
+whole app for the same quoted-concatenation bug — this was the only
+instance. Version 5.11.1, versionCode 30, APK
+`rapid-dine-v5111.apk`, installs over v5.11.0.
 
 ## v5.11.0 (27 Dec 2026, approved preview 3)
 
