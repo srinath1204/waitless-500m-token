@@ -34,7 +34,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * Rapid Dine v5.2.0.
+ * Rapid Dine v5.11.2.
  *
  * WebView wrapper with LIVE multi-phone sync: loads the live server
  * (https://tokentable-waitless.onrender.com) first so customer and owner
@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
     private static final int COLOR_YELLOW = Color.parseColor("#189E6A");
 
     private WebView webView;
+    private FrameLayout rootView;
     private LinearLayout splashView;
     private boolean firstLoadDone = false;
     private boolean liveLoadFailed = false;
@@ -96,29 +97,65 @@ public class MainActivity extends Activity {
         // the recents thumbnail. We deliberately do not set
         // excludeFromRecents, so relaunch/multitasking still work normally
         // while the thumbnail itself shows nothing.
-        applySecureFlag();
-        registerCaptureCallback();
-        getWindow().setStatusBarColor(colorBg());
-        getWindow().setNavigationBarColor(colorBg());
+        try { applySecureFlag(); } catch (Throwable ignored) {}
+        try { registerCaptureCallback(); } catch (Throwable ignored) {}
+        try {
+            getWindow().setStatusBarColor(colorBg());
+            getWindow().setNavigationBarColor(colorBg());
+        } catch (Throwable ignored) {}
 
         FrameLayout root = new FrameLayout(this);
+        rootView = root;
         root.setBackgroundColor(colorBg());
 
-        webView = buildWebView();
-        root.addView(webView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        try {
+            webView = buildWebView();
+            root.addView(webView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } catch (Throwable webViewError) {
+            // WebView provider missing/updating must not close the app:
+            // show a clear message instead of crashing on open.
+            webView = null;
+            TextView msg = text("Rapid Dine could not start the in-app browser.\n"
+                    + "Please update Android System WebView / Chrome, then reopen the app.",
+                    16, colorText(), false);
+            msg.setPadding(dp(28), dp(28), dp(28), dp(28));
+            root.addView(msg, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
 
-        splashView = buildSplash();
-        root.addView(splashView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        try {
+            splashView = buildSplash();
+            root.addView(splashView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } catch (Throwable ignored) { splashView = null; }
 
         setContentView(root);
-        createNotificationChannel();
-        requestLocationPermissionIfNeeded();
-        requestNotificationPermissionIfNeeded();
+        try { createNotificationChannel(); } catch (Throwable ignored) {}
+        // Ask for ONE permission set after the first frame, never two
+        // requestPermissions calls back-to-back inside onCreate (some
+        // OEM builds cancel/crash the second request on fresh install).
+        root.postDelayed(new Runnable() {
+            @Override public void run() {
+                try {
+                    if (!hasLocationPermission()) requestLocationPermissionIfNeeded();
+                    else requestNotificationPermissionIfNeeded();
+                } catch (Throwable ignored) {}
+            }
+        }, 600);
 
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        if (webView.getUrl() == null) webView.loadUrl(LIVE_URL);
+        if (webView != null) {
+            try {
+                if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+            } catch (Throwable ignored) {}
+            try {
+                if (webView.getUrl() == null) webView.loadUrl(LIVE_URL);
+            } catch (Throwable ignored) {
+                try { webView.loadUrl(APP_URL); } catch (Throwable ignored2) {}
+            }
+        } else if (splashView != null) {
+            splashView.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -149,9 +186,11 @@ public class MainActivity extends Activity {
         layout.setPadding(dp(36), dp(36), dp(36), dp(36));
 
         ImageView logo = new ImageView(this);
-        int logoId = getResources().getIdentifier(
-                "ic_launcher_foreground", "drawable", getPackageName());
-        if (logoId != 0) logo.setImageResource(logoId);
+        try {
+            int logoId = getResources().getIdentifier(
+                    "ic_launcher_foreground", "drawable", getPackageName());
+            if (logoId != 0) logo.setImageResource(logoId);
+        } catch (Throwable ignored) {}
         // Black rounded logo tile on the cream splash, like the header mark.
         GradientDrawable tile = new GradientDrawable();
         tile.setColor(Color.parseColor("#101214"));
@@ -171,13 +210,16 @@ public class MainActivity extends Activity {
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("Token Booking · v5.2.0", 13, colorMuted(), false);
+        TextView credit = text("Token Booking · v5.11.2", 13, colorMuted(), false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
 
         ProgressBar progress = new ProgressBar(this);
-        progress.getIndeterminateDrawable().setTint(COLOR_YELLOW);
+        try {
+            if (progress.getIndeterminateDrawable() != null)
+                progress.getIndeterminateDrawable().setTint(COLOR_YELLOW);
+        } catch (Throwable ignored) {}
         layout.addView(progress, new LinearLayout.LayoutParams(dp(44), dp(44)));
         return layout;
     }
@@ -229,7 +271,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.2.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.11.2");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -275,11 +317,31 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView v, String url) {
-                CookieManager.getInstance().flush();
+                try { CookieManager.getInstance().flush(); } catch (Throwable ignored) {}
                 if (!firstLoadDone) {
                     firstLoadDone = true;
-                    splashView.setVisibility(View.GONE);
+                    if (splashView != null) splashView.setVisibility(View.GONE);
                 }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView v,
+                    android.webkit.RenderProcessGoneDetail detail) {
+                // Renderer died (OOM / WebView update): Android closes the
+                // whole app unless we handle this. Rebuild the WebView and
+                // reload instead of auto-closing.
+                try {
+                    if (rootView != null) rootView.removeView(v);
+                    try { v.destroy(); } catch (Throwable ignored) {}
+                    webView = buildWebView();
+                    rootView.addView(webView, 0, new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT));
+                    firstLoadDone = false;
+                    liveLoadFailed = false;
+                    webView.loadUrl(APP_URL);
+                } catch (Throwable ignored) {}
+                return true;
             }
         });
         return view;
@@ -371,6 +433,9 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION) {
+            try { requestNotificationPermissionIfNeeded(); } catch (Throwable ignored) {}
+        }
         if (requestCode == REQ_LOCATION && pendingGeoCallback != null) {
             // Denied is fine: the app falls back to its Demo Location simulator.
             pendingGeoCallback.invoke(pendingGeoOrigin, hasLocationPermission(), false);
@@ -387,6 +452,7 @@ public class MainActivity extends Activity {
     }
 
     private void registerCaptureCallback() {
+        try {
         if (Build.VERSION.SDK_INT >= 34) {
             Activity.ScreenCaptureCallback callback =
                     new Activity.ScreenCaptureCallback() {
@@ -400,14 +466,17 @@ public class MainActivity extends Activity {
             screenCaptureCallback = callback;
             registerScreenCaptureCallback(getMainExecutor(), callback);
         }
+        } catch (Throwable ignored) { screenCaptureCallback = null; }
     }
 
     private void unregisterCaptureCallback() {
-        if (Build.VERSION.SDK_INT >= 34 && screenCaptureCallback != null) {
-            unregisterScreenCaptureCallback(
-                    (Activity.ScreenCaptureCallback) screenCaptureCallback);
-            screenCaptureCallback = null;
-        }
+        try {
+            if (Build.VERSION.SDK_INT >= 34 && screenCaptureCallback != null) {
+                unregisterScreenCaptureCallback(
+                        (Activity.ScreenCaptureCallback) screenCaptureCallback);
+            }
+        } catch (Throwable ignored) {}
+        screenCaptureCallback = null;
     }
 
     @Override
@@ -443,16 +512,16 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (webView != null) webView.onPause();
-        CookieManager.getInstance().flush();
+        try { if (webView != null) webView.onPause(); } catch (Throwable ignored) {}
+        try { CookieManager.getInstance().flush(); } catch (Throwable ignored) {}
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        applySecureFlag();
-        if (webView != null) webView.onResume();
+        try { applySecureFlag(); } catch (Throwable ignored) {}
+        try { if (webView != null) webView.onResume(); } catch (Throwable ignored) {}
     }
 
     @Override
