@@ -10,7 +10,7 @@
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <meta name="theme-color" id="themeColorMeta" content="#F5EEE3">
 <script>
-/* Theme before first paint (v5.10.0): System is the default — phone dark
+/* Theme before first paint (v5.11.0): System is the default — phone dark
    mode = app dark, phone light = app light. A saved Light/Dark choice in
    Settings overrides. Runs in <head> so there is no light flash. */
 (function(){try{
@@ -26,7 +26,7 @@
   document.documentElement.dataset.themePref="system";}})();
 </script>
 <style>
-/* Rapid Dine v5.10.0 — light cream-peach wash + deep-green selected
+/* Rapid Dine v5.11.0 — light cream-peach wash + deep-green selected
    pills; dark Midnight Blue-Grey (Srinath chose option 1, 27 Dec
    2026): #0B1220 background, #162033 cards, blue-grey borders and
    mint/green accents, no cream/brown dark tokens. System default.
@@ -68,7 +68,7 @@ html[data-theme="dark"]{color-scheme:dark;
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 :root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-/* v5.10.0 font: the v5.3 preview-3 font maintained on ALL pages —
+/* v5.11.0 font: the v5.3 preview-3 font maintained on ALL pages —
    one family (--font) for body, headings, buttons, inputs, nav,
    owner console and account; weights/sizes from the same scale. */
 body{font-family:var(--font);
@@ -86,11 +86,11 @@ h1,h2,h3,h4,p,span,b,small,label,footer,nav,header,section,div{font-family:var(-
 /* ---------- header: cream, black logo tile, charcoal brand ---------- */
 header.top{position:relative;padding:28px 20px 20px;color:var(--text);overflow:hidden;
   transition:background 1.2s ease;background:transparent}
-/* Festival wash (v5.10.0): warm glow behind the single bright festival
+/* Festival wash (v5.11.0): warm glow behind the single bright festival
    food at the header right edge (below). */
 header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(255,170,40,.38),transparent 65%)}
 html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(320px 190px at 96% 0%,rgba(56,130,246,.24),transparent 65%)}
-/* Festival food layer (v5.10.0): ONE single major festival food only
+/* Festival food layer (v5.11.0): ONE single major festival food only
    (previous premium cake design for New Year), bright saturated +
    glow halo, clearly visible in BOTH light and dark, header right,
    behind text (z-index 0, pointer-events none). Nothing floating or
@@ -104,7 +104,7 @@ html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(32
   animation:festFoodFloat 4.2s ease-in-out infinite alternate}
 html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 18px rgba(255,170,50,.55)) saturate(1.15)}
 .fest-food svg{display:block;width:100%;height:auto}
-/* v5.10.0: cake ~64px in the reserved fixed slot left of the
+/* v5.11.0: cake ~64px in the reserved fixed slot left of the
    account icon (20px page pad + 40px account + 12px gap = 72px);
    locrow height is fixed so the header never jumps or overlaps. */
 header.top[data-kind="customer"] .fest-food{right:72px;bottom:26px;width:64px;opacity:1}
@@ -238,18 +238,18 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 /* my token */
 .token{position:relative;color:var(--text);border:1px solid var(--border);overflow:hidden;padding:24px;background:var(--card)}
 .token .top{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
-.token .top h2{font-size:13px;letter-spacing:2.6px;text-transform:uppercase;color:var(--coral-text);margin:0}
-.live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--mint-text);
+.token .top h2{font-size:13px;letter-spacing:2.6px;text-transform:uppercase;color:var(--coral-text);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--mint-text);
   background:var(--mint);padding:6px 11px;border-radius:999px}
 .live i{width:7px;height:7px;border-radius:50%;background:#189E6A;box-shadow:0 0 0 4px rgba(24,158,106,.20)}
 .live.amber{color:var(--amber-text);background:var(--amber-bg)}
 .live.amber i{background:#E8930C;box-shadow:0 0 0 4px rgba(232,147,12,.20)}
 .live.violet{color:var(--muted);background:var(--chip)}
 .live.violet i{background:var(--faint);box-shadow:0 0 0 4px rgba(185,174,151,.25)}
-.tokennums{display:flex;align-items:flex-end;gap:18px;margin-top:16px;position:relative;z-index:1}
-.bignum{font-size:84px;line-height:.95;font-weight:800;word-break:break-word;color:var(--text);letter-spacing:-1.5px}
-.bignum small{display:block;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:800}
-.tokenstats{margin-left:auto;text-align:right;font-size:13px;color:var(--muted);line-height:1.85;flex:0 0 auto}
+.tokennums{display:flex;align-items:flex-end;gap:18px;min-width:0;margin-top:16px;position:relative;z-index:1}
+.bignum{font-size:clamp(34px,12vw,44px);line-height:1.05;font-weight:800;white-space:nowrap;word-break:normal;color:var(--text);letter-spacing:-1px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bignum small{display:block;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tokenstats{margin-left:auto;text-align:right;font-size:13px;color:var(--muted);line-height:1.85;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tokenstats b{color:var(--text);font-size:15.5px}
 .token .progress{height:8px;border-radius:99px;background:var(--progress);margin-top:18px;position:relative;z-index:1;overflow:hidden}
 .token .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#189E6A,#35C08E);transition:width .5s}
@@ -266,7 +266,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .code span{width:35px;height:44px;display:grid;place-items:center;border-radius:11px;font-size:19px;font-weight:800;color:var(--text);
   background:var(--chip);border:1px solid var(--border)}
 .btn-row{display:flex;gap:12px;margin-top:17px;position:relative;z-index:1}
-.btn-row .btn{flex:1}
+.btn-row .btn{flex:1;min-width:0;width:auto}
 .token .btn-ghost{background:var(--card);border-color:var(--border);color:var(--text)}
 .token .btn-danger{background:var(--coral-bg);color:var(--coral-text)}
 .alert-banner{display:none;background:var(--alert-bg);border:1.5px solid var(--alert-border);border-radius:22px;
@@ -278,8 +278,8 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .sechead{display:flex;align-items:baseline;margin:6px 2px 14px}
 .sechead h2{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.2px}
 .sechead span{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
-.hotelhead{display:flex;gap:13px;align-items:flex-start}
-.hotelhead h3{font-size:20px;font-weight:800;line-height:1.25;color:var(--text)}
+.hotelhead{display:flex;gap:13px;align-items:flex-start;min-width:0}.hotelhead>div{min-width:0}.hotelhead>div:nth-child(2){flex:1;min-width:0}
+.hotelhead h3{font-size:18px;font-weight:800;line-height:1.25;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
 .meta .star{color:var(--amber-text);font-weight:800}
 .dist{margin-left:auto;text-align:center;flex:0 0 auto;background:var(--chip);border:1px solid var(--border);border-radius:16px;padding:9px 11px}
@@ -297,10 +297,10 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .hchip .hlab{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--muted)}
 .hchip .hval{display:block;margin-top:3px;font-size:18.5px;font-weight:800;color:var(--text);line-height:1.3}
 .hchip.wide{grid-column:1/-1}
-/* v5.10.0: status text BIG, circular red/green dot SMALL (9px) */
+/* v5.11.0: status text BIG, circular red/green dot SMALL (9px) */
 .sdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;display:inline-block}
 
-/* Live Queue Status (v5.10.0, Srinath reference): ticket wait card,
+/* Live Queue Status (v5.11.0, Srinath reference): ticket wait card,
    crowd bars, tables segments, kitchen/waiting chips, owner quote.
    Colours are per-mode vars so dark and light both adapt. */
 .lq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -326,7 +326,7 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .wt-stub::before{top:-12px}.wt-stub::after{bottom:-12px}
 .wt-stub .wt-lab{font-size:11.5px}
 .wt-stub .wt-tok{font-size:13px;font-weight:700;color:var(--text)}
-.wt-stub .wt-num{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.4px;line-height:1.1}
+.wt-stub .wt-num{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.4px;line-height:1.1}
 .lq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .lq-card{background:var(--chip);border:1px solid var(--chip-border);border-radius:19px;padding:17px;min-width:0;min-height:98px;overflow:hidden;box-shadow:0 6px 16px var(--shadow)}
 .lq-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
@@ -352,8 +352,8 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .ou-chip.amber{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-border)}
 .ou-chip.red{background:var(--coral-bg);color:var(--coral-text);border-color:var(--coral-border)}
 html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50% 78%,rgba(47,191,131,.12),transparent 70%)}
-.actions{display:flex;gap:12px;margin-top:16px;align-items:stretch}
-.party{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:18px;padding:5px;background:var(--card)}
+.actions{display:flex;flex-direction:column;gap:12px;margin-top:16px;align-items:stretch;min-width:0}
+.party{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border);border-radius:18px;padding:5px;background:var(--card)}
 .party button{width:42px;height:46px;border-radius:13px;background:var(--pill);color:var(--on-pill);font-size:19px;font-weight:800}
 .party span{font-size:13px;font-weight:800;padding:0 5px;white-space:nowrap}
 .party input{width:46px;height:46px;border:1px solid var(--border);border-radius:12px;text-align:center;
@@ -362,9 +362,9 @@ html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50%
 .stepper input{width:64px;height:50px;border:1px solid var(--border);border-radius:14px;text-align:center;
   font-size:19px;font-weight:800;color:var(--text);background:var(--chip);outline:none;padding:0}
 .stepper input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
-.actions .btn{flex:1}
+.actions .btn{flex:none;width:100%;min-width:0;box-sizing:border-box}
 
-/* Party furniture seating (v5.10.0): people count -> furniture that
+/* Party furniture seating (v5.11.0): people count -> furniture that
    mirrors how they will sit together. Alpha-cutout image alone,
    merged with the box — no photo rectangle/background scene. */
 .partybox{margin-top:16px}
@@ -394,7 +394,7 @@ html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50%
 .qrow:last-child{border-bottom:none}
 .qpos{flex:0 0 auto;width:40px;height:40px;border-radius:13px;background:var(--chip);border:1px solid var(--chip-border);color:var(--text);font-weight:800;display:grid;place-items:center;font-size:14px}
 .qpos.called{background:var(--amber-bg);color:var(--amber-text)}.qpos.resched{background:var(--coral-bg);color:var(--coral-text)}
-.qmain{flex:1;min-width:150px}
+.qmain{flex:1;min-width:0}
 .qmain b{font-size:15.5px}.qmain p{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.55}
 .qactions{display:flex;gap:9px;flex-wrap:wrap;flex-basis:100%;padding-left:53px;align-items:center}
 .code-input{width:118px;padding:11px 12px;border:1px solid var(--border);border-radius:14px;font-size:16px;letter-spacing:3px;text-align:center;min-height:46px;background:var(--card)}
@@ -485,6 +485,29 @@ html[data-theme="dark"] .seatstage{background:radial-gradient(300px 150px at 50%
 .print-grid div{text-align:center;border:1px solid var(--border);border-radius:15px;padding:13px 9px;background:var(--chip)}
 .print-grid b{display:block;font-size:16px;color:var(--text)}
 .print-grid span{font-size:13px;font-weight:800;letter-spacing:.7px;color:var(--mint-text)}
+/* v5.11.0 overflow + order bill */
+.card{overflow:hidden;min-width:0}img{max-width:100%}
+.hotel-name,.brand h1,.hello,.print-grid b,.alert-banner b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hotelhead .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hotelhead .vegbadge{margin:6px 0 2px}
+.dist{flex:0 0 auto;min-width:0}
+.qactions .btn,.owner-tools .btn,.tcard .tactions .btn,.scanrow .btn,.utr-row .btn{flex:1 1 140px;min-width:0;width:auto}
+.scan-input,.utr-input,.code-input,.seat-select{min-width:0;box-sizing:border-box}
+.orderbox{flex-basis:100%;width:100%;min-width:0;box-sizing:border-box;background:var(--chip);border:1px solid var(--chip-border);border-radius:17px;padding:14px}
+.orderbox h4{margin:0 0 4px;font-size:16px;color:var(--text)}
+.order-add{display:grid;grid-template-columns:minmax(0,1fr) 64px 84px;gap:8px;margin-top:11px}
+.order-add input,.order-gst input{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--text);font-size:15px;outline:none;min-height:48px}
+.order-add .btn{grid-column:1/-1;width:100%;min-width:0}
+.order-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hairline)}
+.order-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-size:14.5px}
+.order-row small{color:var(--muted);font-weight:700}
+.order-qty{display:flex;align-items:center;gap:6px}.order-qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800}
+.order-total{display:grid;gap:5px;margin-top:12px;font-size:14.5px;color:var(--text2)}
+.order-total div{display:flex;justify-content:space-between;gap:12px;min-width:0}
+.order-total .grand{font-size:17px;font-weight:800;color:var(--text);border-top:1px dashed var(--dash);padding-top:9px}
+.order-gst{display:flex;gap:8px;margin-top:11px;align-items:center}.order-gst input{flex:0 1 110px}.order-gst .btn{flex:1;min-width:0;width:auto}
+.bill-items{margin:12px 0;background:var(--card);border:1px solid var(--chip-border);border-radius:15px;padding:12px 14px}
+@media(max-width:420px){.qactions{padding-left:0}.order-add{grid-template-columns:minmax(0,1fr) 56px 76px}.checkrow{gap:8px}.code span{width:31px}}
 /* profile */
 .profile-head{display:flex;align-items:center;gap:15px}
 .avatar{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:var(--on-pill);font-size:24px;font-weight:800;
@@ -530,8 +553,8 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 #shield p{color:var(--muted);font-size:14.5px;max-width:320px;margin:0 auto;line-height:1.6}
 @media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 
-/* v5.10.0 additions: phone field, theme setting, dark polish */
-/* v5.10.0: wash/glows are per-mode vars, one body rule both modes */
+/* v5.11.0 additions: phone field, theme setting, dark polish */
+/* v5.11.0: wash/glows are per-mode vars, one body rule both modes */
 .field input::placeholder,.note-input::placeholder{color:var(--faint)}
 .phone-field{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;min-height:54px}
 .phone-field:focus-within{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
@@ -543,7 +566,7 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 .login-toggle{margin-bottom:16px}
 select{color:var(--text)}
 
-/* v5.10.0: boxless customer header, search, filters, veg badge.
+/* v5.11.0: boxless customer header, search, filters, veg badge.
    Highlighted box separation ONLY for restaurant things (search box,
    filter chips, hotel cards) + bottom nav — never the upper header. */
 .brandline{display:flex;align-items:center;gap:10px}
@@ -602,7 +625,7 @@ select{color:var(--text)}
   background:var(--card);color:var(--text);font-weight:800;font-size:13.5px}
 .tagchips button.on{background:var(--pill);color:var(--on-pill);border-color:var(--pill)}
 
-/* Customer Care support chat (v5.10.0) */
+/* Customer Care support chat (v5.11.0) */
 .support-entry{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px 18px;box-shadow:0 8px 20px var(--shadow);margin-bottom:18px;color:var(--text)}
 .support-entry .se-ic{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mint-text);border:1px solid var(--mint-border)}
 .support-entry b{font-size:16px;display:block}
@@ -637,7 +660,7 @@ select{color:var(--text)}
 .sup-send input:focus{border-color:#189E6A;box-shadow:0 0 0 3px rgba(24,158,106,.18)}
 .sup-send input::placeholder{color:var(--faint)}
 /* .btn is width:100% app-wide; in the composer Send/Reply must stay
-   a compact fixed width inside the card (v5.10.0 overflow fix). */
+   a compact fixed width inside the card (v5.11.0 overflow fix). */
 .sup-send .btn{flex:0 0 72px;width:72px;box-sizing:border-box;border-radius:999px;min-height:50px;padding:10px 0;font-size:15px}
 .sup-contact{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--hairline);color:var(--text);text-decoration:none}
 .sup-contact b{font-size:14.5px;display:block}
@@ -863,7 +886,7 @@ var TT = (function () {
     acct.pinSalt = null; acct.pinHash = null;
     return { ok: true, customer: publicCustomer(acct) };
   }
-  /* Customer entry (v5.10.0, Srinath's rule): name + mobile number OR
+  /* Customer entry (v5.11.0, Srinath's rule): name + mobile number OR
      Email ID only. NO PIN is asked or set at login — a PIN, if wanted,
      is set later in Settings/Profile after login. A PIN set in Settings
      still protects auto-lock unlock (verifyCustomerPin), but a fresh
@@ -922,7 +945,7 @@ var TT = (function () {
       if (FESTIVALS[i].id === id || FESTIVALS[i].theme === id) return FESTIVALS[i];
     return null;
   }
-  // Festival -> its special rich food shown minimal in the header (v5.10.0).
+  // Festival -> its special rich food shown minimal in the header (v5.11.0).
   var FESTIVAL_FOOD = { newyear: "cake", pongal: "pongal", diwali: "sweets",
     christmas: "plumcake", ramzan: "dates-biryani", bakrid: "biryani",
     onam: "sadya", holi: "gujiya", navratri: "sundal", ugadi: "pachadi",
@@ -1064,13 +1087,95 @@ var TT = (function () {
   function validUpiId(id) {
     return /^[A-Za-z0-9.\-_]{2,}@[A-Za-z][A-Za-z0-9]{1,}$/.test(String(id || "").trim());
   }
+  function round2(n) { return Math.round(Number(n) * 100) / 100; }
   function billOf(entry) {
     if (!entry.bill) entry.bill = { amount: null, status: "none", method: null,
-      setAt: null, paidAt: null, utr: null, tokenRef: null, via: null };
+      setAt: null, paidAt: null, utr: null, tokenRef: null, via: null,
+      items: [], gstPct: null, subtotal: null, gstAmount: null, nextItemId: 1 };
     if (entry.bill.utr === undefined) entry.bill.utr = null;
     if (entry.bill.tokenRef === undefined) entry.bill.tokenRef = null;
     if (entry.bill.via === undefined) entry.bill.via = null;
+    if (!Array.isArray(entry.bill.items)) entry.bill.items = [];
+    if (entry.bill.gstPct === undefined) entry.bill.gstPct = null;
+    if (entry.bill.subtotal === undefined) entry.bill.subtotal = null;
+    if (entry.bill.gstAmount === undefined) entry.bill.gstAmount = null;
+    if (!entry.bill.nextItemId) entry.bill.nextItemId = entry.bill.items.length + 1;
     return entry.bill;
+  }
+  function recalcOrderBill(entry, hotel, now) {
+    var bill = billOf(entry);
+    if (!bill.items.length) {
+      bill.subtotal = null; bill.gstAmount = null;
+      if (bill.status !== "paid") { bill.amount = null; bill.status = "none"; bill.method = null; bill.utr = null; }
+      return bill;
+    }
+    bill.subtotal = round2(bill.items.reduce(function (sum, it) {
+      return sum + Number(it.qty || 0) * Number(it.rate || 0); }, 0));
+    bill.gstAmount = bill.gstPct ? round2(bill.subtotal * bill.gstPct / 100) : 0;
+    bill.amount = round2(bill.subtotal + bill.gstAmount);
+    if (bill.status !== "paid") {
+      bill.status = "due"; bill.method = null; bill.utr = null; bill.intentAt = null;
+    }
+    bill.tokenRef = tokenRefFor(hotel, entry);
+    bill.setAt = now || Date.now();
+    return bill;
+  }
+  function orderEntry(state, hotelId, entryId) {
+    var hotel = hotelById(state, hotelId);
+    if (!hotel) return { ok: false, error: "Hotel not found." };
+    var entry = seatedEntryById(hotel, entryId);
+    if (!entry) return { ok: false, error: "Seated token not found." };
+    if (billOf(entry).status === "paid")
+      return { ok: false, error: "Bill already paid. Order cannot be changed." };
+    return { ok: true, hotel: hotel, entry: entry, bill: billOf(entry) };
+  }
+  function addOrderItem(state, hotelId, entryId, name, qty, rate, now) {
+    var f = orderEntry(state, hotelId, entryId); if (!f.ok) return f;
+    var cleanName = String(name || "").trim().replace(/\s+/g, " ").slice(0, 60);
+    var q = Math.floor(Number(qty)), r = round2(rate);
+    if (!cleanName) return { ok: false, error: "Enter the food name." };
+    if (!isFinite(q) || q < 1 || q > 99) return { ok: false, error: "Quantity must be 1 to 99." };
+    if (!isFinite(r) || r <= 0 || r > 100000) return { ok: false, error: "Enter a valid rate in rupees." };
+    if (f.bill.items.length >= 50) return { ok: false, error: "Order item limit reached." };
+    var item = { id: "i" + (f.bill.nextItemId++), name: cleanName, qty: q, rate: r };
+    f.bill.items.push(item); recalcOrderBill(f.entry, f.hotel, now);
+    return { ok: true, hotel: f.hotel, entry: f.entry, bill: f.bill, item: item };
+  }
+  function updateOrderItemQty(state, hotelId, entryId, itemId, delta, now) {
+    var f = orderEntry(state, hotelId, entryId); if (!f.ok) return f;
+    var item = null;
+    f.bill.items.forEach(function (it) { if (it.id === itemId) item = it; });
+    if (!item) return { ok: false, error: "Order item not found." };
+    var q = item.qty + Math.floor(Number(delta) || 0);
+    if (q < 1 || q > 99) return { ok: false, error: "Quantity must be 1 to 99. Use remove to delete the item." };
+    item.qty = q; recalcOrderBill(f.entry, f.hotel, now);
+    return { ok: true, hotel: f.hotel, entry: f.entry, bill: f.bill, item: item };
+  }
+  function removeOrderItem(state, hotelId, entryId, itemId, now) {
+    var f = orderEntry(state, hotelId, entryId); if (!f.ok) return f;
+    var before = f.bill.items.length;
+    f.bill.items = f.bill.items.filter(function (it) { return it.id !== itemId; });
+    if (f.bill.items.length === before) return { ok: false, error: "Order item not found." };
+    recalcOrderBill(f.entry, f.hotel, now);
+    return { ok: true, hotel: f.hotel, entry: f.entry, bill: f.bill };
+  }
+  function setBillGst(state, hotelId, entryId, gstPct, now) {
+    var f = orderEntry(state, hotelId, entryId); if (!f.ok) return f;
+    if (gstPct === "" || gstPct === null || gstPct === undefined) f.bill.gstPct = null;
+    else {
+      var g = round2(gstPct);
+      if (!isFinite(g) || g < 0 || g > 28) return { ok: false, error: "GST must be blank or 0 to 28%." };
+      f.bill.gstPct = g || null;
+    }
+    recalcOrderBill(f.entry, f.hotel, now);
+    return { ok: true, hotel: f.hotel, entry: f.entry, bill: f.bill };
+  }
+  function receiptBillFields(bill) {
+    return { items: (bill.items || []).map(function (it) {
+        return { id: it.id, name: it.name, qty: it.qty, rate: it.rate,
+          lineTotal: round2(it.qty * it.rate) }; }),
+      subtotal: bill.subtotal, gstPct: bill.gstPct, gstAmount: bill.gstAmount,
+      total: bill.amount };
   }
   // Unique payment reference for one token, carried in the UPI tr field
   // and matched by the payment webhook. Alphanumeric + dashes, <= 35 chars.
@@ -1133,7 +1238,7 @@ var TT = (function () {
       return { ok: false, error: "Please enter the bill amount in rupees (example: 450)." };
     var bill = billOf(entry);
     if (bill.status === "paid") return { ok: false, error: "Bill already paid." };
-    bill.amount = amt; bill.status = "due"; bill.method = null; bill.utr = null;
+    bill.items = []; bill.gstPct = null; bill.subtotal = null; bill.gstAmount = null; bill.amount = amt; bill.status = "due"; bill.method = null; bill.utr = null;
     bill.tokenRef = tokenRefFor(hotel, entry);
     bill.setAt = now || Date.now();
     return { ok: true, hotel: hotel, entry: entry, bill: bill };
@@ -1186,7 +1291,9 @@ var TT = (function () {
     return { ok: true, hotel: hotel, entry: entry, bill: bill, tableNo: tableNo,
       receipt: { customerId: entry.customerId, hotelName: hotel.name, tokenNo: entry.tokenNo, tableNo: tableNo,
         amount: bill.amount, method: bill.method, paidAt: now,
-        utr: bill.utr || null, tokenRef: bill.tokenRef },
+        utr: bill.utr || null, tokenRef: bill.tokenRef,
+        items: receiptBillFields(bill).items, subtotal: bill.subtotal,
+        gstPct: bill.gstPct, gstAmount: bill.gstAmount, total: bill.amount },
       autoCalled: autoCalled ? autoCalled.tokenNo : null,
       autoCalledAlert: autoCalled ? calledAlert(hotel, autoCalled) : null,
       crowd: effectiveCrowd(hotel).label,
@@ -1223,7 +1330,9 @@ var TT = (function () {
           receipt: { customerId: found.entry.customerId, hotelName: found.hotel.name,
             tokenNo: found.entry.tokenNo, tableNo: found.entry.tableNo,
             amount: bill.amount, method: bill.method, paidAt: bill.paidAt,
-            utr: bill.utr || null, tokenRef: bill.tokenRef || ref },
+            utr: bill.utr || null, tokenRef: bill.tokenRef || ref,
+            items: receiptBillFields(bill).items, subtotal: bill.subtotal,
+            gstPct: bill.gstPct, gstAmount: bill.gstAmount, total: bill.amount },
           autoCalled: null, autoCalledAlert: null };
       return { ok: false, code: "amount-mismatch",
         error: "Payment amount does not match the bill for this token." };
@@ -1277,7 +1386,9 @@ var TT = (function () {
             best = { customerId: e.customerId, hotelName: hotel.name,
               tokenNo: e.tokenNo, tableNo: e.tableNo, amount: e.bill.amount,
               method: e.bill.method, paidAt: e.bill.paidAt,
-              utr: e.bill.utr || null, tokenRef: e.bill.tokenRef || tokenRefFor(hotel, e) };
+              utr: e.bill.utr || null, tokenRef: e.bill.tokenRef || tokenRefFor(hotel, e),
+              items: receiptBillFields(e.bill).items, subtotal: e.bill.subtotal,
+              gstPct: e.bill.gstPct, gstAmount: e.bill.gstAmount, total: e.bill.amount };
         }
       });
     });
@@ -1285,7 +1396,9 @@ var TT = (function () {
   }
   function billDetailsFor(hotel, entry) {
     var bill = billOf(entry);
-    return { amount: bill.amount, status: bill.status, method: bill.method,
+    return { amount: bill.amount, total: bill.amount, items: receiptBillFields(bill).items,
+      subtotal: bill.subtotal, gstPct: bill.gstPct, gstAmount: bill.gstAmount,
+      status: bill.status, method: bill.method,
       tokenNo: entry.tokenNo, tableNo: entry.tableNo || null,
       tokenRef: tokenRefFor(hotel, entry), utr: bill.utr || null,
       upiId: validUpiId(hotel && hotel.upiId) ? hotel.upiId : null,
@@ -1671,12 +1784,12 @@ var TT = (function () {
   }
 
 
-  /* ---- hotel type, cuisine tags, search + filters (v5.10.0) ----
+  /* ---- hotel type, cuisine tags, search + filters (v5.11.0) ----
      Veg/Non-Veg and cuisine tags are public listing facts set by the
      owner (register + console). Table Available / Short Wait read ONLY
      the already-gated visibleDetails object, so a far customer can
      never learn crowd/wait/table numbers through filter results. */
-  /* Party furniture seating (v5.10.0): people count -> furniture that
+  /* Party furniture seating (v5.11.0): people count -> furniture that
      mirrors how they will sit together. 1 bar stool, 2 cafe table,
      3-4 square table, 5-6 dining table, 7-10 family table,
      11-12 extra-long table. */
@@ -2420,7 +2533,7 @@ var TT = (function () {
              autoCalledAlert: ac ? calledAlert(found.hotel, ac) : null };
   }
 
-  /* ---- Customer Care support chat (v5.10.0) ----
+  /* ---- Customer Care support chat (v5.11.0) ----
      One thread per customer PER HOTEL: every report is routed to the
      respective hotel (auto from the customer's token, else the hotel
      the customer chooses) and tagged only to that hotel, so its owner
@@ -2698,7 +2811,9 @@ var TT = (function () {
     validUtr: validUtr, paymentWebhook: paymentWebhook,
     simulateGpaySuccess: simulateGpaySuccess, qrMatrix: qrMatrix,
     latestReceiptFor: latestReceiptFor,
-    setHotelUpiId: setHotelUpiId, setBill: setBill,
+    setHotelUpiId: setHotelUpiId, setBill: setBill, addOrderItem: addOrderItem,
+    updateOrderItemQty: updateOrderItemQty, removeOrderItem: removeOrderItem,
+    setBillGst: setBillGst, recalcOrderBill: recalcOrderBill,
     customerPayIntent: customerPayIntent, confirmPayment: confirmPayment,
     billDetailsFor: billDetailsFor,
     FESTIVALS: FESTIVALS, FESTIVAL_WINDOW_DAYS: FESTIVAL_WINDOW_DAYS,
@@ -2772,7 +2887,7 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* Theme (v5.10.0): Light | Dark | System, System default. Head script
+  /* Theme (v5.11.0): Light | Dark | System, System default. Head script
      applied it before first paint; here we keep it live. */
   var themePref = (document.documentElement.dataset.themePref) ||
     lsGet("tt-theme") || "system";
@@ -2854,7 +2969,7 @@ var TT = (function () {
     [sessions.customer, sessions.owner].forEach(function (sess) {
       if (sess && !sess.lastActive) sess.lastActive = Date.now();
     });
-    // Persistent customer login (v5.10.0): once logged in with name +
+    // Persistent customer login (v5.11.0): once logged in with name +
     // phone/email, the app opens straight to customer home every time.
     // Login (and PIN) is asked again ONLY after explicit Logout. A
     // Settings PIN still auto-locks after 10 min idle while the app
@@ -2870,7 +2985,7 @@ var TT = (function () {
           : TT.maskMobile(sessions.customer.mobile || sessions.customer.customerId);
       sessions.customer.hasPin = !!(acct && acct.pinHash);
       sessions.customer.needsPinSetup = false; // PIN is optional (v4.5.0)
-      sessions.customer.locked = false; // persistent login (v5.10.0)
+      sessions.customer.locked = false; // persistent login (v5.11.0)
     }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
@@ -2955,7 +3070,7 @@ var TT = (function () {
   var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
 
 
-  /* ---------------- festival food header (v5.10.0) ----------------
+  /* ---------------- festival food header (v5.11.0) ----------------
      ONE single major festival food only, bright + glow, visible in
      both modes, header right behind text (pointer-events none).
      Nothing floating/scattered. Shows on login/open within 7 days
@@ -3166,7 +3281,7 @@ var TT = (function () {
         : live.mode === "connecting" ? "Connecting…" : "Demo · single phone") +
       "</span></span>";
   }
-  // Boxless header (v5.10.0): no surrounding box/border on the upper
+  // Boxless header (v5.11.0): no surrounding box/border on the upper
   // header. Customer: brand a little bigger, pin + entered name +
   // saved address, account icon top-right. Festival food stays minimal
   // background, left of the account icon.
@@ -3182,7 +3297,7 @@ var TT = (function () {
       inner.innerHTML =
         '<div class="brandline"><div class="mark small" aria-hidden="true">' +
         LOGO_SVG(30) + '</div><span class="brandname">Rapid Dine</span>' +
-        '<span class="ver">v5.10.0</span>' + modeChipHtml() + "</div>" +
+        '<span class="ver">v5.11.0</span>' + modeChipHtml() + "</div>" +
         '<div class="locrow"><button class="locmain" onclick="TTUI.goTab(\'profile\')" ' +
         'aria-label="Your account">' +
         '<span class="pinwrap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
@@ -3205,7 +3320,7 @@ var TT = (function () {
       '<div class="headright"><span class="shieldchip">' +
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#189E6A"/>' +
       '<path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.10.0</span></div></div>' +
+      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.11.0</span></div></div>' +
       '<p class="hello">' + hello + '</p><p class="hellosub">' + esc(sub) + "</p>";
   }
   function render(opts) {
@@ -3286,7 +3401,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.10.0<br>" +
+    return "<footer>Rapid Dine · v5.11.0<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -3463,7 +3578,7 @@ var TT = (function () {
   }
   // Owner-updated details — rendered only from the gated logic object, so
   // nothing here can appear for a far-away customer.
-  // v5.10.0: small circular status dot; the wording beside it is big.
+  // v5.11.0: small circular status dot; the wording beside it is big.
   function sdot(color) {
     return '<span class="sdot" aria-hidden="true" style="background:' + color + '"></span>';
   }
@@ -3514,12 +3629,31 @@ var TT = (function () {
       'aria-label="GPay payment QR for this token"><rect width="' + dim +
       '" height="' + dim + '" fill="#fff"/><path d="' + d + '" fill="#101214"/></svg>';
   }
+  function itemizedBillHtml(bill) {
+    if (!bill.items || !bill.items.length) return "";
+    var rows = bill.items.map(function (it) {
+      return '<div class="order-row"><div><b>' + esc(it.name) + '</b><small>× ' + it.qty +
+        ' · ₹' + esc(it.rate) + '</small></div><span></span><b>₹' +
+        esc(it.lineTotal != null ? it.lineTotal : Math.round(it.qty * it.rate * 100) / 100) + "</b></div>";
+    }).join("");
+    return '<div class="bill-items">' + rows + '<div class="order-total">' +
+      "<div><span>Subtotal</span><b>₹" + esc(bill.subtotal) + "</b></div>" +
+      (bill.gstPct ? "<div><span>GST " + esc(bill.gstPct) + "%</span><b>₹" + esc(bill.gstAmount) + "</b></div>" : "") +
+      '<div class="grand"><span>Total</span><span>₹' + esc(bill.amount) + "</span></div></div></div>";
+  }
   function billCardHtml(hotel, e) {
     var bill = (live.mode === "live" && live.bill[hotel.id]) ||
       TT.billDetailsFor(hotel, e);
-    var h = '<div class="scanbox"><b>Your bill</b>';
+    var h = '<div class="scanbox"><b>Payment QR pass · Table ' + (e.tableNo || "—") + " booked</b>";
     if (!bill.amount) {
-      return h + "<p>Bill will appear here when the hotel sets it. Please ask at the counter if you are ready to pay.</p></div>";
+      var passText = "Rapid Dine Payment Pass\nHotel: " + hotel.name +
+        "\nToken: " + e.tokenNo + "\nTable: " + (e.tableNo || "-") +
+        "\nRef: " + (bill.tokenRef || "");
+      return h + "<p>Table blocked for Token <b>" + esc(e.tokenNo) +
+        "</b>. Owner adds your ordered foods and rates; this QR bill updates automatically. After dining, scan / pay the exact total here.</p>" +
+        '<div class="payqr">' + qrSvg(passText) +
+        '<div class="payqr-cap">Your Payment QR pass<br>Token ' + esc(e.tokenNo) +
+        " · Table " + (e.tableNo || "—") + "<br>Waiting for owner order update</div></div></div>";
     }
     if (bill.status === "paid") {
       return h + "<p><b>Paid · Token released · Table free.</b> Thank you!</p></div>";
@@ -3528,10 +3662,11 @@ var TT = (function () {
       "<div><span>Amount</span><b>₹" + bill.amount + "</b></div>" +
       "<div><span>Token number</span><b>" + esc(bill.tokenNo) + "</b></div>" +
       "<div><span>Table number</span><b>Table " + (bill.tableNo || "—") + "</b></div>" +
-      "<div><span>Hotel UPI ID</span><b>" + esc(bill.upiId || "Not set") + "</b></div></div>";
+      "<div><span>Hotel UPI ID</span><b>" + esc(bill.upiId || "Not set") + "</b></div></div>" +
+      itemizedBillHtml(bill);
     if (bill.upiLink) {
       h += '<div class="payqr">' + qrSvg(bill.upiLink) +
-        '<div class="payqr-cap">Scan with GPay to pay ₹' + bill.amount +
+        '<div class="payqr-cap">Scan to pay exact total ₹' + bill.amount +
         "<br>Token " + esc(bill.tokenNo) + " · Table " + (bill.tableNo || "—") + "</div></div>" +
         "<p>Your token number goes with this payment, so the hotel app knows which table paid. " +
         "After payment is confirmed, your token is released and the table becomes free automatically.</p>";
@@ -3545,7 +3680,7 @@ var TT = (function () {
     h += '<div class="btn-row">' +
       (bill.upiLink
         ? '<a class="btn btn-teal" style="text-decoration:none" href="' + esc(bill.upiLink) +
-          '" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">Pay with GPay</a>'
+          '" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'upi\')">Pay with GPay ₹" + bill.amount + "</a>'
         : '<button class="btn btn-ghost" disabled>GPay not set by hotel</button>') +
       '<button class="btn btn-gold" onclick="TTUI.payIntent(\'' + hotel.id + '\',\'cash\')">Pay Cash at counter</button></div>';
     if (bill.upiLink) {
@@ -3580,6 +3715,7 @@ var TT = (function () {
         " · Table " + esc(lastReceipt.tableNo) +
         (lastReceipt.utr ? " · UTR " + esc(lastReceipt.utr) : "") +
         ".<br><b>Paid · Token released · Table free.</b></p>" +
+        itemizedBillHtml(lastReceipt) +
         '<div class="owner-tools"><button class="btn btn-ghost btn-sm" onclick="TTUI.dismissReceipt()">Done</button></div></section>'
       : "";
     return receipt + TT.tokensFor(state, session.customerId).map(myTokenCard).join("");
@@ -3597,7 +3733,7 @@ var TT = (function () {
       ? (d.alert || TT.calledAlert(hotel, e)) : null;
     var h = '<div class="alert-banner' + (calledAlert ? " show" : "") + '" id="calledBanner-' + hotel.id + '">' +
       (calledAlert ? "<b>" + esc(calledAlert.title) + "</b><br>" + esc(calledAlert.message) : "") + "</div>" +
-      '<section class="card token"><div class="top">' + ICON.ticketGold + "<h2>My token · " + esc(hotel.name) + "</h2>" + chip + "</div>" +
+      '<section class="card token"><div class="top">' + ICON.ticketGold + '<h2 class="hotel-name" title="' + esc(hotel.name) + '">My token · ' + esc(hotel.name) + "</h2>" + chip + "</div>" +
       '<div class="tokennums"><div class="bignum"><small>Your token · ' + esc(hotel.name) + "</small>" + esc(e.tokenNo) + "</div>";
     if (e.status === "seated") {
       h += '<div class="tokenstats">You are seated at<br><b>Table ' + (e.tableNo || "—") + "</b><br>" +
@@ -3699,9 +3835,10 @@ var TT = (function () {
     var veg = hotel.vegType === "pure-veg";
     var h = '<section class="card hotel-card"><div class="hotelhead">' +
       '<div class="tile ' + (veg ? "veg" : "nonveg") + '">' + ICON[HOTEL_ICONS[idx % HOTEL_ICONS.length]] + "</div><div>" +
-      "<h3>" + esc(hotel.name) + '<span class="vegbadge' + (veg ? "" : " nonveg") + '">' +
+      '<h3 class="hotel-name" title="' + esc(hotel.name) + '">' + esc(hotel.name) + '</h3>' +
+      '<span class="vegbadge' + (veg ? "" : " nonveg") + '">' +
       '<span class="vegmark' + (veg ? "" : " nonveg") + '"><i></i></span>' +
-      (veg ? "Pure Veg" : "Non-Veg") + '</span></h3><p class="meta">' + esc(hotel.area) + " · " + esc(hotel.cuisine) +
+      (veg ? "Pure Veg" : "Non-Veg") + '</span><p class="meta">' + esc(hotel.area) + " · " + esc(hotel.cuisine) +
       '<br><span class="star">★ ' + hotel.rating + "</span> · " + esc(hotel.hours) +
       " · ₹" + hotel.priceForTwo + " for two</p></div>" +
       '<div class="dist' + (d.locked ? "" : " near") + '"><b>' + fmtDist(dist) + "</b><span>" +
@@ -4208,14 +4345,31 @@ var TT = (function () {
         var bill = e.status === "seated" ? TT.billOf(e) : null;
         var billHtml = "";
         if (bill) {
-          billHtml = '<div class="qactions">' +
-            '<input class="code-input" style="width:130px;letter-spacing:0" id="bill-' + e.id +
-            '" type="number" inputmode="decimal" min="1" placeholder="Bill ₹" value="' +
-            (bill.amount || "") + '" aria-label="Bill amount for ' + esc(e.tokenNo) + '">' +
-            '<button class="btn btn-gold btn-sm" onclick="TTUI.setBill(\'' + e.id + '\')">Set bill</button>' +
+          var itemsHtml = (bill.items || []).map(function (it) {
+            return '<div class="order-row"><div><b>' + esc(it.name) + '</b><small>₹' + esc(it.rate) +
+              ' each</small></div><div class="order-qty">' +
+              '<button type="button" aria-label="One less ' + esc(it.name) + '" onclick="TTUI.orderQty(\'' + e.id + '\',\'' + it.id + '\',-1)">−</button><b>' + it.qty + '</b>' +
+              '<button type="button" aria-label="One more ' + esc(it.name) + '" onclick="TTUI.orderQty(\'' + e.id + '\',\'' + it.id + '\',1)">+</button>' +
+              '<button type="button" aria-label="Remove ' + esc(it.name) + '" onclick="TTUI.removeOrderItem(\'' + e.id + '\',\'' + it.id + '\')">×</button></div>' +
+              '<b>₹' + Math.round(it.qty * it.rate * 100) / 100 + "</b></div>";
+          }).join("");
+          billHtml = '<div class="orderbox"><h4>Order bill · Table ' + (e.tableNo || "—") +
+            " · Token " + esc(e.tokenNo) + "</h4>" +
+            "<p class=\"sub\">Add ordered foods. Customer Payment QR updates live with items, rates and exact total.</p>" +
+            '<div class="order-add"><input id="order-name-' + e.id + '" placeholder="Food name e.g. Masala Dosa" maxlength="60" autocomplete="off" aria-label="Food name">' +
+            '<input id="order-qty-' + e.id + '" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Quantity">' +
+            '<input id="order-rate-' + e.id + '" type="number" inputmode="decimal" min="1" placeholder="Rate ₹" aria-label="Rate in rupees">' +
+            '<button class="btn btn-gold btn-sm" onclick="TTUI.addOrderItem(\'' + e.id + '\')">Add item</button></div>' +
+            (itemsHtml || '<p class="sub" style="margin-top:10px">No food items added yet.</p>') +
+            (bill.amount ? '<div class="order-total"><div><span>Subtotal</span><b>₹' + esc(bill.subtotal) + "</b></div>" +
+              (bill.gstPct ? "<div><span>GST " + esc(bill.gstPct) + "%</span><b>₹" + esc(bill.gstAmount) + "</b></div>" : "") +
+              '<div class="grand"><span>Total</span><span>₹' + esc(bill.amount) + "</span></div></div>" : "") +
+            '<div class="order-gst"><input id="order-gst-' + e.id + '" type="number" inputmode="decimal" min="0" max="28" placeholder="GST % optional" value="' +
+            (bill.gstPct || "") + '" aria-label="GST percent optional">' +
+            '<button class="btn btn-ghost btn-sm" onclick="TTUI.setBillGst(\'' + e.id + '\')">Save GST</button></div>' +
             (bill.amount
-              ? '<span class="chip-sm ' + (bill.status === "paid" ? "chip-mint" : "chip-amber") + '">' +
-                (bill.status === "due" ? "Bill due ₹" + bill.amount
+              ? '<div style="margin-top:12px"><span class="chip-sm ' + (bill.status === "paid" ? "chip-mint" : "chip-amber") + '">' +
+                (bill.status === "due" ? "Customer QR updated live ✓ · Bill due ₹" + bill.amount
                   : bill.status === "pending-upi" ? "Payment pending verification · GPay ₹" + bill.amount
                   : bill.status === "pending-cash" ? "Payment pending verification · Cash ₹" + bill.amount
                   : "Paid ₹" + bill.amount) + "</span>" +
@@ -4229,11 +4383,11 @@ var TT = (function () {
                     "<br>Payment reference: " + esc(TT.tokenRefFor(hotel, e)) +
                     ". Check this token reference in your GPay / bank credit, then confirm — " +
                     "or connect a payment gateway webhook for fully automatic release.</div>" +
-                    '<button class="btn btn-teal btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'cash\')">Confirm Cash received</button>' +
+                    '<div class="owner-tools"><button class="btn btn-teal btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'cash\')">Confirm Cash received</button>' +
                     '<button class="btn btn-primary btn-sm" onclick="TTUI.confirmPayment(\'' + e.id + '\',\'upi\')">Confirm UPI received</button>' +
-                    '<button class="btn btn-gold btn-sm" onclick="TTUI.simulateGpay(\'' + e.id + '\')">Simulate GPay success (demo)</button>'
-                  : "")
-              : '<span class="sub">Set the bill amount. Customer gets a payment QR with their token number; payment confirmation releases the table automatically.</span>') +
+                    '<button class="btn btn-gold btn-sm" onclick="TTUI.simulateGpay(\'' + e.id + '\')">Simulate GPay success (demo)</button></div>'
+                  : "") + "</div>"
+              : '<p class="sub" style="margin-top:10px">After adding items, customer gets the exact-total payment QR with token and table reference.</p>') +
             "</div>";
         }
         return '<div class="qrow"><div class="qpos">' + (e.status === "seated" ? "✓" : "✕") + "</div>" +
@@ -4261,7 +4415,7 @@ var TT = (function () {
       (pinShownOnce && pinShownOnce.kind === "register"
         ? '<div class="card"><h2>Save your owner PIN</h2>' +
           '<p class="sub">Your owner PIN for <b>' + esc(pinShownOnce.hotelName) + "</b> is</p>" +
-          '<p style="font-size:34px;font-weight:800;letter-spacing:6px;color:var(--text);margin:10px 0">' +
+          '<p style="font-size:clamp(26px,9vw,34px);font-weight:800;letter-spacing:6px;white-space:nowrap;overflow:hidden;color:var(--text);margin:10px 0">' +
           esc(pinShownOnce.pin) + "</p>" +
           '<p class="sub"><b>Save this PIN now. It will not be shown again.</b> ' +
           "Use it to open your owner console.</p>" +
@@ -4369,7 +4523,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.10.0) ----------------
+  /* ---------------- live multi-phone sync (v5.11.0) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -4725,7 +4879,7 @@ var TT = (function () {
       if (el.value !== d) el.value = d;
     },
     /* Owner register/forgot contact field keyboard (customer login uses
-       the Mobile|Email toggle instead, v5.10.0): starts as email
+       the Mobile|Email toggle instead, v5.11.0): starts as email
        keyboard; first digit/+ switches once to tel pad. */
     contactInput: function (el) {
       if (!el) return;
@@ -5319,6 +5473,48 @@ var TT = (function () {
       save(); render();
       toast("Bill ₹" + r.bill.amount + " set for token " + r.entry.tokenNo + ".");
     },
+    addOrderItem: function (entryId) {
+      touch();
+      var name = document.getElementById("order-name-" + entryId);
+      var qty = document.getElementById("order-qty-" + entryId);
+      var rate = document.getElementById("order-rate-" + entryId);
+      var body = { entryId: entryId, action: "add", name: name ? name.value : "",
+        qty: qty ? qty.value : 1, rate: rate ? rate.value : "" };
+      if (live.mode === "live") return liveOwnerAction("/api/owner/order", body,
+        function (r) { return "Item added. Customer QR updated live · Total ₹" + r.bill.amount + "."; });
+      var r = TT.addOrderItem(state, session.hotelId, entryId, body.name, body.qty, body.rate, Date.now());
+      if (!r.ok) return toast(r.error);
+      save(); render(); toast("Item added. Customer QR updated live · Total ₹" + r.bill.amount + ".");
+    },
+    orderQty: function (entryId, itemId, delta) {
+      touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/order",
+        { entryId: entryId, action: "qty", itemId: itemId, delta: delta },
+        function (r) { return "Order updated · Total ₹" + r.bill.amount + "."; });
+      var r = TT.updateOrderItemQty(state, session.hotelId, entryId, itemId, delta, Date.now());
+      if (!r.ok) return toast(r.error);
+      save(); render(); toast("Order updated · Total ₹" + r.bill.amount + ".");
+    },
+    removeOrderItem: function (entryId, itemId) {
+      touch();
+      if (live.mode === "live") return liveOwnerAction("/api/owner/order",
+        { entryId: entryId, action: "remove", itemId: itemId },
+        function (r) { return r.bill.amount ? "Item removed · Total ₹" + r.bill.amount + "." : "Item removed. Bill cleared."; });
+      var r = TT.removeOrderItem(state, session.hotelId, entryId, itemId, Date.now());
+      if (!r.ok) return toast(r.error);
+      save(); render(); toast(r.bill.amount ? "Item removed · Total ₹" + r.bill.amount + "." : "Item removed. Bill cleared.");
+    },
+    setBillGst: function (entryId) {
+      touch();
+      var input = document.getElementById("order-gst-" + entryId);
+      var gst = input ? input.value : "";
+      if (live.mode === "live") return liveOwnerAction("/api/owner/order",
+        { entryId: entryId, action: "gst", gstPct: gst },
+        function (r) { return gst ? "GST saved · Total ₹" + (r.bill.amount || 0) + "." : "GST removed."; });
+      var r = TT.setBillGst(state, session.hotelId, entryId, gst, Date.now());
+      if (!r.ok) return toast(r.error);
+      save(); render(); toast(gst ? "GST saved · Total ₹" + (r.bill.amount || 0) + "." : "GST removed.");
+    },
     confirmPayment: function (entryId, method) {
       touch();
       if (live.mode === "live") return liveOwnerAction(
@@ -5619,7 +5815,7 @@ var TT = (function () {
   var shield = document.getElementById("shield");
   function showShield() { shield.classList.add("show"); }
   function hideShield() { shield.classList.remove("show"); }
-  /* v5.10.0 swipe fix: shield ONLY on real backgrounding. The old
+  /* v5.11.0 swipe fix: shield ONLY on real backgrounding. The old
      window blur/focus triggers fired during the iOS edge-swipe /
      app-switch gesture, flashing "Protected" instead of going back
      (My Tokens swipe must land on Home). Blur/focus removed;
