@@ -1,4 +1,4 @@
-# Rapid Dine — v5.10.0
+# Rapid Dine — v5.11.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -16,6 +16,29 @@ light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
+
+## v5.11.0 (27 Dec 2026, approved preview 3)
+
+Overflow fit: token number (e.g. SB-9) is one line at clamp 44px,
+every hotel name is one line with ellipsis everywhere (cards, My
+Token, support selector, owner console, alerts; full name in title),
+veg badge on its own line, party stepper full row with **Book token**
+full-width below it inside card padding; flex-row buttons use
+min-width:0 so nothing leaves its box on narrow phones.
+
+Payment QR pass + owner order bill: scanning/entering the table
+QR/code blocks the table and the customer gets a **Payment QR pass**
+in My Tokens. The owner adds each ordered food (name, quantity, rate;
+qty +/-, remove; optional GST %, blank = no GST) per seated token;
+subtotal/GST/total calculate automatically and the customer's
+itemized bill + QR sync live with the exact total and token/table
+reference. After dining the customer scans / Pay with GPay or pays
+cash; owner confirmation or a verified gateway webhook marks paid,
+releases the token, frees the table, auto-calls the next token and
+saves an itemized receipt. Order edits are blocked after payment.
+Honest limit: a personal GPay QR alone cannot confirm bank credit —
+owner confirms once, or a UPI gateway webhook makes it fully
+automatic. Camera QR scanning is still table-code entry.
 
 ## v5.10.0 (27 Dec 2026, approved preview 2)
 
