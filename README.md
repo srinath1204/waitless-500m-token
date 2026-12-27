@@ -1,4 +1,4 @@
-# Rapid Dine — v5.2.1
+# Rapid Dine — v5.3.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -44,12 +44,16 @@ security.
 7. **Two logins in one app:** Customer login and Hotel Owner login. The
    owner manages their hotel queue — call next, verify code & seat, no-show
    (triggers the reschedule rule), add walk-in tokens, and today's counts.
-   Customer screens are Home / My Tokens / Profile. **Customer login
+   Customer screens are Home / My Tokens / Account. **Customer login
    (v5.2.0) is name + Mobile | Email toggle only** (Mobile default, +91
    prefix, numeric keypad from the first tap, digits only, keyboard
    never switches mid-typing). **No PIN at login** — a PIN, if wanted,
-   is set later in **Settings** (Profile) and then protects auto-lock
-   unlock only; a fresh login never asks for it. PINs are stored only
+   is set later in **Account Settings** and then protects auto-lock
+   unlock only; a fresh login never asks for it. **Persistent login
+   (v5.3.0):** once logged in, the app opens straight to customer home
+   every time — login/PIN is asked again **only after explicit
+   Logout** (a Settings PIN still auto-locks after 10 minutes idle
+   while the app stays open, never on open/reopen). PINs are stored only
    as salted SHA-256 hashes, wrong unlock PINs lock for 5 minutes, and
    the contact is always shown masked (`t•••@gmail.com` /
    `••••• 43210`).
@@ -232,6 +236,38 @@ owner phones now share **one queue, tables and alerts**.
   restaurant.
 
 ## Version notes
+
+- **v5.3.0:** **Persistent login, reference-style header, search +
+  filters** (Srinath approved preview 3, 27 Dec 2026). Customer
+  session persists on-device: app opens straight to home, login asked
+  again only after Logout; Settings PIN auto-locks only after 10 min
+  idle while open, never on open/reopen. **Boxless upper header**
+  (no surrounding box): Rapid Dine brand a little bigger (38px tile /
+  17px), green pin + customer-entered name + saved address line
+  (device-saved, editable in Account Settings, "Add your address"
+  until set, never hardcoded), account icon top-right → **Account
+  Settings** (account details, saved address, Set PIN, Theme
+  Light|Dark|System, festival replay, Logout; bottom nav
+  Home|My Tokens|Account). Festival food minimal background left of
+  the account icon, 7-day/1-minute/no-label unchanged. **Search box**
+  between header and hotels (name/area/food, clear ×, match count,
+  no-results state, typing never interrupted by sync). **Filter
+  chips** (scrollable, single-select, combine with search): All,
+  Pure Veg, Non-Veg, Booking Open, Table Available, Short Wait,
+  Near Me (distance sort), Top Rated (rating sort), Biryani, South
+  Indian, North Indian, Chinese. Hotel **veg/non-veg field + cuisine
+  tags are owner-settable** (register + owner console), seeded demo
+  Saravana Bhavan/Murugan Idli Pure Veg South Indian, SS Hyderabadi
+  Non-Veg Biryani+North Indian, Junior Kuppanna Non-Veg South
+  Indian; Veg/Non-Veg badge on cards. Table Available/Short Wait use
+  only already-unlocked (near) details — far hotels are hidden with a
+  note, no live numbers leak. **Box highlight/separation only** for
+  restaurant things (search, chips, hotel cards) + bottom nav: dark
+  surface `#33271E` / border `#A67C52`, light ivory / `#D8C6A8`;
+  header has no box. Back button + edge swipe-back + Android back
+  everywhere (back clears search/filter at root home first), closes
+  only at root home. Contrast test: 80 pairs >=4.5 both modes.
+  APK `rapid-dine-v53.apk`, versionCode 21, installs over v5.2.1.
 
 - **v5.2.1:** **Dark-mode invisible-text fix.** Srinath's iPhone photo
   (27 Dec 2026, System/dark) showed the brand title, Protected/LIVE
@@ -470,7 +506,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.2.1 APK (`rapid-dine-v521.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.3.0 APK (`rapid-dine-v53.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 
