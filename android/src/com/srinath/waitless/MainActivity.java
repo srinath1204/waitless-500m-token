@@ -8,6 +8,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -33,7 +34,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * Rapid Dine v5.1.2.
+ * Rapid Dine v5.2.0.
  *
  * WebView wrapper with LIVE multi-phone sync: loads the live server
  * (https://tokentable-waitless.onrender.com) first so customer and owner
@@ -59,10 +60,23 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFICATIONS = 2002;
     private static final String CHANNEL_ID = "token-called";
 
-    private static final int COLOR_BG = Color.parseColor("#F5EEE3");
+    // Light cream / dark night chrome (v5.2.0). The web app theme
+    // defaults to System, so splash + bars follow the phone mode.
+    private boolean nightMode() {
+        return (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+    private int colorBg() {
+        return Color.parseColor(nightMode() ? "#14100D" : "#F5EEE3");
+    }
+    private int colorText() {
+        return Color.parseColor(nightMode() ? "#F5EEE3" : "#1E2226");
+    }
+    private int colorMuted() {
+        return Color.parseColor(nightMode() ? "#BAAEA0" : "#8A8F94");
+    }
     private static final int COLOR_YELLOW = Color.parseColor("#189E6A");
-    private static final int COLOR_CREAM = Color.parseColor("#1E2226");
-    private static final int COLOR_MUTED = Color.parseColor("#8A8F94");
 
     private WebView webView;
     private LinearLayout splashView;
@@ -84,11 +98,11 @@ public class MainActivity extends Activity {
         // while the thumbnail itself shows nothing.
         applySecureFlag();
         registerCaptureCallback();
-        getWindow().setStatusBarColor(COLOR_BG);
-        getWindow().setNavigationBarColor(COLOR_BG);
+        getWindow().setStatusBarColor(colorBg());
+        getWindow().setNavigationBarColor(colorBg());
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(COLOR_BG);
+        root.setBackgroundColor(colorBg());
 
         webView = buildWebView();
         root.addView(webView, new FrameLayout.LayoutParams(
@@ -107,6 +121,17 @@ public class MainActivity extends Activity {
         if (webView.getUrl() == null) webView.loadUrl(LIVE_URL);
     }
 
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Phone dark/light toggled: WebView stays alive (uiMode is in
+        // configChanges) and prefers-color-scheme updates in the page;
+        // just repaint the native chrome to match.
+        getWindow().setStatusBarColor(colorBg());
+        getWindow().setNavigationBarColor(colorBg());
+        if (webView != null) webView.setBackgroundColor(colorBg());
+    }
+
     // ------------------------------------------------------------------ UI
 
     private LinearLayout buildSplash() {
@@ -114,8 +139,13 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#F9F3E8"), Color.parseColor("#F5EEE3"),
-                        Color.parseColor("#EFE3CF")}));
+                nightMode()
+                        ? new int[]{Color.parseColor("#211A15"),
+                                Color.parseColor("#14100D"),
+                                Color.parseColor("#2C231C")}
+                        : new int[]{Color.parseColor("#F9F3E8"),
+                                Color.parseColor("#F5EEE3"),
+                                Color.parseColor("#EFE3CF")}));
         layout.setPadding(dp(36), dp(36), dp(36), dp(36));
 
         ImageView logo = new ImageView(this);
@@ -132,16 +162,16 @@ public class MainActivity extends Activity {
         layout.addView(logo, new LinearLayout.LayoutParams(dp(150), dp(150)));
         layout.addView(spacer(dp(8)));
 
-        TextView title = text("Rapid Dine", 42, COLOR_CREAM, true);
+        TextView title = text("Rapid Dine", 42, colorText(), true);
         layout.addView(title);
         layout.addView(spacer(dp(6)));
 
         TextView tagline = text("Book your table token.\nNo standing in line.", 18,
-                Color.parseColor("#126E4C"), true);
+                Color.parseColor(nightMode() ? "#84E4B6" : "#126E4C"), true);
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("Token Booking · v5.1.2", 13, COLOR_MUTED, false);
+        TextView credit = text("Token Booking · v5.2.0", 13, colorMuted(), false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -177,7 +207,7 @@ public class MainActivity extends Activity {
 
     private WebView buildWebView() {
         WebView view = new WebView(this);
-        view.setBackgroundColor(COLOR_BG);
+        view.setBackgroundColor(colorBg());
 
         WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -199,7 +229,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.1.2");
+        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.2.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
