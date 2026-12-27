@@ -1,4 +1,4 @@
-// Rapid Dine v5.2.1 — zero-dependency Node server.
+// Rapid Dine v5.3.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -27,7 +27,7 @@ const end = html.indexOf("// === QUEUE LOGIC END ===");
 if (start < 0 || end < 0) throw new Error("Queue logic block not found in index.html");
 const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
-const VERSION = "5.2.1";
+const VERSION = "5.3.0";
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
 const customerLocks = {}; // customerId -> { fails, lockedUntil }
@@ -107,7 +107,9 @@ function publicHotel(hotel, distM) {
   // Live details (incl. owner-updated crowd/note/delay/tables) pass through
   // the same near-hotel gate as the app. Only the basic open/paused/closed
   // booking status is public at any distance.
+  TT.normalizeHotelMeta(hotel);
   return { id: hotel.id, name: hotel.name, area: hotel.area, cuisine: hotel.cuisine,
+    vegType: hotel.vegType, cuisineTags: hotel.cuisineTags,
     rating: hotel.rating, priceForTwo: hotel.priceForTwo, hours: hotel.hours,
     lat: hotel.lat, lon: hotel.lon, prefix: hotel.prefix,
     avgServeMins: TT.effectiveServeMins(hotel),
@@ -152,8 +154,10 @@ function ownerHotelSnapshot(hotel, now) {
   const seen = {};
   const queue = TT.activeQueue(hotel).concat(recent).filter((e) =>
     seen[e.id] ? false : (seen[e.id] = true));
+  TT.normalizeHotelMeta(hotel);
   return { id: hotel.id, name: hotel.name, area: hotel.area,
-    cuisine: hotel.cuisine, rating: hotel.rating,
+    cuisine: hotel.cuisine, vegType: hotel.vegType,
+    cuisineTags: hotel.cuisineTags, rating: hotel.rating,
     priceForTwo: hotel.priceForTwo, hours: hotel.hours,
     lat: hotel.lat, lon: hotel.lon, prefix: hotel.prefix,
     avgServeMins: TT.effectiveServeMins(hotel), upiId: hotel.upiId || null,
@@ -352,7 +356,7 @@ const server = http.createServer(async (req, res) => {
       if (!parsed) return json(req, res, 400, { ok: false,
         error: "Please enter a valid Email ID or 10-digit phone number." });
       const acct = TT.customerAccount(state, parsed.id);
-      // v5.2.1: fresh login is name + mobile/Email only, PIN never asked.
+      // v5.3.0: fresh login is name + mobile/Email only, PIN never asked.
       // Only auto-lock UNLOCK (unlock:true) verifies a Settings-set PIN.
       if (body.unlock === true && acct && acct.pinHash) {
         const gate = customerPinGate(parsed.id, body.pin, now);
@@ -386,6 +390,9 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/owner/register") {
       const r0 = TT.registerHotel(state, { name: str(body.name, 60), area: str(body.area, 60),
         contact: str(body.contact, 60), cuisine: str(body.cuisine, 40),
+        vegType: str(body.vegType, 20),
+        cuisineTags: Array.isArray(body.cuisineTags)
+          ? body.cuisineTags.slice(0, 4).map((t) => str(t, 30)) : [],
         pin: body.pin, confirmPin: body.confirmPin, generatePin: body.generatePin === true }, now);
       if (!r0.ok) return json(req, res, 400, r0);
       // generatedPin is returned ONCE to the registering owner only.
@@ -490,6 +497,11 @@ const server = http.createServer(async (req, res) => {
             if (body[k] !== undefined) patch[k] = Number(body[k]);
           });
           if (body.note !== undefined) patch.note = str(body.note, 200);
+          // Public listing facts: Pure Veg / Non-Veg + cuisine tags.
+          if (body.vegType !== undefined) patch.vegType = str(body.vegType, 20);
+          if (body.cuisineTags !== undefined)
+            patch.cuisineTags = Array.isArray(body.cuisineTags)
+              ? body.cuisineTags.slice(0, 4).map((t) => str(t, 30)) : [];
           r = TT.updateOwnerDetails(state, hotel.id, patch, now);
           if (r.ok && patch.autoCall === true) {
             const ac = TT.maybeAutoCall(state, hotel, now);
