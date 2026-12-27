@@ -10,7 +10,7 @@
 <meta name="description" content="Rapid Dine — book your restaurant token from anywhere. Live crowd opens when you reach near the hotel.">
 <meta name="theme-color" id="themeColorMeta" content="#F5EEE3">
 <script>
-/* Theme before first paint (v5.2.1): System is the default — phone dark
+/* Theme before first paint (v5.3.0): System is the default — phone dark
    mode = app dark, phone light = app light. A saved Light/Dark choice in
    Settings overrides. Runs in <head> so there is no light flash. */
 (function(){try{
@@ -26,7 +26,7 @@
   document.documentElement.dataset.themePref="system";}})();
 </script>
 <style>
-/* Rapid Dine v5.2.1 — cream light theme (Srinath's reference) + warm
+/* Rapid Dine v5.3.0 — cream light theme (Srinath's reference) + warm
    dark/night theme, System default. All colours are CSS variables so
    Light / Dark / System switch app-wide. Light tokens: bg var(--bg),
    card var(--card), border var(--border), chip var(--chip), charcoal var(--text), grey
@@ -34,8 +34,8 @@
    #F2654C. Dark tokens: bg #14100D, card #211A15, border #3E3228,
    chip #2C231C, cream text var(--bg), secondary #BAAEA0, green #189E6A,
    mint #173E2F/#84E4B6, cream pill with dark text. */
-/* v5.2.1 contrast fix: every token below is a literal per-mode value.
-   (v5.2.1 shipped self-referential vars like --text:var(--text) and dark
+/* v5.3.0 contrast fix: every token below is a literal per-mode value.
+   (v5.3.0 shipped self-referential vars like --text:var(--text) and dark
    --text:var(--bg), which made headings/pills black-on-dark.) */
 :root{color-scheme:light;
   --bg:#F5EEE3;--card:#FFFCF6;--border:#E8DDCB;--chip:#FAF4E9;
@@ -48,7 +48,8 @@
   --progress:#E8DDCB;--footer:#5F686E;--nav-bg:rgba(255,252,246,.97);
   --alert-bg:linear-gradient(135deg,#E7F3EE,#FDF0DC);--alert-border:#E8C98A;
   --alert-text:#6B4A08;--tcard-free:#EAF5F0;--tcard-occ:#FDF0DC;
-  --shadow:rgba(90,70,40,.10);--shadow2:rgba(90,70,40,.16)}
+  --shadow:rgba(90,70,40,.10);--shadow2:rgba(90,70,40,.16);
+  --rest-card:#FFFCF6;--rest-border:#D8C6A8}
 html[data-theme="dark"]{color-scheme:dark;
   --bg:#14100D;--card:#211A15;--border:#3E3228;--chip:#2C231C;
   --text:#F5EEE3;--text2:#D8CCBC;--muted:#BAAEA0;--faint:#A8947C;
@@ -60,7 +61,8 @@ html[data-theme="dark"]{color-scheme:dark;
   --progress:#33291F;--footer:#A8947C;--nav-bg:rgba(33,26,21,.97);
   --alert-bg:linear-gradient(135deg,#173E2F,#3A2A14);--alert-border:#5A431F;
   --alert-text:#F5CD82;--tcard-free:#16281F;--tcard-occ:#2E2113;
-  --shadow:rgba(0,0,0,.35);--shadow2:rgba(0,0,0,.45)}
+  --shadow:rgba(0,0,0,.35);--shadow2:rgba(0,0,0,.45);
+  --rest-card:#33271E;--rest-border:#A67C52}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -76,11 +78,11 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 /* ---------- header: cream, black logo tile, charcoal brand ---------- */
 header.top{position:relative;padding:28px 20px 20px;color:var(--text);overflow:hidden;
   transition:background 1.2s ease;background:transparent}
-/* Festival wash (v5.2.1): very soft tint only — the festival's special
+/* Festival wash (v5.3.0): very soft tint only — the festival's special
    food sits minimal in the header background right edge (below). */
 header.top[class*="fest-"]{background:radial-gradient(300px 170px at 96% 0%,rgba(255,183,71,.30),transparent 65%)}
 html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(300px 170px at 96% 0%,rgba(255,170,60,.22),transparent 65%)}
-/* Festival food layer (v5.2.1): that festival's special rich food,
+/* Festival food layer (v5.3.0): that festival's special rich food,
    very minimal, background right-edge cluster only, behind text
    (z-index 0, pointer-events none). Gentle steam + glow + float.
    Shows ONLY within one week of a festival, 1 minute, then fades. */
@@ -92,6 +94,7 @@ html[data-theme="dark"] header.top[class*="fest-"]{background:radial-gradient(30
   animation:festFoodFloat 4.2s ease-in-out infinite alternate}
 html[data-theme="dark"] .fest-food{filter:drop-shadow(0 0 14px rgba(255,180,80,.35))}
 .fest-food svg{display:block;width:100%;height:auto}
+header.top[data-kind="customer"] .fest-food{right:62px;bottom:-14px;width:94px;opacity:.85}
 .fest-glow{animation:festGlowPulse 2.6s ease-in-out infinite alternate;transform-origin:60px 52px}
 .fest-steam path{animation:festSteamRise 2.8s ease-in-out infinite}
 .fest-steam .fs2{animation-delay:.7s}.fest-steam .fs3{animation-delay:1.4s}
@@ -398,8 +401,8 @@ input[type=range]{width:100%;accent-color:#189E6A;height:40px}
 .sec-list li:last-child{border-bottom:none}
 footer{text-align:center;color:var(--footer);font-size:12.5px;margin-top:26px;line-height:1.75}
 /* bottom nav */
-nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;background:var(--nav-bg);
-  backdrop-filter:blur(10px);border-top:1px solid var(--border);box-shadow:0 -10px 26px var(--shadow)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;background:var(--rest-card);
+  backdrop-filter:blur(10px);border-top:2px solid var(--rest-border);box-shadow:0 -10px 26px var(--shadow)}
 nav.bottom.show{display:block}
 .nav-inner{max-width:560px;margin:0 auto;display:flex;padding:10px 26px calc(16px + env(safe-area-inset-bottom))}
 nav.bottom button{flex:1;text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;min-height:54px;position:relative}
@@ -433,7 +436,7 @@ nav.bottom button.on .navtile{background:var(--mint);color:var(--mint-text)}
 #shield p{color:var(--muted);font-size:14.5px;max-width:320px;margin:0 auto;line-height:1.6}
 @media print{body>*{display:none!important}#shield{display:grid!important;position:static}}
 
-/* v5.2.1 additions: phone field, theme setting, dark polish */
+/* v5.3.0 additions: phone field, theme setting, dark polish */
 html[data-theme="dark"] body{background:radial-gradient(560px 320px at 112% -4%,rgba(255,180,80,.10),transparent 62%),radial-gradient(520px 340px at -14% 22%,rgba(24,158,106,.10),transparent 62%),var(--bg)}
 .field input::placeholder,.note-input::placeholder{color:var(--faint)}
 .phone-field{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;min-height:54px}
@@ -445,48 +448,68 @@ html[data-theme="dark"] body{background:radial-gradient(560px 320px at 112% -4%,
 .theme-seg button.on{background:var(--pill);color:var(--on-pill);box-shadow:0 8px 18px rgba(16,18,20,.22)}
 .login-toggle{margin-bottom:16px}
 select{color:var(--text)}
+
+/* v5.3.0: boxless customer header, search, filters, veg badge.
+   Highlighted box separation ONLY for restaurant things (search box,
+   filter chips, hotel cards) + bottom nav — never the upper header. */
+.brandline{display:flex;align-items:center;gap:10px}
+.mark.small{width:38px;height:38px;border-radius:12px}
+.brandname{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.2px}
+.brandline .ver{margin-left:2px}
+.brandline .modechip{margin-left:auto}
+.locrow{display:flex;align-items:center;gap:12px;margin-top:16px}
+.locmain{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;flex:1;min-height:48px}
+.locmain .pinwrap{flex:0 0 auto;display:grid;place-items:center}
+.locmain .loctext{min-width:0}
+.locmain b{display:flex;align-items:center;gap:5px;font-size:18px;font-weight:800;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locmain small{display:block;font-size:13px;color:var(--muted);margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.accountbtn{margin-left:auto;flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;background:var(--card);border:1px solid var(--border);
+  color:var(--text);box-shadow:0 6px 16px var(--shadow)}
+.searchbox{display:flex;align-items:center;gap:10px;background:var(--rest-card);
+  border:2px solid var(--rest-border);border-radius:19px;padding:0 8px 0 16px;min-height:56px;
+  box-shadow:0 8px 20px var(--shadow);margin-bottom:12px}
+.searchbox svg{flex:0 0 auto;color:var(--muted)}
+.searchbox input{flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font-size:16px;color:var(--text);min-height:52px}
+.searchbox input::placeholder{color:var(--faint)}
+.searchclear{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:var(--chip);color:var(--text);font-size:17px;font-weight:800}
+.filters{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.filter-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:42px;
+  padding:9px 15px;border-radius:999px;background:var(--rest-card);
+  border:2px solid var(--rest-border);color:var(--text);font-size:13.5px;font-weight:800;
+  box-shadow:0 5px 14px var(--shadow)}
+.filter-chip.on{background:var(--pill);color:var(--on-pill);border-color:var(--pill)}
+.filter-chip.on.veg{background:#0F6B47;color:#fff;border-color:#0F6B47}
+.filter-chip.on.nonveg{background:#C23B26;color:#fff;border-color:#C23B26}
+.vegmark{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:4px;
+  border:2px solid #189E6A;flex:0 0 auto;background:var(--card)}
+.vegmark i{width:8px;height:8px;border-radius:50%;background:#189E6A;display:block}
+.vegmark.nonveg{border-color:#C23B26}.vegmark.nonveg i{background:#C23B26}
+.filter-chip.on .vegmark{background:#fff}
+.vegbadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
+  padding:4px 10px 4px 6px;border-radius:999px;background:var(--mint);color:var(--mint-text);
+  vertical-align:middle;margin-left:7px}
+.vegbadge.nonveg{background:var(--coral-bg);color:var(--coral-text)}
+.card.hotel-card{background:var(--rest-card);border:2px solid var(--rest-border);
+  box-shadow:0 10px 24px var(--shadow),0 0 0 1px var(--shadow)}
+.searchcount{font-size:13px;color:var(--muted);font-weight:700;margin:0 2px 12px;line-height:1.55}
+.acct-title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.acct-title h2{font-size:23px;font-weight:800;color:var(--text);letter-spacing:-.2px}
+.acct-title .backbtn{margin-bottom:0}
+.tagchips{display:flex;gap:8px;flex-wrap:wrap}
+.tagchips button{min-height:46px;padding:10px 15px;border-radius:999px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-weight:800;font-size:13.5px}
+.tagchips button.on{background:var(--pill);color:var(--on-pill);border-color:var(--pill)}
 </style>
 </head>
 <body>
-<header class="top"><div id="festLayer" aria-hidden="true"></div><div class="top-inner">
-  <div class="brandrow">
-    <div class="mark" aria-hidden="true">
-      <svg class="rdlogo" width="56" height="56" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-        <g class="rd-steam" stroke="#F5EEE3" stroke-width="3.4" stroke-linecap="round">
-          <path class="rd-s1" d="M38 20c-3-4 3-6 0-11"/>
-          <path class="rd-s2" d="M48 19c-3-4 3-6 0-11"/>
-          <path class="rd-s3" d="M58 20c-3-4 3-6 0-11"/>
-        </g>
-        <g class="rd-cloche">
-          <path d="M18 52a30 24 0 0 1 60 0Z" fill="#F5EEE3"/>
-          <path d="M30 42a22 16 0 0 1 14-11" stroke="#189E6A" stroke-width="3.4" stroke-linecap="round"/>
-          <circle cx="48" cy="26" r="4.6" fill="#F2654C"/>
-        </g>
-        <ellipse class="rd-glow" cx="48" cy="55" rx="24" ry="4.5" fill="#189E6A"/>
-        <rect x="12" y="54" width="72" height="5" rx="2.5" fill="#F5EEE3"/>
-        <path d="M24 62a26 10 0 0 0 48 0" stroke="#F5EEE3" stroke-width="3.2" stroke-linecap="round"/>
-        <g class="rd-ticket" transform="rotate(-7 48 78)">
-          <rect x="24" y="66" width="48" height="24" rx="6" fill="#FFFCF6"/>
-          <circle cx="24" cy="78" r="4.2" fill="#101214"/>
-          <circle cx="72" cy="78" r="4.2" fill="#101214"/>
-          <path d="M34 78l6 6 11-12" stroke="#189E6A" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="60" cy="72" r="1.9" fill="#F2654C"/><circle cx="60" cy="78" r="1.9" fill="#F2654C"/><circle cx="60" cy="84" r="1.9" fill="#F2654C"/>
-        </g>
-      </svg>
-    </div>
-    <div class="brand"><h1>Rapid Dine</h1><p>Token Booking · Skip the Queue</p></div>
-    <div class="headright">
-      <span class="shieldchip">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#189E6A"/><path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Protected
-      </span>
-      <span class="modechip connecting" id="modeChip"><i></i><span id="modeChipText">Connecting…</span></span>
-      <span class="ver">v5.2.1</span>
-    </div>
-  </div>
-  <p class="hello" id="helloLine">Welcome</p>
-  <p class="hellosub" id="helloSub">Book your table token. No standing in line.</p>
-</div></header>
+<header class="top" id="topHeader"><div id="festLayer" aria-hidden="true"></div><div class="top-inner" id="topInner"></div></header>
 <main class="wrap" id="app"></main>
 <nav class="bottom" id="bottomNav" aria-label="Main"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -702,7 +725,7 @@ var TT = (function () {
     acct.pinSalt = null; acct.pinHash = null;
     return { ok: true, customer: publicCustomer(acct) };
   }
-  /* Customer entry (v5.2.1, Srinath's rule): name + mobile number OR
+  /* Customer entry (v5.3.0, Srinath's rule): name + mobile number OR
      Email ID only. NO PIN is asked or set at login — a PIN, if wanted,
      is set later in Settings/Profile after login. A PIN set in Settings
      still protects auto-lock unlock (verifyCustomerPin), but a fresh
@@ -761,7 +784,7 @@ var TT = (function () {
       if (FESTIVALS[i].id === id || FESTIVALS[i].theme === id) return FESTIVALS[i];
     return null;
   }
-  // Festival -> its special rich food shown minimal in the header (v5.2.1).
+  // Festival -> its special rich food shown minimal in the header (v5.3.0).
   var FESTIVAL_FOOD = { newyear: "cake", pongal: "pongal", diwali: "sweets",
     christmas: "plumcake", ramzan: "dates-biryani", bakrid: "biryani",
     onam: "sadya", holi: "gujiya", navratri: "sundal", ugadi: "pachadi",
@@ -845,6 +868,8 @@ var TT = (function () {
       (words[1] ? words[1].charAt(0) : (words[0] || "H").charAt(1) || "T")).toUpperCase();
     var hotel = { id: "h" + (maxNo + 1), name: name, area: area,
       cuisine: String(input.cuisine || "Restaurant").trim().slice(0, 40) || "Restaurant",
+      vegType: input.vegType === "non-veg" ? "non-veg" : "pure-veg",
+      cuisineTags: sanitizeCuisineTags(input.cuisineTags, input.cuisine),
       rating: 4.5, priceForTwo: 500, hours: "9 AM – 10 PM",
       lat: 13.0827, lon: 80.2707, prefix: prefix, avgServeMins: 4,
       tablesFree: 8, tables: [], ownerPinSalt: null, ownerPinHash: null,
@@ -853,6 +878,7 @@ var TT = (function () {
       ownerUpdate: { kitchenMinsPerToken: 4, autoCall: true, kitchenDelayMins: 0,
         note: "", bookingStatus: "open", updatedAt: now },
       nextToken: 1, seatedToday: 0, noShowToday: 0, rescheduledToday: 0, queue: [] };
+    setHotelMeta(hotel, {});
     setOwnerPinHash(hotel, pin);
     seedTables(hotel, 8, 8, now, null);
     state.hotels.push(hotel);
@@ -1487,6 +1513,8 @@ var TT = (function () {
         return { ok: false, error: "Please choose open, paused or closed." };
       o.bookingStatus = patch.bookingStatus;
     }
+    if (patch.vegType !== undefined || patch.cuisineTags !== undefined ||
+        patch.cuisine !== undefined) setHotelMeta(hotel, patch);
     if (patch.tablesFree !== undefined)
       return { ok: false, error: "Tables free is counted from the table grid. Mark tables free or occupied instead." };
     o.updatedAt = now || Date.now();
@@ -1494,7 +1522,112 @@ var TT = (function () {
     hotel.avgServeMins = o.kitchenMinsPerToken;
     return { ok: true, hotel: hotel, ownerUpdate: ownerUpdateDetails(hotel, 0, o.updatedAt),
              bookingStatus: o.bookingStatus, tablesFree: tablesFreeCount(hotel),
-             tablesTotal: tablesTotal(hotel) };
+             tablesTotal: tablesTotal(hotel), vegType: hotel.vegType,
+             cuisineTags: hotel.cuisineTags, cuisine: hotel.cuisine };
+  }
+
+
+  /* ---- hotel type, cuisine tags, search + filters (v5.3.0) ----
+     Veg/Non-Veg and cuisine tags are public listing facts set by the
+     owner (register + console). Table Available / Short Wait read ONLY
+     the already-gated visibleDetails object, so a far customer can
+     never learn crowd/wait/table numbers through filter results. */
+  var CUISINE_TAGS = ["Biryani", "South Indian", "North Indian", "Chinese"];
+  var HOTEL_FILTERS = [
+    { id: "all", label: "All" }, { id: "pure-veg", label: "Pure Veg" },
+    { id: "non-veg", label: "Non-Veg" }, { id: "booking-open", label: "Booking Open" },
+    { id: "table-available", label: "Table Available" },
+    { id: "short-wait", label: "Short Wait" }, { id: "near-me", label: "Near Me" },
+    { id: "top-rated", label: "Top Rated" }, { id: "biryani", label: "Biryani" },
+    { id: "south-indian", label: "South Indian" },
+    { id: "north-indian", label: "North Indian" }, { id: "chinese", label: "Chinese" }];
+  function sanitizeCuisineTags(tags, cuisineText) {
+    var out = [];
+    (Array.isArray(tags) ? tags : []).forEach(function (t) {
+      var hit = CUISINE_TAGS.filter(function (c) {
+        return c.toLowerCase() === String(t || "").trim().toLowerCase(); })[0];
+      if (hit && out.indexOf(hit) < 0) out.push(hit);
+    });
+    if (!out.length && cuisineText) {
+      var text = String(cuisineText).toLowerCase();
+      CUISINE_TAGS.forEach(function (c) {
+        if (text.indexOf(c.toLowerCase()) >= 0) out.push(c); });
+      if (/idli|tiffin|dosa|meals/.test(text) && out.indexOf("South Indian") < 0)
+        out.push("South Indian");
+      if (/chettinad/.test(text) && out.indexOf("South Indian") < 0)
+        out.push("South Indian");
+    }
+    return out;
+  }
+  function normalizeHotelMeta(hotel) {
+    if (!hotel) return hotel;
+    if (hotel.vegType !== "pure-veg" && hotel.vegType !== "non-veg") {
+      var text = String(hotel.cuisine || "").toLowerCase();
+      hotel.vegType = /non-veg|biryani|chettinad|chicken|mutton|egg|fish/.test(text)
+        ? "non-veg" : "pure-veg";
+    }
+    hotel.cuisineTags = sanitizeCuisineTags(hotel.cuisineTags, hotel.cuisine);
+    return hotel;
+  }
+  function setHotelMeta(hotel, patch) {
+    patch = patch || {};
+    if (patch.vegType === "pure-veg" || patch.vegType === "non-veg")
+      hotel.vegType = patch.vegType;
+    if (patch.cuisineTags !== undefined)
+      hotel.cuisineTags = sanitizeCuisineTags(patch.cuisineTags, "");
+    if (patch.cuisine !== undefined && String(patch.cuisine).trim())
+      hotel.cuisine = String(patch.cuisine).trim().slice(0, 40);
+    normalizeHotelMeta(hotel);
+    if (hotel.cuisineTags.length)
+      hotel.cuisine = hotel.cuisineTags.join(" · ") +
+        (hotel.vegType === "pure-veg" ? " · Veg" : " · Non-veg");
+    return hotel;
+  }
+  function hotelMatchesSearch(hotel, query) {
+    var q = String(query || "").trim().toLowerCase();
+    if (!q) return true;
+    normalizeHotelMeta(hotel);
+    var hay = [hotel.name, hotel.area, hotel.cuisine,
+      hotel.vegType === "pure-veg" ? "pure veg vegetarian" : "non-veg non veg"]
+      .concat(hotel.cuisineTags).join(" ").toLowerCase();
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+  // opts: {query, filter, distById, detailsById} — detailsById values are
+  // visibleDetails() results (locked for far customers, no live numbers).
+  function filterHotels(hotels, opts) {
+    opts = opts || {};
+    var filter = opts.filter || "all";
+    var distById = opts.distById || {}, detailsById = opts.detailsById || {};
+    var hiddenFar = 0;
+    var list = (hotels || []).filter(function (h) {
+      normalizeHotelMeta(h);
+      if (!hotelMatchesSearch(h, opts.query)) return false;
+      var d = detailsById[h.id] || null;
+      switch (filter) {
+        case "all": case "near-me": case "top-rated": return true;
+        case "pure-veg": return h.vegType === "pure-veg";
+        case "non-veg": return h.vegType === "non-veg";
+        case "booking-open":
+          return bookingStatusOf(h) === "open"; // public, always current
+        case "table-available":
+          if (!d || d.locked) { hiddenFar++; return false; }
+          return d.tablesFree > 0;
+        case "short-wait":
+          if (!d || d.locked) { hiddenFar++; return false; }
+          return d.estWaitMins <= 10;
+        default: {
+          var tag = CUISINE_TAGS.filter(function (c) {
+            return c.toLowerCase().replace(/\s+/g, "-") === filter; })[0];
+          return tag ? h.cuisineTags.indexOf(tag) >= 0 : true;
+        }
+      }
+    });
+    if (filter === "near-me") list.sort(function (a, b) {
+      var da = distById[a.id], db = distById[b.id];
+      return (da == null ? 1e12 : da) - (db == null ? 1e12 : db); });
+    if (filter === "top-rated") list.sort(function (a, b) {
+      return (b.rating || 0) - (a.rating || 0); });
+    return { hotels: list, hiddenFar: hiddenFar };
   }
 
   /* ---- tables + table codes ----
@@ -2127,22 +2260,22 @@ var TT = (function () {
   }
   function seedState(now) {
     var hotels = [
-      { id: "h1", name: "Saravana Bhavan", area: "T. Nagar, Chennai", cuisine: "South Indian · Veg",
+      { id: "h1", name: "Saravana Bhavan", area: "T. Nagar, Chennai", cuisine: "South Indian · Veg", vegType: "pure-veg", cuisineTags: ["South Indian"],
         rating: 4.4, priceForTwo: 400, hours: "7 AM – 10 PM", lat: 13.0418, lon: 80.2341,
         prefix: "SB", avgServeMins: 4, seedTables: 10, seedFree: 3, seedWaiting: 7,
         ownerPinSalt: "tt41-h1-srinath-demo-salt",
         ownerPinHash: "99ecea4c9cd430854ae4e84481b137b40beb47a160697d76c9226c8079734ebb" },
-      { id: "h2", name: "SS Hyderabadi", area: "Kodambakkam, Chennai", cuisine: "Biryani · North Indian",
+      { id: "h2", name: "SS Hyderabadi", area: "Kodambakkam, Chennai", cuisine: "Biryani · North Indian · Non-veg", vegType: "non-veg", cuisineTags: ["Biryani", "North Indian"],
         rating: 4.3, priceForTwo: 650, hours: "11 AM – 11 PM", lat: 13.0520, lon: 80.2200,
         prefix: "SS", avgServeMins: 5, seedTables: 8, seedFree: 2, seedWaiting: 6,
         ownerPinSalt: "tt41-h2-srinath-demo-salt",
         ownerPinHash: "3311b17f5e5d3e59c1cee0ab3d23e7ff15b8e5cf06d129925c129f21feea25e8" },
-      { id: "h3", name: "Junior Kuppanna", area: "Guindy, Chennai", cuisine: "Chettinad · Non-veg",
+      { id: "h3", name: "Junior Kuppanna", area: "Guindy, Chennai", cuisine: "South Indian · Non-veg", vegType: "non-veg", cuisineTags: ["South Indian"],
         rating: 4.2, priceForTwo: 700, hours: "11 AM – 10:30 PM", lat: 13.0067, lon: 80.2206,
         prefix: "JK", avgServeMins: 5, seedTables: 9, seedFree: 4, seedWaiting: 5,
         ownerPinSalt: "tt41-h3-srinath-demo-salt",
         ownerPinHash: "85c6ac67f5b48554c9dfcf164cb0e029c55ea8cdb6c8ca8c3d779227eef545eb" },
-      { id: "h4", name: "Murugan Idli Shop", area: "Besant Nagar, Chennai", cuisine: "Idli · Tiffin",
+      { id: "h4", name: "Murugan Idli Shop", area: "Besant Nagar, Chennai", cuisine: "South Indian · Veg", vegType: "pure-veg", cuisineTags: ["South Indian"],
         rating: 4.5, priceForTwo: 300, hours: "7 AM – 10 PM", lat: 13.0002, lon: 80.2668,
         prefix: "MI", avgServeMins: 3, seedTables: 12, seedFree: 5, seedWaiting: 4,
         ownerPinSalt: "tt41-h4-srinath-demo-salt",
@@ -2158,10 +2291,11 @@ var TT = (function () {
       { kitchenDelayMins: 0, note: "Filter coffee counter is free",
         bookingStatus: "open", updatedMinsAgo: 22 }
     ];
-    var state = { version: 48, seq: 0, hotels: [], customers: {} };
+    var state = { version: 53, seq: 0, hotels: [], customers: {} };
     var parties = [2, 4, 2, 3, 2, 5, 2, 4];
     hotels.forEach(function (h, hi) {
-      var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine, rating: h.rating,
+      var hotel = { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine,
+        vegType: h.vegType, cuisineTags: h.cuisineTags, rating: h.rating,
         priceForTwo: h.priceForTwo, hours: h.hours, lat: h.lat, lon: h.lon, prefix: h.prefix,
         avgServeMins: h.avgServeMins, tablesFree: h.seedFree, tables: [],
         ownerPinSalt: h.ownerPinSalt, ownerPinHash: h.ownerPinHash,
@@ -2202,6 +2336,9 @@ var TT = (function () {
       if (seed && !hotel.ownerPinHash) { hotel.ownerPinSalt = seed.ownerPinSalt; hotel.ownerPinHash = seed.ownerPinHash; }
       // v4.3.0: crowd override dropped (crowd is automatic from tables),
       // tables seeded if missing, tablesFree derived from the grid.
+      if (seed && !hotel.vegType) { hotel.vegType = seed.vegType;
+        hotel.cuisineTags = seed.cuisineTags; hotel.cuisine = seed.cuisine; }
+      normalizeHotelMeta(hotel);
       if (hotel.ownerUpdate) delete hotel.ownerUpdate.crowdOverride;
       normalizeOwnerUpdate(hotel);
       (hotel.queue || []).forEach(function (e) {
@@ -2234,7 +2371,7 @@ var TT = (function () {
         }
       });
     });
-    state.version = 48;
+    state.version = 53;
     return state;
   }
   return { UNLOCK_RADIUS_M: UNLOCK_RADIUS_M, HOLD_MS: HOLD_MS, RESCHEDULE_SKIP: RESCHEDULE_SKIP,
@@ -2282,6 +2419,10 @@ var TT = (function () {
     kitchenDelayMins: kitchenDelayMins, effectiveCrowd: effectiveCrowd,
     ownerUpdateDetails: ownerUpdateDetails, updateOwnerDetails: updateOwnerDetails,
     OWNER_NOTE_MAX: OWNER_NOTE_MAX,
+    CUISINE_TAGS: CUISINE_TAGS, HOTEL_FILTERS: HOTEL_FILTERS,
+    sanitizeCuisineTags: sanitizeCuisineTags, normalizeHotelMeta: normalizeHotelMeta,
+    setHotelMeta: setHotelMeta, hotelMatchesSearch: hotelMatchesSearch,
+    filterHotels: filterHotels,
     hotelById: hotelById, activeTokenFor: activeTokenFor,
     bookToken: bookToken, addWalkIn: addWalkIn, callNext: callNext, seatToken: seatToken, missToken: missToken,
     expireCalled: expireCalled, reactivateIfWithin: reactivateIfWithin, checkIn: checkIn,
@@ -2294,7 +2435,8 @@ var TT = (function () {
 (function () {
   var LS_KEY = "tokentable-v4-state", LS_SESSION = "tokentable-v4-session",
       LS_SESSIONS = "tokentable-v45-sessions",
-      LS_LOC = "tokentable-v4-loc", LS_PINLOCK = "tokentable-v41-pinlock";
+      LS_LOC = "tokentable-v4-loc", LS_PINLOCK = "tokentable-v41-pinlock",
+      LS_ADDR = "tt-saved-address-v1"; // device-only, per customerId
   var app = document.getElementById("app");
   var state, session = null;
   // Customer and Hotel Owner sessions are kept separately (v4.5.0):
@@ -2303,7 +2445,8 @@ var TT = (function () {
   var sessions = { customer: null, owner: null };
   var loc = { mode: "demo", demoDistM: 2000, gps: null, gpsError: "" };
   var loginTab = "customer", loginContactMode = "mobile", partyChoice = {}, lastCalledIds = {}, walkInPartyChoice = 2, newTableSeatChoice = 4;
-  var customerTab = "home"; // home | token | profile
+  var customerTab = "home"; // home | token | profile (Account Settings)
+  var hotelSearch = "", hotelFilter = "all", filterScroll = 0;
   var navStack = []; // [{tab, scrollY}] for Back button / swipe-back / browser back
   var festCurrent = null, festShownAt = 0, festTimer = null;
   var ownerMode = "login"; // login | register | forgot
@@ -2312,7 +2455,7 @@ var TT = (function () {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* Theme (v5.2.1): Light | Dark | System, System default. Head script
+  /* Theme (v5.3.0): Light | Dark | System, System default. Head script
      applied it before first paint; here we keep it live. */
   var themePref = (document.documentElement.dataset.themePref) ||
     lsGet("tt-theme") || "system";
@@ -2364,6 +2507,19 @@ var TT = (function () {
       '" onclick="TTUI.switchRole(\'owner\')">Hotel Owner</button></div>';
   }
   function saveLoc() { lsSet(LS_LOC, JSON.stringify({ mode: loc.mode, demoDistM: loc.demoDistM })); }
+  function savedAddress() {
+    if (!sessions.customer) return "";
+    try { return (JSON.parse(lsGet(LS_ADDR)) || {})[sessions.customer.customerId] || ""; }
+    catch (e) { return ""; }
+  }
+  function setSavedAddress(addr) {
+    if (!sessions.customer) return;
+    var map = {}; try { map = JSON.parse(lsGet(LS_ADDR)) || {}; } catch (e) {}
+    addr = String(addr || "").trim().replace(/\s+/g, " ").slice(0, 140);
+    if (addr) map[sessions.customer.customerId] = addr;
+    else delete map[sessions.customer.customerId];
+    lsSet(LS_ADDR, JSON.stringify(map));
+  }
   function pinLocks() { try { return JSON.parse(lsGet(LS_PINLOCK)) || {}; } catch (e) { return {}; } }
   function savePinLocks(m) { lsSet(LS_PINLOCK, JSON.stringify(m)); }
   function load() {
@@ -2381,6 +2537,15 @@ var TT = (function () {
     [sessions.customer, sessions.owner].forEach(function (sess) {
       if (sess && !sess.lastActive) sess.lastActive = Date.now();
     });
+    // Persistent customer login (v5.3.0): once logged in with name +
+    // phone/email, the app opens straight to customer home every time.
+    // Login (and PIN) is asked again ONLY after explicit Logout. A
+    // Settings PIN still auto-locks after 10 min idle while the app
+    // stays open (tick), never on open/reopen.
+    if (sessions.customer) {
+      sessions.customer.locked = false;
+      sessions.customer.lastActive = Date.now();
+    }
     if (sessions.customer) {
       var acct = TT.customerAccount(state, sessions.customer.customerId);
       if (!sessions.customer.contactMasked)
@@ -2388,7 +2553,7 @@ var TT = (function () {
           : TT.maskMobile(sessions.customer.mobile || sessions.customer.customerId);
       sessions.customer.hasPin = !!(acct && acct.pinHash);
       sessions.customer.needsPinSetup = false; // PIN is optional (v4.5.0)
-      if (!sessions.customer.hasPin) sessions.customer.locked = false;
+      sessions.customer.locked = false; // persistent login (v5.3.0)
     }
     try { var l = JSON.parse(lsGet(LS_LOC)); if (l) { loc.mode = l.mode || "demo"; loc.demoDistM = l.demoDistM != null ? l.demoDistM : 2000; } } catch (e) {}
     var q = new URLSearchParams(location.search);
@@ -2472,7 +2637,7 @@ var TT = (function () {
   var HOTEL_ICONS = ["cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery", "cloche", "cutlery"];
 
 
-  /* ---------------- festival food header (v5.2.1) ----------------
+  /* ---------------- festival food header (v5.3.0) ----------------
      Food booking token app, so the festival header shows that
      festival's special rich FOOD — very minimal, background right-edge
      cluster only (z-index 0, pointer-events none), behind/away from
@@ -2651,6 +2816,71 @@ var TT = (function () {
       }
     }, 0);
   });
+
+  var LOGO_SVG = function (size) {
+    return '<svg class="rdlogo" width="' + size + '" height="' + size +
+      '" viewBox="0 0 96 96" fill="none" aria-hidden="true">' +
+      '<g class="rd-steam" stroke="#F5EEE3" stroke-width="3.4" stroke-linecap="round">' +
+      '<path class="rd-s1" d="M38 20c-3-4 3-6 0-11"/><path class="rd-s2" d="M48 19c-3-4 3-6 0-11"/>' +
+      '<path class="rd-s3" d="M58 20c-3-4 3-6 0-11"/></g>' +
+      '<g class="rd-cloche"><path d="M18 52a30 24 0 0 1 60 0Z" fill="#F5EEE3"/>' +
+      '<path d="M30 42a22 16 0 0 1 14-11" stroke="#189E6A" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="48" cy="26" r="4.6" fill="#F2654C"/></g>' +
+      '<ellipse class="rd-glow" cx="48" cy="55" rx="24" ry="4.5" fill="#189E6A"/>' +
+      '<rect x="12" y="54" width="72" height="5" rx="2.5" fill="#F5EEE3"/>' +
+      '<path d="M24 62a26 10 0 0 0 48 0" stroke="#F5EEE3" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<g class="rd-ticket" transform="rotate(-7 48 78)">' +
+      '<rect x="24" y="66" width="48" height="24" rx="6" fill="#FFFCF6"/>' +
+      '<circle cx="24" cy="78" r="4.2" fill="#101214"/><circle cx="72" cy="78" r="4.2" fill="#101214"/>' +
+      '<path d="M34 78l6 6 11-12" stroke="#189E6A" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="60" cy="72" r="1.9" fill="#F2654C"/><circle cx="60" cy="78" r="1.9" fill="#F2654C"/>' +
+      '<circle cx="60" cy="84" r="1.9" fill="#F2654C"/></g></svg>';
+  };
+  function modeChipHtml() {
+    return '<span class="modechip ' + live.mode + '" id="modeChip"><i></i>' +
+      '<span id="modeChipText">' + (live.mode === "live" ? "LIVE SYNC"
+        : live.mode === "connecting" ? "Connecting…" : "Demo · single phone") +
+      "</span></span>";
+  }
+  // Boxless header (v5.3.0): no surrounding box/border on the upper
+  // header. Customer: brand a little bigger, pin + entered name +
+  // saved address, account icon top-right. Festival food stays minimal
+  // background, left of the account icon.
+  function renderHeader(kind, hello, sub) {
+    var hdr = document.getElementById("topHeader");
+    var inner = document.getElementById("topInner");
+    if (!hdr || !inner) return;
+    hdr.dataset.kind = kind;
+    if (kind === "customer") {
+      var addr = savedAddress();
+      inner.innerHTML =
+        '<div class="brandline"><div class="mark small" aria-hidden="true">' +
+        LOGO_SVG(30) + '</div><span class="brandname">Rapid Dine</span>' +
+        '<span class="ver">v5.3.0</span>' + modeChipHtml() + "</div>" +
+        '<div class="locrow"><button class="locmain" onclick="TTUI.goTab(\'profile\')" ' +
+        'aria-label="Your account and saved address">' +
+        '<span class="pinwrap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21Z" fill="#189E6A"/>' +
+        '<circle cx="12" cy="10.6" r="2.6" fill="#fff"/></svg></span>' +
+        '<span class="loctext"><b>' + esc(session.name) +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b>' +
+        "<small>" + esc(addr || "Add your address") + "</small></span></button>" +
+        '<button class="accountbtn" onclick="TTUI.goTab(\'profile\')" aria-label="Account settings">' +
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none">' +
+        '<circle cx="12" cy="8.2" r="3.8" fill="currentColor"/>' +
+        '<path d="M4.8 20.4c1-3.8 3.8-5.7 7.2-5.7s6.2 1.9 7.2 5.7" fill="currentColor"/></svg></button></div>';
+      return;
+    }
+    inner.innerHTML =
+      '<div class="brandrow"><div class="mark" aria-hidden="true">' + LOGO_SVG(56) +
+      '</div><div class="brand"><h1>Rapid Dine</h1><p>Token Booking · Skip the Queue</p></div>' +
+      '<div class="headright"><span class="shieldchip">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6L12 3Z" fill="#189E6A"/>' +
+      '<path d="M9 11.6l2.1 2.1L15.4 9.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      "Protected</span>" + modeChipHtml() + '<span class="ver">v5.3.0</span></div></div>' +
+      '<p class="hello">' + hello + '</p><p class="hellosub">' + esc(sub) + "</p>";
+  }
   function render(opts) {
     opts = opts || {};
     if (opts.background && userIsTyping()) { pendingRenderOpts = opts; return; }
@@ -2671,34 +2901,32 @@ var TT = (function () {
       focusId = ae.id; focusVal = ae.value;
       try { selStart = ae.selectionStart; } catch (e) {}
     }
-    var hello = document.getElementById("helloLine"), sub = document.getElementById("helloSub");
     var nav = document.getElementById("bottomNav");
     if (!session) {
-      hello.innerHTML = "Welcome";
-      sub.textContent = "Book your table token. No standing in line.";
+      renderHeader("login", "Welcome", "Book your table token. No standing in line.");
       nav.className = "bottom"; nav.innerHTML = "";
       app.innerHTML = modeBar() + loginView();
     } else if (sessionLocked()) {
       session.locked = true; saveSession();
-      hello.innerHTML = "Welcome back";
-      sub.textContent = "For your safety, confirm it is you to continue.";
+      renderHeader("locked", "Welcome back", "For your safety, confirm it is you to continue.");
       nav.className = "bottom"; nav.innerHTML = "";
       app.innerHTML = lockView();
     } else if (session.role === "owner") {
       var hotel = TT.hotelById(state, session.hotelId);
-      hello.innerHTML = hotel ? esc(hotel.name) : "Owner console";
-      sub.textContent = hotel ? "Owner console · " + hotel.area : "";
+      renderHeader("owner", hotel ? esc(hotel.name) : "Owner console",
+        hotel ? "Owner console · " + hotel.area : "");
       nav.className = "bottom"; nav.innerHTML = "";
       app.innerHTML = modeBar() + roleSeg("owner") + backBtn() + ownerView();
     } else {
-      hello.innerHTML = 'Hello, <span class="slot">' + esc(session.name) + "</span>";
-      sub.textContent = "Book your table token. No standing in line.";
+      renderHeader("customer");
       nav.className = "bottom show";
       nav.innerHTML = '<div class="nav-inner">' +
         navBtn("home", ICON.home, "Home") + navBtn("token", ICON.ticketNav, "My Tokens") +
-        navBtn("profile", ICON.profile, "Profile") + "</div>";
+        navBtn("profile", ICON.profile, "Account") + "</div>";
       app.innerHTML = modeBar() + roleSeg("customer") + (customerTab === "token" ? myTokenView()
         : customerTab === "profile" ? profileView() : customerView());
+      var fr = document.getElementById("filterRow");
+      if (fr) fr.scrollLeft = filterScroll;
     }
     if (savedInputs) Object.keys(savedInputs).forEach(function (id) {
       var el = document.getElementById(id);
@@ -2727,7 +2955,7 @@ var TT = (function () {
       '<span class="navtile">' + icon + "</span>" + label + "</button>";
   }
   function footer() {
-    return "<footer>Rapid Dine · v5.2.1<br>" +
+    return "<footer>Rapid Dine · v5.3.0<br>" +
       (live.mode === "live"
         ? "Live sync is ON — customer and owner phones share the same queue."
         : live.mode === "connecting"
@@ -2783,7 +3011,7 @@ var TT = (function () {
         '<button class="btn btn-primary" onclick="TTUI.customerLogin()">Continue as Customer</button>' +
         '<div class="upd-note">Want a PIN? Set it later in Settings — not needed to log in.</div>' +
         secureNote("<b>Protected login.</b> Your mobile number / Email ID is always shown masked, " +
-          "and the app auto-locks after 10 minutes if you set a PIN in Settings. One token per hotel — book many hotels.") +
+          "You stay logged in on this phone until you log out — opening the app never asks again. One token per hotel — book many hotels.") +
         '<div style="height:14px"></div><div class="field"><label>Theme</label>' + themeSegHtml() +
         '<p class="sub" style="margin-top:8px">Default: System — phone dark mode-na app dark, light-na app light.</p></div>';
     } else if (ownerMode === "register") {
@@ -2792,6 +3020,11 @@ var TT = (function () {
         "and save the PIN shown once. That PIN opens your owner console.</p>" +
         '<div class="field"><label>Hotel name</label><input id="rName" placeholder="Example: Sri Sai Hotel" autocomplete="organization" autocapitalize="words" maxlength="60"></div>' +
         '<div class="field"><label>Area</label><input id="rArea" placeholder="Example: T. Nagar, Chennai" autocapitalize="words" maxlength="60"></div>' +
+        '<div class="field"><label>Restaurant type</label><select id="rVeg">' +
+        '<option value="pure-veg">Pure Veg</option><option value="non-veg">Non-Veg</option></select></div>' +
+        '<div class="field"><label>Main food</label><select id="rCuisine">' +
+        TT.CUISINE_TAGS.map(function (c) { return '<option>' + c + "</option>"; }).join("") +
+        '<option>Restaurant</option></select></div>' +
         '<div class="field"><label>Owner mobile or Email ID</label><input id="rContact" placeholder="Example: 98XXXXXXXX or name@gmail.com" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" oninput="TTUI.contactInput(this)"></div>' +
         '<div class="field"><label>Set your owner PIN</label><input id="rPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
         '<div class="field"><label>Confirm PIN</label><input id="rPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
@@ -3120,9 +3353,13 @@ var TT = (function () {
     (myTokens || []).forEach(function (f) { if (f.hotel.id === hotel.id) myFound = f; });
     var mine = !!myFound;
     var party = partyChoice[hotel.id] || 2;
-    var h = '<section class="card"><div class="hotelhead">' +
+    TT.normalizeHotelMeta(hotel);
+    var veg = hotel.vegType === "pure-veg";
+    var h = '<section class="card hotel-card"><div class="hotelhead">' +
       '<div class="tile ' + HOTEL_TILES[idx % HOTEL_TILES.length] + '">' + ICON[HOTEL_ICONS[idx % HOTEL_ICONS.length]] + "</div><div>" +
-      "<h3>" + esc(hotel.name) + '</h3><p class="meta">' + esc(hotel.area) + " · " + esc(hotel.cuisine) +
+      "<h3>" + esc(hotel.name) + '<span class="vegbadge' + (veg ? "" : " nonveg") + '">' +
+      '<span class="vegmark' + (veg ? "" : " nonveg") + '"><i></i></span>' +
+      (veg ? "Pure Veg" : "Non-Veg") + '</span></h3><p class="meta">' + esc(hotel.area) + " · " + esc(hotel.cuisine) +
       '<br><span class="star">★ ' + hotel.rating + "</span> · " + esc(hotel.hours) +
       " · ₹" + hotel.priceForTwo + " for two</p></div>" +
       '<div class="dist' + (d.locked ? "" : " near") + '"><b>' + fmtDist(dist) + "</b><span>" +
@@ -3160,12 +3397,68 @@ var TT = (function () {
   }
   function stat(v, l) { return '<div class="stat"><b>' + esc(v) + "</b><span>" + l + "</span></div>"; }
 
-  function customerView() {
+
+  function vegMarkHtml(nonveg) {
+    return '<span class="vegmark' + (nonveg ? " nonveg" : "") + '"><i></i></span>';
+  }
+  function searchFilterHtml() {
+    var chips = TT.HOTEL_FILTERS.map(function (f) {
+      var on = hotelFilter === f.id;
+      var cls = "filter-chip" + (on ? " on" : "") +
+        (f.id === "pure-veg" ? " veg" : f.id === "non-veg" ? " nonveg" : "");
+      var mark = f.id === "pure-veg" ? vegMarkHtml(false)
+        : f.id === "non-veg" ? vegMarkHtml(true) : "";
+      return '<button class="' + cls + '" onclick="TTUI.setHotelFilter(\'' + f.id +
+        '\')" aria-pressed="' + on + '">' + mark + f.label + "</button>";
+    }).join("");
+    return '<div class="searchbox">' +
+      '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.4"/>' +
+      '<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
+      '<input id="hotelSearch" type="search" inputmode="search" autocomplete="off" ' +
+      'autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" ' +
+      'placeholder="Search hotels, area or food" aria-label="Search hotels, area or food" ' +
+      'value="' + esc(hotelSearch) + '" oninput="TTUI.hotelSearchInput(this.value)">' +
+      '<button class="searchclear" id="searchClear" aria-label="Clear search" ' +
+      'onclick="TTUI.clearHotelSearch()" style="display:' +
+      (hotelSearch ? "grid" : "none") + '">×</button></div>' +
+      '<div class="filters" id="filterRow" role="tablist" aria-label="Hotel filters" ' +
+      'onscroll="TTUI.filterScroll(this.scrollLeft)">' + chips + "</div>";
+  }
+  function hotelListHtml() {
     var myTokens = TT.tokensFor(state, session.customerId);
-    return stepsCard() + locationCard() + myTokensCards() +
+    var detailsById = {}, distById = {};
+    state.hotels.forEach(function (h) {
+      distById[h.id] = distTo(h);
+      detailsById[h.id] = (live.mode === "live" && live.hotelDetails[h.id]) ||
+        TT.visibleDetails(h, distById[h.id], Date.now());
+    });
+    var r = TT.filterHotels(state.hotels, { query: hotelSearch,
+      filter: hotelFilter, distById: distById, detailsById: detailsById });
+    var filterLabel = (TT.HOTEL_FILTERS.filter(function (f) {
+      return f.id === hotelFilter; })[0] || {}).label || "All";
+    var active = hotelSearch.trim() || hotelFilter !== "all";
+    var count = r.hotels.length + (r.hotels.length === 1 ? " hotel" : " hotels") +
+      (hotelSearch.trim() ? ' matching "' + esc(hotelSearch.trim()) + '"' : "") +
+      (hotelFilter !== "all" ? " · " + esc(filterLabel) : "") +
+      (r.hiddenFar ? "<br>Far hotels are hidden here — table and wait details " +
+        "open only when you reach near that hotel." : "") +
+      (active ? ' · <button style="font-weight:800;color:var(--mint-text);text-decoration:underline" ' +
+        'onclick="TTUI.clearSearchFilter()">Clear search &amp; filters</button>' : "");
+    var body = r.hotels.length
+      ? '<div class="hotels">' + r.hotels.map(function (h) {
+          return hotelCard(h, state.hotels.indexOf(h), myTokens); }).join("") + "</div>"
+      : '<div class="card hotel-card"><div class="empty"><b>No hotels found.</b><br>' +
+        "Try another name, area or food — or clear the search and filters.</div>" +
+        '<button class="btn btn-gold" onclick="TTUI.clearSearchFilter()">' +
+        "Clear search &amp; filters</button></div>";
+    return '<p class="searchcount" id="searchCount">' + count + "</p>" + body;
+  }
+  function customerView() {
+    return searchFilterHtml() + myTokensCards() +
       '<div class="sechead"><h2>Hotels near you</h2><span>Book from anywhere</span></div>' +
-      '<div class="hotels">' + state.hotels.map(function (h, i) { return hotelCard(h, i, myTokens); }).join("") + "</div>" +
-      footer();
+      '<div id="hotelListWrap">' + hotelListHtml() + "</div>" +
+      locationCard() + stepsCard() + footer();
   }
   function myTokenView() {
     var found = TT.tokensFor(state, session.customerId);
@@ -3182,14 +3475,23 @@ var TT = (function () {
     var initial = esc((session.name || "T").trim().charAt(0).toUpperCase());
     var acct = TT.customerAccount(state, session.customerId);
     var hasPin = acct ? !!acct.pinHash : !!session.hasPin;
-    return backBtn() + '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
+    return '<div class="acct-title">' + backBtn() + "<h2>Account Settings</h2></div>" +
+      '<div class="card"><div class="profile-head"><div class="avatar">' + initial + "</div><div>" +
       "<h2 style='margin:0'>" + esc(session.name) + '</h2><p class="sub">' +
       esc(session.contactType === "email" ? "Email " : "Phone ") +
       esc(session.contactMasked || TT.maskMobile(session.mobile || session.customerId)) +
-      " · " + TT.tokensFor(state, session.customerId).length + " active token(s)</p></div></div></div>" +
+      " · " + TT.tokensFor(state, session.customerId).length + " active token(s)<br>" +
+      "<b>Logged in · stays logged in until logout.</b> Login is asked again only after logout.</p></div></div></div>" +
+      '<div class="card"><h2>Saved address</h2>' +
+      '<p class="sub">Shown under your name on Home. Saved on this phone only.</p>' +
+      '<div style="height:12px"></div><div class="field"><label>Your address</label>' +
+      '<input id="acctAddress" placeholder="Add your address" maxlength="140" autocomplete="street-address" value="' +
+      esc(savedAddress()) + '"></div>' +
+      '<button class="btn btn-gold" onclick="TTUI.saveAddress()">Save address</button></div>' +
       '<div class="card"><h2>Security</h2><ul class="sec-list">' +
       "<li>" + ICON.shield + "<div><b>Screenshot protection</b><br><span class='sub'>In the Android app, screenshots, screen recording and recents preview are blocked. On web/iPhone the content hides when you switch away.</span></div></li>" +
-      "<li>" + ICON.shield + "<div><b>Auto-lock</b><br><span class='sub'>The app locks after 10 minutes without use.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Persistent login</b><br><span class='sub'>You stay logged in on this phone until you tap Log out. Opening the app never asks login or PIN again.</span></div></li>" +
+      "<li>" + ICON.shield + "<div><b>Auto-lock</b><br><span class='sub'>If you set a PIN, the app locks after 10 minutes idle while it stays open.</span></div></li>" +
       "<li>" + ICON.shield + "<div><b>Private check-in code</b><br><span class='sub'>Only you see your code. The owner must verify it to seat you.</span></div></li>" +
       "<li>" + ICON.shield + "<div><b>Masked Email ID / phone login</b><br><span class='sub'>Your full contact is never shown. PIN is optional — set it only if you want extra safety.</span></div></li>" +
       "</ul></div>" +
@@ -3199,8 +3501,8 @@ var TT = (function () {
       themeSegHtml() + "</div>" +
       '<div class="card"><h2>Settings · Login PIN (optional)</h2>' +
       '<p class="sub">' + (hasPin
-        ? "A PIN is set. It protects the app when it auto-locks. Login itself never asks for a PIN."
-        : "No PIN is set. Login is name + mobile / Email ID only. Set a PIN here only if you want auto-lock safety.") + "</p>" +
+        ? "A PIN is set. It protects the app when it auto-locks while open. Opening the app and login never ask for a PIN."
+        : "No PIN is set. Login is name + mobile / Email ID only, and you stay logged in until logout. Set a PIN here only if you want auto-lock safety.") + "</p>" +
       '<div style="height:12px"></div>' +
       '<div class="field"><label>' + (hasPin ? "New PIN" : "Set PIN (optional)") + '</label><input id="pPin" type="password" inputmode="numeric" placeholder="4 to 6 digit PIN" maxlength="6" autocomplete="new-password"></div>' +
       '<div class="field"><label>Confirm PIN</label><input id="pPin2" type="password" inputmode="numeric" placeholder="Type the same PIN again" maxlength="6" autocomplete="new-password"></div>' +
@@ -3238,7 +3540,23 @@ var TT = (function () {
     var when = o.updatedAt
       ? updatedAgoText({ updatedMinsAgo: Math.max(0, Math.floor((Date.now() - o.updatedAt) / 60000)) })
       : "Not updated yet";
-    return '<div class="card"><h2>Update live details</h2>' +
+    TT.normalizeHotelMeta(hotel);
+    var metaCard = '<div class="card"><h2>Restaurant type &amp; food</h2>' +
+      '<p class="sub">Customers filter hotels by Pure Veg / Non-Veg and food type. ' +
+      "This is shown on your hotel card.</p>" +
+      '<div class="upd-group"><b>Veg / Non-Veg</b><div class="seg" style="margin-top:10px">' +
+      '<button class="' + (hotel.vegType === "pure-veg" ? "on" : "") +
+      '" onclick="TTUI.ownerMeta(\'vegType\',\'pure-veg\')">' + vegMarkHtml(false) + ' Pure Veg</button>' +
+      '<button class="' + (hotel.vegType === "non-veg" ? "on warn" : "") +
+      '" onclick="TTUI.ownerMeta(\'vegType\',\'non-veg\')">' + vegMarkHtml(true) + ' Non-Veg</button>' +
+      "</div></div>" +
+      '<div class="upd-group"><b>Food types</b><p>Tap to add or remove.</p><div class="tagchips">' +
+      TT.CUISINE_TAGS.map(function (c) {
+        var on = hotel.cuisineTags.indexOf(c) >= 0;
+        return '<button class="' + (on ? "on" : "") + '" aria-pressed="' + on +
+          '" onclick="TTUI.ownerMetaTag(\'' + c + '\')">' + c + "</button>";
+      }).join("") + "</div></div></div>";
+    return metaCard + '<div class="card"><h2>Update live details</h2>' +
       '<p class="sub">Kitchen, your note and booking. Crowd and tables update automatically ' +
       'when customers scan table codes.</p>' +
       '<div class="upd-note">' + ICON.lockSmall +
@@ -3528,7 +3846,7 @@ var TT = (function () {
     return { ok: false, error: "Wrong PIN for this hotel. " + r.failsLeft + " attempt(s) left before lockout." };
   }
 
-  /* ---------------- live multi-phone sync (v5.2.1) ----------------
+  /* ---------------- live multi-phone sync (v5.3.0) ----------------
      When the live server is reachable, every action goes through
      /api/* and the client polls /api/sync every ~4 seconds, so the
      customer phone and the owner phone share one queue, tables and
@@ -3624,6 +3942,7 @@ var TT = (function () {
       var ou = h.details && h.details.ownerUpdate && !h.details.ownerUpdate.locked
         ? h.details.ownerUpdate : null;
       return { id: h.id, name: h.name, area: h.area, cuisine: h.cuisine,
+        vegType: h.vegType, cuisineTags: h.cuisineTags || [],
         rating: h.rating, priceForTwo: h.priceForTwo, hours: h.hours,
         lat: h.lat, lon: h.lon, prefix: h.prefix, avgServeMins: h.avgServeMins,
         upiId: null, queue: [], tables: [],
@@ -3633,7 +3952,7 @@ var TT = (function () {
           updatedAt: ou.updatedAt } : { bookingStatus: h.bookingStatus },
         seatedToday: 0, noShowToday: 0, rescheduledToday: 0, nextToken: 1 };
     });
-    state = { version: 49, seq: 0, hotels: hotels, customers: {} };
+    state = { version: 53, seq: 0, hotels: hotels, customers: {} };
     var alerts = [], toasts = [];
     if (data.customer && sessions.customer) {
       sessions.customer.hasPin = !!data.customer.account.hasPin;
@@ -3846,7 +4165,7 @@ var TT = (function () {
       if (el.value !== d) el.value = d;
     },
     /* Owner register/forgot contact field keyboard (customer login uses
-       the Mobile|Email toggle instead, v5.2.1): starts as email
+       the Mobile|Email toggle instead, v5.3.0): starts as email
        keyboard; first digit/+ switches once to tel pad. */
     contactInput: function (el) {
       if (!el) return;
@@ -3855,6 +4174,62 @@ var TT = (function () {
       if (el.dataset.kb) return;
       if (/^[+0-9]/.test(v)) { el.dataset.kb = "tel"; el.setAttribute("inputmode", "tel"); }
       else { el.dataset.kb = "email"; el.setAttribute("inputmode", "email"); }
+    },
+    hotelSearchInput: function (value) {
+      // Update only the list — the search input node is never destroyed,
+      // so typing/keyboard is never interrupted by search or sync.
+      hotelSearch = String(value || "").slice(0, 60); touch();
+      var wrap = document.getElementById("hotelListWrap");
+      if (wrap) wrap.innerHTML = hotelListHtml();
+      var clear = document.getElementById("searchClear");
+      if (clear) clear.style.display = hotelSearch ? "grid" : "none";
+    },
+    clearHotelSearch: function () {
+      hotelSearch = ""; touch();
+      var input = document.getElementById("hotelSearch");
+      if (input) { input.value = ""; input.focus({ preventScroll: true }); }
+      var wrap = document.getElementById("hotelListWrap");
+      if (wrap) wrap.innerHTML = hotelListHtml();
+      var clear = document.getElementById("searchClear");
+      if (clear) clear.style.display = "none";
+    },
+    setHotelFilter: function (f) {
+      hotelFilter = TT.HOTEL_FILTERS.some(function (x) { return x.id === f; }) ? f : "all";
+      touch(); render({ preserveInputs: true });
+    },
+    filterScroll: function (x) { filterScroll = x || 0; },
+    clearSearchFilter: function () {
+      hotelSearch = ""; hotelFilter = "all"; filterScroll = 0; touch(); render();
+    },
+    saveAddress: function () {
+      touch();
+      var input = document.getElementById("acctAddress");
+      setSavedAddress(input ? input.value : "");
+      render(); toast(savedAddress() ? "Address saved." : "Address removed.");
+    },
+    ownerMeta: function (field, value) {
+      touch();
+      var patch = {}; patch[field] = value;
+      if (live.mode === "live") return liveOwnerAction("/api/owner/update", patch,
+        function () { return value === "pure-veg" ? "Hotel set as Pure Veg."
+          : "Hotel set as Non-Veg."; });
+      var r = TT.updateOwnerDetails(state, session.hotelId, patch, Date.now());
+      if (!r.ok) return toast(r.error);
+      afterChange(value === "pure-veg" ? "Hotel set as Pure Veg." : "Hotel set as Non-Veg.");
+    },
+    ownerMetaTag: function (tag) {
+      touch();
+      var hotel = TT.hotelById(state, session.hotelId);
+      TT.normalizeHotelMeta(hotel);
+      var tags = hotel.cuisineTags.slice();
+      var i = tags.indexOf(tag);
+      if (i >= 0) tags.splice(i, 1); else tags.push(tag);
+      if (live.mode === "live") return liveOwnerAction("/api/owner/update",
+        { cuisineTags: tags }, function () { return "Food types saved."; });
+      var r = TT.updateOwnerDetails(state, session.hotelId,
+        { cuisineTags: tags }, Date.now());
+      if (!r.ok) return toast(r.error);
+      afterChange("Food types saved.");
     },
     goTab: function (t) {
       if (t === customerTab) { window.scrollTo(0, 0); return; }
@@ -3869,6 +4244,7 @@ var TT = (function () {
       var target = sessions[role];
       if (target) {
         session = target; session.lastActive = Date.now();
+        if (role === "customer") session.locked = false; // persistent login
         if (role === "customer") customerTab = customerTab || "home";
         saveSession(); render({ scrollTop: true }); showFestival();
         toast(role === "owner" ? "Hotel Owner console" : "Customer page — welcome back, " + session.name);
@@ -3894,6 +4270,10 @@ var TT = (function () {
       if (customerTab !== "home") {
         customerTab = "home"; touch(); render({ scrollTop: true });
         return true;
+      }
+      if (hotelSearch || hotelFilter !== "all") {
+        hotelSearch = ""; hotelFilter = "all"; filterScroll = 0; touch();
+        render({ scrollTop: true }); return true;
       }
       return false; // root home: Android/browser may exit
     },
@@ -3971,6 +4351,9 @@ var TT = (function () {
       if (live.mode === "live") return liveAction("/api/owner/register", {
           name: document.getElementById("rName").value,
           area: document.getElementById("rArea").value,
+          vegType: document.getElementById("rVeg").value,
+          cuisine: document.getElementById("rCuisine").value,
+          cuisineTags: [document.getElementById("rCuisine").value],
           contact: document.getElementById("rContact").value,
           pin: document.getElementById("rPin").value,
           confirmPin: document.getElementById("rPin2").value,
@@ -3987,6 +4370,9 @@ var TT = (function () {
       var r = TT.registerHotel(state, {
         name: document.getElementById("rName").value,
         area: document.getElementById("rArea").value,
+        vegType: document.getElementById("rVeg").value,
+        cuisine: document.getElementById("rCuisine").value,
+        cuisineTags: [document.getElementById("rCuisine").value],
         contact: document.getElementById("rContact").value,
         pin: document.getElementById("rPin").value,
         confirmPin: document.getElementById("rPin2").value,
@@ -4097,6 +4483,7 @@ var TT = (function () {
       var wasOwner = session && session.role === "owner";
       if (session && session.role) sessions[session.role] = null;
       navStack = []; customerTab = "home"; loginTab = "customer";
+      hotelSearch = ""; hotelFilter = "all"; filterScroll = 0;
       session = wasOwner ? sessions.customer : null;
       saveSession(); render({ scrollTop: true }); showFestival();
       toast(wasOwner ? "Owner logged out." : "Logged out.");
@@ -4669,7 +5056,7 @@ var TT = (function () {
     var t = e.touches && e.touches[0];
     if (!t || t.clientX > 36) { swipe = null; return; }
     if (inField(e) || (e.target.closest &&
-        e.target.closest("button,input,select,textarea,.party,.stepper,.seg,.toggle,.tabs"))) {
+        e.target.closest("button,input,select,textarea,.party,.stepper,.seg,.toggle,.tabs,.filters,.searchbox,.roleseg,.theme-seg"))) {
       swipe = null; return;
     }
     swipe = { x: t.clientX, y: t.clientY, at: Date.now() };
