@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Rapid Dine v5.4.0 debug-signed
+# Build the Rapid Dine v5.5.0 debug-signed
 # sideload APK. Loads the live server first (multi-phone sync) and
 # bundles ../index.html as an offline fallback asset. Uses the local Android toolchain in
 # ~/workspace/android-build and the same debug keystore as v3, so the APK
@@ -15,7 +15,7 @@ ANDROID_JAR="$TOOLCHAIN/sdk/platforms/android-34/android.jar"
 KEYSTORE="$TOOLCHAIN/app/build/debug.keystore"
 BUILD="$APP_DIR/build"
 OUT_DIR="$HOME/workspace/your_files"
-APK="$OUT_DIR/rapid-dine-v54.apk"
+APK="$OUT_DIR/rapid-dine-v55.apk"
 
 export JAVA_HOME="$JDK"
 export PATH="$JDK/bin:$BT:$PATH"
@@ -25,6 +25,8 @@ mkdir -p "$BUILD/classes" "$BUILD/dex" "$OUT_DIR" "$APP_DIR/assets"
 
 echo "== Bundle web app as asset =="
 cp "$REPO_DIR/index.html" "$APP_DIR/assets/index.html"
+mkdir -p "$APP_DIR/assets/assets/vehicles-flat"
+cp "$REPO_DIR/assets/vehicles-flat/"*.webp "$APP_DIR/assets/assets/vehicles-flat/"
 
 echo "== Compile resources =="
 "$BT/aapt2" compile --dir "$APP_DIR/res" -o "$BUILD/compiled.zip"
