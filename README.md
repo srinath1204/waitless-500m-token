@@ -1,8 +1,8 @@
-# Rapid Dine — v5.6.0
+# Rapid Dine — v5.7.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
-hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026; v5.6.0 party furniture seating, approved furniture preview):
+hotel. Colour design (v5.4.0, Srinath approved preview 3, 27 Dec 2026; v5.7.0 Live Queue Status reference look + dark furniture, approved preview 3):
 colour in between black/white — cream-peach gradient wash, deep-green
 selected pills instead of pure black, coral/gold/mint accent chips,
 icons, labels and badges, colourful hotel icon tiles (Pure Veg
@@ -240,6 +240,27 @@ owner phones now share **one queue, tables and alerts**.
   restaurant.
 
 ## Version notes
+
+- **v5.7.0:** **Live Queue Status reference look** (Srinath reference
+  image + approved preview 3, 27 Dec 2026). Near-hotel live details:
+  "Live Queue Status" + "Live Updates · Auto-sync" pill, Estimated
+  Wait ticket card (dashed perforation, notches, green ring, big
+  ~wait, groups ahead, Now Serving token stub), crowd chip coloured
+  by level (Low green / Medium amber / High-Full red) + big waiting
+  count + signal bars, Tables Free green chip + big free count +
+  segment bar (free of total), Kitchen Status amber chip (delay /
+  no delay), Waiting Seats card, and Owner Update with the owner's
+  real note as a quote plus booking-status and tables-free chips
+  (no invented hall text). Radius gating unchanged — far customers
+  still see only the locked card. Light mode adapts the same layout
+  to cream/ivory; dark keeps the reference look. **One clean bold
+  sans font on every page. Party size defaults to 1 person** (not
+  2; walk-in default also 1). **Dark-mode furniture is tan/cognac
+  leather + cream + light oak** (`assets/furniture-dark/*.webp`,
+  hue-shifted variants, no green chairs in dark); light mode keeps
+  the original green furniture. Image swaps by theme, including
+  System following the phone. APK `rapid-dine-v57.apk`,
+  versionCode 25, installs over v5.6.0.
 
 - **v5.6.0:** **Party furniture seating replaces the vehicle** (Srinath
   approved furniture preview, 27 Dec 2026). People count shows the
@@ -565,7 +586,7 @@ owner phones now share **one queue, tables and alerts**.
 | Live (Render) | https://tokentable-waitless.onrender.com/ — live multi-phone sync for customer + owner phones. Free tier sleeps; first open can take ~a minute. |
 | Static / GitHub Pages | Open or host `index.html` as-is. It connects to the live Render API cross-origin (CORS) and falls back to single-phone Demo if unreachable. |
 | Node server | `node server.js` (or `npm start`), `PORT` env supported, zero dependencies. Serves the app plus the JSON queue/sync API. |
-| Android | Install the v5.6.0 APK (`rapid-dine-v56.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
+| Android | Install the v5.7.0 APK (`rapid-dine-v57.apk`) (debug-signed sideload). Loads the live URL first, falls back to the bundled `index.html` asset offline, blocks screenshots/recording, requests location + notification permission. Source + `build.sh` are in `android/`. |
 
 ### Server API (same rules, shared code)
 

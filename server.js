@@ -1,4 +1,4 @@
-// Rapid Dine v5.6.0 — zero-dependency Node server.
+// Rapid Dine v5.7.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -27,7 +27,7 @@ const end = html.indexOf("// === QUEUE LOGIC END ===");
 if (start < 0 || end < 0) throw new Error("Queue logic block not found in index.html");
 const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
-const VERSION = "5.6.0";
+const VERSION = "5.7.0";
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
 const customerLocks = {}; // customerId -> { fails, lockedUntil }
@@ -239,13 +239,14 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(req, res, 204, "");
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(req, res, 200, html, "text/html; charset=utf-8");
-  // Party furniture seating images (v5.6.0): strict allowlist, no traversal.
+  // Party furniture seating images (v5.7.0): light green + dark tan/cognac
+  // variants, strict allowlist, no traversal.
   const seatMatch = url.pathname.match(
-    /^\/assets\/furniture\/(stool|cafe2|square4|rect6|family8|banquet10)\.webp$/);
+    /^\/assets\/(furniture|furniture-dark)\/(stool|cafe2|square4|rect6|family8|banquet10)\.webp$/);
   if (req.method === "GET" && seatMatch) {
     try {
       const buf = fs.readFileSync(path.join(__dirname, "assets",
-        "furniture", seatMatch[1] + ".webp"));
+        seatMatch[1], seatMatch[2] + ".webp"));
       return send(req, res, 200, buf, "image/webp");
     } catch (e) { return json(req, res, 404, { ok: false, error: "Not found." }); }
   }
@@ -366,7 +367,7 @@ const server = http.createServer(async (req, res) => {
       if (!parsed) return json(req, res, 400, { ok: false,
         error: "Please enter a valid Email ID or 10-digit phone number." });
       const acct = TT.customerAccount(state, parsed.id);
-      // v5.6.0: fresh login is name + mobile/Email only, PIN never asked.
+      // v5.7.0: fresh login is name + mobile/Email only, PIN never asked.
       // Only auto-lock UNLOCK (unlock:true) verifies a Settings-set PIN.
       if (body.unlock === true && acct && acct.pinHash) {
         const gate = customerPinGate(parsed.id, body.pin, now);
