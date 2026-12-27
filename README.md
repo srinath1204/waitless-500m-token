@@ -1,4 +1,4 @@
-# Rapid Dine — v5.7.0
+# Rapid Dine — v5.8.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -14,6 +14,19 @@ light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
+
+## v5.8.0 (27 Dec 2026, approved preview 2)
+
+Elegant compact fit fixes from Srinath's phone photos: header account
+icon 40px in theme colour (mint/deep-green light, tan dark, no red
+circle), masked phone/contact below the name (address stays in
+Account), festival food small (~42px) inside the header with no
+overlap; party furniture medium and centred (96px stage) with the
+seating-name label removed; Live Queue cards elegant and compact —
+17px semibold values, 17px padding, 10.5px chips, equal-height cards,
+tiny subtle crowd bars and thin table segments inside their boxes,
+22px wait ticket clear of the perforation, overflow hidden so
+everything fits inside its box in light and dark modes.
 
 ## The rules (exactly as specified)
 
