@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rapid Dine v5.3.0 contrast test.
+"""Rapid Dine v5.4.0 contrast test.
 
 Parses the light (:root) and dark (html[data-theme="dark"]) CSS variable
 blocks in index.html and asserts every text/background pair passes WCAG
@@ -58,11 +58,16 @@ PAIRS = [
     ("text", "tcard-free", 4.5), ("text", "tcard-occ", 4.5),
     ("muted", "tcard-free", 4.5), ("muted", "tcard-occ", 4.5),
     ("mint-text", "tcard-free", 4.5),
-    # v5.3.0 restaurant boxes (search, filter chips, hotel cards) + nav
+    # v5.4.0 restaurant boxes (search, filter chips, hotel cards) + nav
     ("text", "rest-card", 4.5), ("muted", "rest-card", 4.5),
     ("faint", "rest-card", 4.5), ("text2", "rest-card", 4.5),
     ("mint-text", "rest-card", 4.5), ("amber-text", "rest-card", 4.5),
     ("coral-text", "rest-card", 4.5),
+    # v5.4.0 colour accents: gold labels, peach wash/chips, mint +91
+    ("label", "card", 4.5), ("label", "bg", 4.5), ("label", "wash", 4.5),
+    ("text", "wash", 4.5), ("muted", "wash", 4.5),
+    ("text", "peach", 4.5), ("muted", "peach", 4.5),
+    ("coral-text", "peach", 4.5),
 ]
 results = []
 for mode, v in (("light", light), ("dark", dark)):
@@ -77,7 +82,7 @@ for mode, v in (("light", light), ("dark", dark)):
 # White text on hardcoded button/status backgrounds (both modes).
 for sel in (".btn-primary", ".btn-warm", ".btn-teal",
             ".tstate.free", ".tstate.occupied", ".seg button.on.warn",
-            ".step.s2 .num", ".step.s3 .num",
+            ".step.s1 .num", ".step.s2 .num", ".step.s3 .num",
             ".filter-chip.on.veg", ".filter-chip.on.nonveg"):
     m = re.search(re.escape(sel) + r"\{([^}]*)\}", css)
     assert m, sel
