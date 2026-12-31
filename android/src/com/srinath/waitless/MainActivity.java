@@ -34,7 +34,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * Rapid Dine v5.11.2.
+ * Rapid Dine v5.12.0.
  *
  * WebView wrapper with LIVE multi-phone sync: loads the live server
  * (https://tokentable-waitless.onrender.com) first so customer and owner
@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
         layout.addView(tagline);
         layout.addView(spacer(dp(4)));
 
-        TextView credit = text("Token Booking · v5.11.2", 13, colorMuted(), false);
+        TextView credit = text("Token Booking · v5.12.0", 13, colorMuted(), false);
         credit.setLetterSpacing(0.15f);
         layout.addView(credit);
         layout.addView(spacer(dp(28)));
@@ -262,6 +262,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setTextZoom(100);
+        settings.setMediaPlaybackRequiresUserGesture(false); // splash video autoplay
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setAllowFileAccess(true);         // bundled asset app
         settings.setAllowContentAccess(false);
@@ -271,7 +272,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.11.2");
+        settings.setUserAgentString(settings.getUserAgentString() + " RapidDineAndroid/5.12.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -321,6 +322,9 @@ public class MainActivity extends Activity {
                 if (!firstLoadDone) {
                     firstLoadDone = true;
                     if (splashView != null) splashView.setVisibility(View.GONE);
+                    try { v.evaluateJavascript(
+                        "window.__rdSplashPlay&&window.__rdSplashPlay()", null);
+                    } catch (Throwable ignored) {}
                 }
             }
 
