@@ -1,4 +1,4 @@
-// Rapid Dine v5.11.2 — zero-dependency Node server.
+// Rapid Dine v5.12.0 — zero-dependency Node server.
 // Serves index.html and a small JSON queue API that mirrors the exact same
 // rules as the app: it extracts the QUEUE LOGIC block from index.html and
 // runs that code, so the near-hotel gate, 5-minute hold, reschedule rule,
@@ -27,7 +27,7 @@ const end = html.indexOf("// === QUEUE LOGIC END ===");
 if (start < 0 || end < 0) throw new Error("Queue logic block not found in index.html");
 const TT = new Function(html.slice(start, end) + "\nreturn TT;")();
 
-const VERSION = "5.11.2";
+const VERSION = "5.12.0";
 let state = TT.seedState(Date.now());
 const pinLocks = {}; // hotelId -> { fails, lockedUntil }
 const customerLocks = {}; // customerId -> { fails, lockedUntil }
@@ -49,7 +49,7 @@ function tokenAuth(req, header) {
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; " +
-    "style-src 'unsafe-inline'; img-src 'self' data:; " +
+    "style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; " +
     "connect-src 'self' https://tokentable-waitless.onrender.com " +
     "http://localhost:* http://127.0.0.1:*; " +
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
@@ -242,7 +242,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(req, res, 204, "");
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
     return send(req, res, 200, html, "text/html; charset=utf-8");
-  // Party furniture seating images (v5.11.2): light green + dark tan/cognac
+  // Party furniture seating images (v5.12.0): light green + dark tan/cognac
   // variants, strict allowlist, no traversal.
   const seatMatch = url.pathname.match(
     /^\/assets\/(furniture|furniture-dark)\/(stool|cafe2|square4|rect6|family8|banquet10)\.webp$/);
@@ -252,6 +252,17 @@ const server = http.createServer(async (req, res) => {
         seatMatch[1], seatMatch[2] + ".webp"));
       return send(req, res, 200, buf, "image/webp");
     } catch (e) { return json(req, res, 404, { ok: false, error: "Not found." }); }
+  }
+  // Short splash video + poster (v5.12.0), strict allowlist.
+  if (req.method === "GET" && url.pathname === "/assets/splash.mp4") {
+    try { return send(req, res, 200,
+      fs.readFileSync(path.join(__dirname, "assets", "splash.mp4")), "video/mp4"); }
+    catch (e) { return json(req, res, 404, { ok: false, error: "Not found." }); }
+  }
+  if (req.method === "GET" && url.pathname === "/assets/splash-poster.jpg") {
+    try { return send(req, res, 200,
+      fs.readFileSync(path.join(__dirname, "assets", "splash-poster.jpg")), "image/jpeg"); }
+    catch (e) { return json(req, res, 404, { ok: false, error: "Not found." }); }
   }
   if (req.method === "GET" && url.pathname === "/api/health")
     return json(req, res, 200, { ok: true, app: "Rapid Dine", version: VERSION });
@@ -375,7 +386,7 @@ const server = http.createServer(async (req, res) => {
       if (!parsed) return json(req, res, 400, { ok: false,
         error: "Please enter a valid Email ID or 10-digit phone number." });
       const acct = TT.customerAccount(state, parsed.id);
-      // v5.11.2: fresh login is name + mobile/Email only, PIN never asked.
+      // v5.12.0: fresh login is name + mobile/Email only, PIN never asked.
       // Only auto-lock UNLOCK (unlock:true) verifies a Settings-set PIN.
       if (body.unlock === true && acct && acct.pinHash) {
         const gate = customerPinGate(parsed.id, body.pin, now);

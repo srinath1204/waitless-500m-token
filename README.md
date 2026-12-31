@@ -1,4 +1,4 @@
-# Rapid Dine — v5.11.2
+# Rapid Dine — v5.12.0
 
 Book a restaurant token from your office. Live queue details — including
 the hotel owner's own live updates — open only when you reach near that
@@ -16,6 +16,18 @@ light = app light; Light/Dark manual choice in Settings), with
 an animated cloche + token-ticket logo on a black tile (no letters),
 screenshot protection in the Android app, and strong login/token
 security.
+
+## v5.12.0 (31 Dec 2026, short token-booking splash)
+
+On app open a very short (~3 seconds, 283 KB) HD token-booking splash
+video plays — phone token SB-9, seated at Table 7, Rapid Dine text —
+then the app opens automatically, like Swiggy's short intro. Tap to
+skip; reduced-motion skips it; any video error skips straight to the
+app so login is never blocked. Light/dark safe background. The 12s
+original was trimmed/sped into three best segments
+(`assets/splash.mp4` + `assets/splash-poster.jpg`, bundled in the APK
+assets and served by the live server). Version 5.12.0, versionCode 32,
+APK `rapid-dine-v512.apk`, installs over v5.11.2.
 
 ## v5.11.2 (27 Dec 2026, APK auto-close fix)
 
