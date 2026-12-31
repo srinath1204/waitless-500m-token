@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Rapid Dine v5.11.2 debug-signed
+# Build the Rapid Dine v5.12.0 debug-signed
 # sideload APK. Loads the live server first (multi-phone sync) and
 # bundles ../index.html as an offline fallback asset. Uses the local Android toolchain in
 # ~/workspace/android-build and the same debug keystore as v3, so the APK
@@ -15,7 +15,7 @@ ANDROID_JAR="$TOOLCHAIN/sdk/platforms/android-34/android.jar"
 KEYSTORE="$TOOLCHAIN/app/build/debug.keystore"
 BUILD="$APP_DIR/build"
 OUT_DIR="$HOME/workspace/your_files"
-APK="$OUT_DIR/rapid-dine-v5112.apk"
+APK="$OUT_DIR/rapid-dine-v512.apk"
 
 export JAVA_HOME="$JDK"
 export PATH="$JDK/bin:$BT:$PATH"
@@ -25,6 +25,9 @@ mkdir -p "$BUILD/classes" "$BUILD/dex" "$OUT_DIR" "$APP_DIR/assets"
 
 echo "== Bundle web app as asset =="
 cp "$REPO_DIR/index.html" "$APP_DIR/assets/index.html"
+mkdir -p "$APP_DIR/assets/assets"
+cp "$REPO_DIR/assets/splash.mp4" "$APP_DIR/assets/assets/splash.mp4"
+cp "$REPO_DIR/assets/splash-poster.jpg" "$APP_DIR/assets/assets/splash-poster.jpg"
 rm -rf "$APP_DIR/assets/assets/furniture" "$APP_DIR/assets/assets/furniture-dark"
 mkdir -p "$APP_DIR/assets/assets/furniture" "$APP_DIR/assets/assets/furniture-dark"
 for f in stool cafe2 square4 rect6 family8 banquet10; do
